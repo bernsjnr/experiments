@@ -1,0 +1,12 @@
+{
+  "name": "Shrink",
+  "short_name": "Shrink",
+  "description": "Compress videos on your phone. Nothing leaves your device.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0c0c0b",
+  "theme_color": "#0c0c0b",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
