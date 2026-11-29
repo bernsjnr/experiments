@@ -203,8 +203,19 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .fallback p{margin:0 0 8px;font-size:13px}
 .hidden{display:none !important}
 
+/* Patterns and mock-ups */
+.patwrap{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.patprev{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:0 0 0 1px rgba(26,26,26,.14)}
+.tilerow{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.tilebox{width:150px;height:150px;border-radius:var(--r);background:var(--paper);display:grid;place-items:center;padding:12px}
+.tilebox img{max-width:100%;max-height:100%;display:block;box-shadow:0 0 0 1px rgba(26,26,26,.25)}
+.mockbar{display:flex;align-items:center;gap:10px}
+.mockups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;align-items:start}
+.mock{display:grid;gap:8px}
+.mock img{display:block;width:100%;height:auto;border-radius:var(--r)}
+.mockhead{display:flex;justify-content:space-between;align-items:center;font-size:13px}
 @media (max-width:1100px){
-  .logobody{grid-template-columns:1fr}
+  .logobody,.patwrap{grid-template-columns:1fr}
   .logoside{border-right:0;border-bottom:1px solid var(--ink)}
 }
 @media (max-width:860px){
@@ -332,7 +343,42 @@ input[type=range]{width:100%;accent-color:var(--ink)}
       </div>
 
       <div class="section">
-        <div class="placeholder">Patterns, mock-ups and accessibility checks arrive in the next build steps.</div>
+        <div class="sechead">
+          <h2 class="sectitle">Patterns</h2>
+          <span class="secnote">Built from one seamless tile, coloured by palette role.</span>
+        </div>
+        <div class="patwrap">
+          <div class="logoside" id="patCtl"></div>
+          <div class="logomain">
+            <img id="patImg" class="patprev" alt="Pattern preview">
+            <div class="subhead"><span class="label" id="tileInfo">Tile</span></div>
+            <div class="tilerow">
+              <div class="tilebox"><img id="tileImg" alt="Repeat tile"></div>
+              <div style="display:grid;gap:8px">
+                <div class="exportbar"><button id="tileSvgBtn" class="btn">Tile SVG</button><button id="tilePngBtn" class="btn">Tile PNG @2x</button></div>
+              </div>
+            </div>
+            <div class="subhead"><span class="label">Full pattern</span></div>
+            <div class="exportbar">
+              <select id="fullSize" class="rolepick" style="max-width:none;height:36px" aria-label="Pattern size"></select>
+              <button id="patSvgBtn" class="btn">Download SVG</button>
+              <button id="patPngBtn" class="btn">Download PNG</button>
+            </div>
+            <div id="patNote" class="note"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Mock-ups</h2>
+          <label class="mockbar"><span class="label" style="margin:0">Logo</span><select id="mockLogo" class="rolepick" style="max-width:220px"></select></label>
+        </div>
+        <div id="mockups" class="mockups"></div>
+      </div>
+
+      <div class="section">
+        <div class="placeholder">Accessibility checks arrive in the next build step.</div>
       </div>
     </section>
   </div>
@@ -1000,7 +1046,20 @@ function svgColour(L, hex, t){
   if (t.k === 'colour') return role === 'original' ? hex : roleHex(role);
   return role === 'paper' ? t.bg() : t.fg();
 }
-function svgMarkup(L, t, { clean = false, bg = null, pad = 0 } = {}){
+function prefixIds(root, p){
+  const all = [root, ...root.getElementsByTagName('*')], ids = new Set(all.filter(el => el.getAttribute('id')).map(el => el.getAttribute('id')));
+  if (!ids.size) return;
+  const fix = v => v.replace(/url\(\s*(['"]?)#([^)'"\s]+)\1\s*\)/g, (m, q, id) => ids.has(id) ? `url(#${p}${id})` : m);
+  for (const el of all){
+    for (const a of Array.from(el.attributes)){
+      if (a.name === 'id'){ if (ids.has(a.value)) a.value = p + a.value; }
+      else if ((a.name === 'href' || a.name.endsWith(':href')) && a.value.startsWith('#') && ids.has(a.value.slice(1))) a.value = '#' + p + a.value.slice(1);
+      else if (a.value.includes('url(')) a.value = fix(a.value);
+    }
+    if (el.localName === 'style') el.textContent = fix(el.textContent).replace(/#([A-Za-z_][\w-]*)/g, (m, id) => ids.has(id) ? '#' + p + id : m);
+  }
+}
+function svgMarkup(L, t, { clean = false, bg = null, pad = 0, attrs = null, idPrefix = null } = {}){
   const root = L.doc.documentElement.cloneNode(true);
   const each = (attr, prop) => {
     for (const el of Array.from(root.querySelectorAll('[' + attr + ']'))){
@@ -1009,6 +1068,8 @@ function svgMarkup(L, t, { clean = false, bg = null, pad = 0 } = {}){
     }
   };
   each('data-cl-f', 'fill'); each('data-cl-s', 'stroke'); each('data-cl-stop', 'stop-color');
+  if (idPrefix) prefixIds(root, idPrefix);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) root.setAttribute(k, v);
   if (!bg) return new XMLSerializer().serializeToString(root);
   const p = pad * Math.max(L.w, L.h), W = L.w + 2 * p, H = L.h + 2 * p;
   root.setAttribute('x', p); root.setAttribute('y', p);
@@ -1131,6 +1192,7 @@ function renderLogos(){
     TREATS.map(t => `<button class="pill" data-ct="${t.k}" aria-pressed="${compareT === t.k}">${t.label}</button>`).join('');
   $('compareWrap').classList.toggle('hidden', logos.length < 2);
   drawLogos();
+  if (typeof renderPatternControls === 'function') renderPatternControls();
 }
 function drawSource(L, card){
   const c = card.querySelector('canvas.src'); if (!c) return;
@@ -1343,7 +1405,7 @@ function renderSaved(){
 }
 
 function render(){
-  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos();
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos(); drawPatterns();
 }
 
 /* ───────────── Events: palette ───────────── */
@@ -1545,10 +1607,290 @@ logosEl.addEventListener('change', e => {
 });
 window.addEventListener('resize', () => drawLogos());
 
-// Read-only hooks for testing in the console
-window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex };
+/* ───────────── Patterns ───────────── */
 
-regenerate(); render();
+const PATTERNS = {
+  stripes: { label: 'Stripes',    uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'accent' },
+  grid:    { label: 'Grid',       uses: { spacing: 1, weight: 1 } },
+  checker: { label: 'Checker',    uses: { spacing: 1, motif2: 1 }, m2: 'none' },
+  dots:    { label: 'Dots',       uses: { spacing: 1 } },
+  arches:  { label: 'Arches',     uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'paper' },
+  scallop: { label: 'Scallop',    uses: { weight: 1 } },
+  wave:    { label: 'Wave',       uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'accent' },
+  logo:    { label: 'Logo motif', uses: { spacing: 1 } }
+};
+const LAYOUTS = { grid: 'Grid', halfdrop: 'Half-drop', brick: 'Brick' };
+const FULL_SIZES = { '1080x1080': '1080 × 1080', '2000x2000': '2000 × 2000', '3000x2000': '3000 × 2000', '2480x3508': 'A4 portrait at 300 dpi' };
+const pat = { type: 'stripes', scale: 1, spacing: 16, rotation: 0, weight: 2, ground: 'paper', motif: 'dominant', motif2: 'accent',
+  logoId: null, layout: 'halfdrop', logoMode: 'mono', fullSize: '2000x2000', mockLogo: 'auto' };
+const MOCK_SURFACE = '#E7E5E0';
+const n3 = v => +(+v).toFixed(3);
+const XL = 'xmlns:xlink="http://www.w3.org/1999/xlink"';
+const href = id => `href="#${id}" xlink:href="#${id}"`;
+
+function patLogo(){ return logos.find(l => l.id === pat.logoId) || logos[0] || null; }
+function patColours(){
+  return { ground: roleHex(pat.ground), m1: roleHex(pat.motif), m2: PATTERNS[pat.type].uses.motif2 && pat.motif2 !== 'none' ? roleHex(pat.motif2) : null };
+}
+
+// A logo as a standalone element: recoloured SVG, tinted bitmap, or a neutral placeholder mark.
+function logoElement(L, t, x, y, w, h, prefix, id){
+  const box = { x: n3(x), y: n3(y), width: n3(w), height: n3(h), preserveAspectRatio: 'xMidYMid meet' };
+  const idA = id ? ` id="${id}"` : '';
+  if (id) box.id = id;
+  if (!L){
+    const a = t.k === 'colour' ? roleHex('dominant') : t.fg(), b = t.k === 'colour' ? roleHex('ink') : t.fg();
+    return `<svg${idA} x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="40" fill="${a}"/><rect x="110" y="30" width="170" height="16" fill="${b}"/><rect x="110" y="56" width="110" height="12" fill="${b}"/></svg>`;
+  }
+  if (L.kind === 'svg') return svgMarkup(L, t, { clean: true, idPrefix: prefix, attrs: box });
+  const [lw, lh] = logoDims(L), k = Math.min(w / lw, h / lh) * 2;
+  const c = canvasOf(lw * k, lh * k);
+  drawRaster(c.getContext('2d'), L, L.mask, t, 0, 0, c.width, c.height);
+  return `<image${idA} x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" preserveAspectRatio="xMidYMid meet" href="${c.toDataURL('image/png')}" xlink:href="${c.toDataURL('image/png')}"/>`;
+}
+const monoT = (fg, bg) => ({ k: 'mono', fg: () => fg, bg: () => bg });
+
+// One lattice cell: w × h, the shapes in it (they may spill over the edges) and any defs they need.
+function tileOf(prefix){
+  const s = 32 * pat.scale, g = pat.spacing, sw = pat.weight, { ground, m1, m2 } = patColours();
+  switch (pat.type){
+    case 'stripes': {
+      const p = s + g;
+      let b = `<rect x="0" y="0" width="${n3(s)}" height="${n3(p)}" fill="${m1}"/>`;
+      if (m2 && g > sw) b += `<rect x="${n3(s + g / 2 - sw / 2)}" y="0" width="${n3(sw)}" height="${n3(p)}" fill="${m2}"/>`;
+      return { w: p, h: p, body: b };
+    }
+    case 'grid': {
+      const p = s + g;
+      return { w: p, h: p, body: `<rect x="0" y="${n3(-sw / 2)}" width="${n3(p)}" height="${n3(sw)}" fill="${m1}"/><rect x="${n3(-sw / 2)}" y="0" width="${n3(sw)}" height="${n3(p)}" fill="${m1}"/>` };
+    }
+    case 'checker': {
+      const p = s + g, o = g / 2;
+      let b = `<rect x="${n3(o)}" y="${n3(o)}" width="${n3(s)}" height="${n3(s)}" fill="${m1}"/><rect x="${n3(p + o)}" y="${n3(p + o)}" width="${n3(s)}" height="${n3(s)}" fill="${m1}"/>`;
+      if (m2) b += `<rect x="${n3(p + o)}" y="${n3(o)}" width="${n3(s)}" height="${n3(s)}" fill="${m2}"/><rect x="${n3(o)}" y="${n3(p + o)}" width="${n3(s)}" height="${n3(s)}" fill="${m2}"/>`;
+      return { w: 2 * p, h: 2 * p, body: b };
+    }
+    case 'dots': {
+      const p = s + g, r = s / 2;
+      return { w: p, h: 2 * p, body: `<circle cx="${n3(p / 2)}" cy="${n3(p / 2)}" r="${n3(r)}" fill="${m1}"/><circle cx="0" cy="${n3(1.5 * p)}" r="${n3(r)}" fill="${m1}"/>` };
+    }
+    case 'arches': {
+      const x0 = g / 2, top = g / 2, bot = top + 1.4 * s, r = s / 2, i = s * .2;
+      let b = `<path d="M${n3(x0)} ${n3(bot)}V${n3(top + r)}A${n3(r)} ${n3(r)} 0 0 1 ${n3(x0 + s)} ${n3(top + r)}V${n3(bot)}Z" fill="${m1}"/>`;
+      if (m2) b += `<path d="M${n3(x0 + i)} ${n3(bot)}V${n3(top + r)}A${n3(r - i)} ${n3(r - i)} 0 0 1 ${n3(x0 + s - i)} ${n3(top + r)}V${n3(bot)}" fill="none" stroke="${m2}" stroke-width="${n3(sw)}"/>`;
+      return { w: s + g, h: 1.4 * s + g, body: b };
+    }
+    case 'scallop': {
+      const r = s / 2, arc = (cx, cy) => `M${n3(cx - r)} ${n3(cy)}A${n3(r)} ${n3(r)} 0 0 0 ${n3(cx + r)} ${n3(cy)}`;
+      return { w: s, h: s, body: `<path d="${arc(0, 0)}${arc(r, r)}" fill="none" stroke="${m1}" stroke-width="${n3(sw)}"/>` };
+    }
+    case 'wave': {
+      const a = s * .3, row = 2 * a + g + sw, wave = (y, dx, col) =>
+        `<path d="M${n3(dx)} ${n3(y)}Q${n3(dx + s / 2)} ${n3(y - 2 * a)} ${n3(dx + s)} ${n3(y)}T${n3(dx + 2 * s)} ${n3(y)}" fill="none" stroke="${col}" stroke-width="${n3(sw)}" stroke-linecap="round"/>`;
+      if (!m2) return { w: 2 * s, h: row, body: wave(row / 2, 0, m1) };
+      return { w: 2 * s, h: 2 * row, body: wave(row / 2, 0, m1) + wave(row * 1.5, -s, m2) + wave(row * 1.5, s, m2) };
+    }
+    case 'logo': {
+      const L = patLogo();
+      const [lw0, lh0] = L ? logoDims(L) : [300, 100], k = 56 * pat.scale / Math.max(lw0, lh0), lw = lw0 * k, lh = lh0 * k;
+      const t = pat.logoMode === 'mapped' ? TREAT.colour : monoT(m1, ground);
+      const id = prefix + 'motif';
+      const def = logoElement(L, t, 0, 0, lw, lh, prefix + 'm-', id);
+      const cw = lw + g, ch = lh + g, use = (x, y) => `<use ${href(id)} x="${n3(x)}" y="${n3(y)}"/>`;
+      if (pat.layout === 'halfdrop') return { w: 2 * cw, h: ch, defs: def, body: use(g / 2, g / 2) + use(cw + g / 2, g / 2 + ch / 2) };
+      if (pat.layout === 'brick') return { w: cw, h: 2 * ch, defs: def, body: use(g / 2, g / 2) + use(g / 2 + cw / 2, ch + g / 2) };
+      return { w: cw, h: ch, defs: def, body: use(g / 2, g / 2) };
+    }
+  }
+}
+// The cell plus its eight neighbours, so shapes crossing an edge stay seamless once clipped.
+function wrapped(t){
+  let out = '';
+  for (const dy of [-t.h, 0, t.h]) for (const dx of [-t.w, 0, t.w])
+    out += dx || dy ? `<g transform="translate(${n3(dx)} ${n3(dy)})">${t.body}</g>` : t.body;
+  return out;
+}
+function patternDef(id, t, rot){
+  return (t.defs || '') + `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${n3(t.w)}" height="${n3(t.h)}"${rot ? ` patternTransform="rotate(${rot})"` : ''}>${wrapped(t)}</pattern>`;
+}
+function patternSVG(W, H){
+  const t = tileOf('cl-'), { ground } = patColours();
+  return `<svg xmlns="${SVGNS}" ${XL} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${patternDef('cl-pat', t, pat.rotation)}</defs>` +
+    `<rect width="${W}" height="${H}" fill="${ground}"/><rect width="${W}" height="${H}" fill="url(#cl-pat)"/></svg>`;
+}
+function tileSVG(){
+  const t = tileOf('cl-'), { ground } = patColours(), w = n3(t.w), h = n3(t.h);
+  return `<svg xmlns="${SVGNS}" ${XL} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${t.defs || ''}<clipPath id="cl-tile"><rect width="${w}" height="${h}"/></clipPath></defs>` +
+    `<rect width="${w}" height="${h}" fill="${ground}"/><g clip-path="url(#cl-tile)">${wrapped(t)}</g></svg>`;
+}
+// Full pattern as plain shapes (no <pattern> fill), which Figma and Illustrator both import cleanly.
+function expandedSVG(W, H){
+  const t = tileOf('cl-'), { ground } = patColours(), r = pat.rotation * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const pts = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const us = pts.map(p => p[0]), vs = pts.map(p => p[1]);
+  const i0 = Math.floor(Math.min(...us) / t.w) - 1, i1 = Math.ceil(Math.max(...us) / t.w) + 1;
+  const j0 = Math.floor(Math.min(...vs) / t.h) - 1, j1 = Math.ceil(Math.max(...vs) / t.h) + 1;
+  if ((i1 - i0) * (j1 - j0) > 20000) return null;
+  let tiles = '';
+  for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) tiles += `<g transform="translate(${n3(i * t.w)} ${n3(j * t.h)})">${t.body}</g>`;
+  return `<svg xmlns="${SVGNS}" ${XL} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${t.defs || ''}<clipPath id="cl-clip"><rect width="${W}" height="${H}"/></clipPath></defs>` +
+    `<rect width="${W}" height="${H}" fill="${ground}"/><g clip-path="url(#cl-clip)"><g${pat.rotation ? ` transform="rotate(${pat.rotation})"` : ''}>${tiles}</g></g></svg>`;
+}
+
+/* ───────────── Mock-ups ───────────── */
+
+function mockLogo(){
+  if (pat.mockLogo === 'ph') return null;
+  return logos.find(l => String(l.id) === String(pat.mockLogo)) || logos[0] || null;
+}
+function patArea(x, y, w, h, rx, id){
+  // Translate so the repeat starts on a whole motif at the area's top-left corner.
+  return `<g transform="translate(${x} ${y})"><clipPath id="${id}"><rect width="${w}" height="${h}" rx="${rx}"/></clipPath>` +
+    `<g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="${patColours().ground}"/><rect width="${w}" height="${h}" fill="url(#pt)"/></g></g>`;
+}
+const lines = (x, y, ws, col, gap = 22, hgt = 9) => ws.map((w, i) => `<rect x="${x}" y="${y + i * gap}" width="${w}" height="${hgt}" rx="${hgt / 2}" fill="${col}"/>`).join('');
+const MOCKS = [
+  { k: 'card', label: 'Business card', W: 1200, H: 760, draw: L => {
+    const paper = roleHex('paper'), ink = roleHex('ink');
+    return patArea(90, 140, 480, 300, 14, 'c1') +
+      `<rect x="630" y="320" width="480" height="300" rx="14" fill="${paper}"/>` +
+      logoElement(L, TREAT.colour, 670, 360, 230, 80, 'a-') +
+      lines(670, 540, [170, 120], ink);
+  } },
+  { k: 'poster', label: 'Poster', W: 900, H: 1200, draw: L => {
+    const paper = roleHex('paper'), ink = roleHex('ink');
+    return `<rect x="150" y="100" width="600" height="848" fill="${paper}"/>` + patArea(150, 100, 600, 520, 0, 'c1') +
+      logoElement(L, TREAT.colour, 190, 660, 260, 90, 'a-') +
+      lines(190, 800, [320, 260, 290], ink) + `<rect x="190" y="896" width="64" height="6" fill="${roleHex('accent')}"/>`;
+  } },
+  { k: 'social', label: 'Social square', W: 1080, H: 1080, draw: L =>
+    patArea(0, 0, 1080, 1080, 0, 'c1') + `<rect x="280" y="280" width="520" height="520" rx="24" fill="${roleHex('paper')}"/>` +
+    logoElement(L, TREAT.colour, 340, 440, 400, 200, 'a-') },
+  { k: 'tote', label: 'Tote', W: 1000, H: 1100, draw: L => {
+    const bag = roleHex('paper'), ink = roleHex('ink');
+    return `<path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${ink}" stroke-width="24"/><path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${bag}" stroke-width="19"/>` +
+      `<rect x="250" y="320" width="500" height="600" rx="10" fill="${bag}" stroke="${ink}" stroke-width="2.5"/>` +
+      patArea(330, 400, 340, 340, 6, 'c1') + logoElement(L, TREAT.colour, 330, 780, 340, 90, 'a-');
+  } },
+  { k: 'sign', label: 'Signage panel', W: 1400, H: 800, draw: L => {
+    const dom = roleHex('dominant'), paper = roleHex('paper');
+    return `<clipPath id="panel"><rect x="100" y="200" width="1200" height="400" rx="16"/></clipPath>` +
+      `<g clip-path="url(#panel)"><rect x="100" y="200" width="1200" height="400" fill="${dom}"/>` + patArea(840, 200, 460, 400, 0, 'c1') + `</g>` +
+      logoElement(L, monoT(paper, dom), 170, 320, 500, 160, 'a-') +
+      [[130, 230], [130, 570], [1270, 230], [1270, 570]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${paper}" stroke="${roleHex('ink')}" stroke-width="2"/>`).join('');
+  } }
+];
+function mockSVG(m){
+  const t = tileOf('pm-');
+  return `<svg xmlns="${SVGNS}" ${XL} width="${m.W}" height="${m.H}" viewBox="0 0 ${m.W} ${m.H}"><defs>${patternDef('pt', t, pat.rotation)}</defs>` +
+    `<rect width="${m.W}" height="${m.H}" fill="${MOCK_SURFACE}"/>${m.draw(mockLogo())}</svg>`;
+}
+
+/* ───────────── Patterns: UI ───────────── */
+
+const roleSel = (k, cur, none) => `<select class="rolepick" data-pk="${k}">${(none ? ['none'] : []).concat(MAP_ROLES).map(r => opt(r, cur, r === 'none' ? 'None' : cap(r))).join('')}</select>`;
+function rangeCtl(k, label, min, max, step, unit, used){
+  return `<div class="ctl"><span class="label">${label}${used ? '' : ' · not used here'}</span><div class="row">
+    <input type="range" min="${min}" max="${max}" step="${step}" data-pk="${k}" value="${pat[k]}"${used ? '' : ' disabled'} aria-label="${label}"><span class="rangeval">${pat[k]}${unit}</span></div></div>`;
+}
+function renderPatternControls(){
+  const P = PATTERNS[pat.type], u = P.uses;
+  const svgOrRaster = logos;
+  let h = `<div class="ctl"><span class="label">Repeat</span><div class="seg" role="group" aria-label="Repeat">${Object.entries(PATTERNS).map(([k, p]) =>
+    `<button data-pt="${k}" aria-pressed="${pat.type === k}">${p.label}</button>`).join('')}</div></div>`;
+  if (pat.type === 'logo'){
+    if (!svgOrRaster.length) h += '<div class="ctl note"><b>Upload a logo above</b> to use it as the motif.</div>';
+    else h += `<div class="ctl"><span class="label">Motif</span><select class="rolepick" data-pk="logoId" style="max-width:100%">${logos.map(l => opt(String(l.id), String((patLogo() || {}).id), l.name)).join('')}</select></div>`;
+    h += `<div class="ctl"><span class="label">Layout</span><div class="seg inline mini" role="group">${Object.entries(LAYOUTS).map(([k, v]) => `<button data-pl="${k}" aria-pressed="${pat.layout === k}">${v}</button>`).join('')}</div></div>
+      <div class="ctl"><span class="label">Logo colour</span><div class="seg inline mini" role="group"><button data-pm="mono" aria-pressed="${pat.logoMode === 'mono'}">Motif role</button><button data-pm="mapped" aria-pressed="${pat.logoMode === 'mapped'}">Logo mapping</button></div></div>`;
+  }
+  h += rangeCtl('scale', 'Scale', .25, 4, .05, '×', true) +
+       rangeCtl('spacing', 'Spacing', 0, 120, 1, ' px', !!u.spacing) +
+       rangeCtl('rotation', 'Rotation', 0, 180, 1, '°', true) +
+       rangeCtl('weight', 'Stroke weight', .5, 16, .5, ' px', !!u.weight);
+  h += `<div class="ctl"><span class="label">Layers</span><div class="maplist">
+      <div class="maprow"><span class="dot" data-pchip="ground"></span><span>Ground</span>${roleSel('ground', pat.ground)}<span></span></div>
+      <div class="maprow"><span class="dot" data-pchip="motif"></span><span>Motif</span>${roleSel('motif', pat.motif)}<span></span></div>
+      ${u.motif2 ? `<div class="maprow"><span class="dot" data-pchip="motif2"></span><span>Motif 2</span>${roleSel('motif2', pat.motif2, true)}<span></span></div>` : ''}
+    </div>${pat.type === 'logo' && pat.logoMode === 'mapped' ? '<div class="note">Logo mapping uses the colours set on the logo card, so the motif role is ignored.</div>' : ''}</div>`;
+  $('patCtl').innerHTML = h;
+  $('mockLogo').innerHTML = opt('auto', pat.mockLogo, logos.length ? 'First logo' : 'Placeholder mark') + opt('ph', pat.mockLogo, 'Placeholder mark') +
+    logos.map(l => opt(String(l.id), String(pat.mockLogo), l.name)).join('');
+  $('fullSize').innerHTML = Object.entries(FULL_SIZES).map(([k, v]) => opt(k, pat.fullSize, v)).join('');
+  drawPatterns();
+}
+let patRaf = 0;
+function drawPatterns(){
+  if (patRaf) return;
+  patRaf = requestAnimationFrame(() => {
+    patRaf = 0;
+    $('patImg').src = svgURL(patternSVG(1200, 640));
+    const t = tileOf('cl-');
+    $('tileImg').src = svgURL(tileSVG());
+    $('tileInfo').textContent = `Tile · ${n3(t.w)} × ${n3(t.h)} px${pat.rotation ? ' · unrotated' : ''}`;
+    document.querySelectorAll('[data-pchip]').forEach(n => {
+      const r = pat[n.dataset.pchip]; n.style.background = r === 'none' ? 'transparent' : roleHex(r);
+    });
+    $('mockups').querySelectorAll('.mock').forEach(el => { el.querySelector('img').src = svgURL(mockSVG(MOCKS.find(m => m.k === el.dataset.m))); });
+    const L = patLogo(), rasterMotif = pat.type === 'logo' && L && L.kind === 'raster';
+    $('patSvgBtn').disabled = $('tileSvgBtn').disabled = !!rasterMotif;
+    $('patNote').textContent = rasterMotif ? 'A bitmap motif exports as PNG only. Upload the SVG for vector output.' : 'SVG exports are plain shapes, ready to edit in Figma or Illustrator.';
+  });
+}
+
+async function svgToPNG(svg, W, H, name){
+  const img = new Image(); img.src = svgURL(svg); await img.decode();
+  const c = canvasOf(W, H); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  download(name, blob, 'image/png');
+}
+const patName = () => 'pattern-' + (pat.type === 'logo' ? 'motif-' + pat.layout : pat.type);
+const XMLHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
+
+$('patCtl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pt){ pat.type = b.dataset.pt; const m2 = PATTERNS[pat.type].m2; if (m2) pat.motif2 = m2; }
+  else if (b.dataset.pl) pat.layout = b.dataset.pl;
+  else if (b.dataset.pm) pat.logoMode = b.dataset.pm;
+  else return;
+  renderPatternControls();
+});
+$('patCtl').addEventListener('input', e => {
+  const k = e.target.dataset.pk; if (!k || e.target.type !== 'range') return;
+  pat[k] = +e.target.value;
+  e.target.parentNode.querySelector('.rangeval').textContent = e.target.value + ({ scale: '×', spacing: ' px', rotation: '°', weight: ' px' })[k];
+  drawPatterns();
+});
+$('patCtl').addEventListener('change', e => {
+  const k = e.target.dataset.pk; if (!k || e.target.type === 'range') return;
+  pat[k] = k === 'logoId' ? +e.target.value : e.target.value;
+  drawPatterns();
+});
+$('mockLogo').addEventListener('change', e => { pat.mockLogo = e.target.value; drawPatterns(); });
+$('fullSize').addEventListener('change', e => { pat.fullSize = e.target.value; });
+$('tileSvgBtn').addEventListener('click', () => download(patName() + '-tile.svg', XMLHEAD + tileSVG(), 'image/svg+xml'));
+$('tilePngBtn').addEventListener('click', () => { const t = tileOf('cl-'); svgToPNG(tileSVG(), t.w * 2, t.h * 2, patName() + '-tile@2x.png'); });
+$('patSvgBtn').addEventListener('click', () => {
+  const [W, H] = pat.fullSize.split('x').map(Number);
+  let s = expandedSVG(W, H);
+  if (!s){ s = patternSVG(W, H); toast('Very dense pattern, so this SVG uses a pattern fill'); }
+  download(`${patName()}-${W}x${H}.svg`, XMLHEAD + s, 'image/svg+xml');
+});
+$('patPngBtn').addEventListener('click', () => {
+  const [W, H] = pat.fullSize.split('x').map(Number);
+  svgToPNG(patternSVG(W, H), W, H, `${patName()}-${W}x${H}.png`).catch(err => toast('PNG export failed: ' + err.message));
+});
+$('mockups').innerHTML = MOCKS.map(m => `<div class="mock" data-m="${m.k}"><img alt="${m.label} mock-up"><div class="mockhead"><span>${m.label}</span><button class="btn ghost" data-mpng="${m.k}">PNG</button></div></div>`).join('');
+$('mockups').addEventListener('click', e => {
+  const b = e.target.closest('[data-mpng]'); if (!b) return;
+  const m = MOCKS.find(x => x.k === b.dataset.mpng);
+  svgToPNG(mockSVG(m), m.W * 2, m.H * 2, `mockup-${m.k}@2x.png`).catch(err => toast('PNG export failed: ' + err.message));
+});
+
+// Read-only hooks for testing in the console
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls };
+
+regenerate(); renderPatternControls(); render();
 </script>
 </body>
 </html>
