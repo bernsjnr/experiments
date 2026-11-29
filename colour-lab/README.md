@@ -1,6 +1,16 @@
 # Colour Lab
 
-Test colour harmonies, logo concepts, patterns and mock-ups. Everything runs in the browser; nothing you load leaves your device.
+Build brand palettes and test them with type, logo concepts, patterns and mock-ups. Everything runs in the browser; nothing you load leaves your device.
+
+## What it does
+
+- **Palette:** harmonies in OKLCH, add and remove colours, name each one, lock what you like and try new colours for the rest.
+- **Typography:** upload TTF, OTF or WOFF files, add an Adobe Fonts kit, or use fonts installed on this computer. Pair a heading and body font on the palette.
+- **Logos:** recolour SVG, PNG, JPG or WebP concepts with colour chips, and build your own ground and logo combinations.
+- **Patterns:** seven repeats plus logo motifs, with the concept deck's effects (film, duotone, halftone, pixel, 1-bit, lines).
+- **Mock-ups:** five scenes with their own editable colours.
+- **Accessibility:** contrast grid, logo on passing pairs, colour vision simulation.
+- **Hand-off:** PDF report, .ase, .json, and a **Deck kit** that the concept deck imports (panel › Colour Lab › Import kit).
 
 ## Use it
 

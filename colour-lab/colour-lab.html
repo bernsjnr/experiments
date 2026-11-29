@@ -144,7 +144,17 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .rolesel{border:0;background:none;padding:0;font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;flex:1;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}
 .rolesel:focus{outline:none;text-decoration:underline}
 .lockbtn{border:0;background:none;padding:2px;display:inline-grid;place-items:center}
-.swname{font:700 16px/1.25 var(--display);margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swname{font:700 16px/1.25 var(--display);margin:2px 0 6px;width:100%;border:0;border-bottom:1px solid transparent;background:none;padding:0 0 1px;outline:none;border-radius:0;text-overflow:ellipsis}
+.swname:hover{border-bottom-color:var(--line)}
+.swname:focus{border-bottom-color:var(--fg)}
+.hexrow{display:flex;gap:8px;align-items:center}
+.hexrow .swhex{flex:1;min-width:0}
+.swpick{width:26px;height:26px;padding:0;border:1px solid var(--line);border-radius:8px;background:none;flex:none;margin-bottom:8px;cursor:pointer}
+.swpick::-webkit-color-swatch-wrapper{padding:2px}
+.swpick::-webkit-color-swatch{border:none;border-radius:5px}
+.addsw{min-height:168px;border:1px dashed var(--line);border-radius:var(--r);background:var(--panel);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;transition:background var(--ease)}
+.addsw span{font:400 34px/1 var(--display)}
+.addsw:hover{background:var(--hover)}
 .swhex{font-size:14px;text-transform:uppercase;letter-spacing:.02em;border:0;border-bottom:1px solid var(--line);padding:3px 0;width:100%;outline:none;background:none;margin-bottom:8px;border-radius:0}
 .swhex:focus{border-bottom-width:2px;padding-bottom:2px}
 .swhex.bad{border-bottom-color:#B00020}
@@ -259,6 +269,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .rp-vals{display:grid;grid-template-columns:auto 1fr;gap:0 3mm;font-size:8pt;line-height:1.55}
 .rp-prop{display:flex;height:12mm;border-radius:3mm;overflow:hidden;margin-top:9mm}
 .rp-note{font-size:8pt;line-height:1.5;margin:6mm 0 0}
+.rp-type{border-radius:3mm;padding:9mm;margin-top:6mm;overflow:hidden;max-height:95mm}
 .rp-pairs{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm}
 .rp-pair{display:grid;grid-template-columns:36mm 1fr;gap:4mm;align-items:center}
 .rp-sample{height:17mm;border-radius:2.5mm;display:flex;align-items:center;padding:0 4mm;font:700 13pt/1 var(--display);box-shadow:inset 0 0 0 .3mm rgba(26,26,26,.18)}
@@ -319,9 +330,56 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .warn{font-weight:700}
 @media (max-width:860px){ .vrow{grid-template-columns:1fr;gap:8px} }
 
+/* Colour chips and the combination builder */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cpk{width:26px;height:26px;border-radius:8px;border:1px solid var(--edge);padding:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);transition:transform var(--ease)}
+.cpk:hover{transform:translateY(-1px)}
+.cpk[aria-pressed="true"]{outline:2px solid var(--fg);outline-offset:2px}
+.cpk-text{width:auto;padding:0 9px;font-size:11.5px;background:var(--bg);border-color:var(--line);box-shadow:none}
+.maprow2{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.mrhead{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.mrhead .mapcount{flex:1}
+.combo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start;margin-bottom:22px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.combo-prev > img,.combo-prev > canvas{position:absolute;left:18%;top:18%;width:64%;height:64%;object-fit:contain}
+.combo-ctl{display:grid;gap:14px}
+.combo-ctl .label{margin-bottom:8px}
+.combo-read{font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:22px}
+.tile-x{font-size:11.5px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;justify-self:start}
+@media (max-width:860px){ .combo{grid-template-columns:1fr} }
+
+/* Typography */
+.tgroup{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.tgh{font:700 15px/1.2 var(--display);margin-bottom:12px}
+.tsel{max-width:100%;width:100%}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.frow small{display:block;font-size:11.5px}
+.tspec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tcard{border-radius:var(--r);padding:26px 26px 22px;display:grid;gap:16px;align-content:start;min-height:260px;box-shadow:inset 0 0 0 1px var(--edge);overflow:hidden}
+.tcard [contenteditable]{outline:none;overflow-wrap:anywhere}
+.tcard [contenteditable]:focus{box-shadow:0 1px 0 currentColor}
+.tlbl{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.twater{display:grid;border-radius:var(--r);padding:4px 20px;box-shadow:inset 0 0 0 1px var(--edge)}
+.wline{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-bottom:1px solid rgba(26,26,26,.12);overflow:hidden;color:#1A1A1A}
+.wline > span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wline:last-child{border-bottom:0}
+.wline:last-child > span:last-child{white-space:normal}
+.wsz{font-size:11.5px}
+@media (max-width:1100px){ .tspec{grid-template-columns:1fr} }
+
+/* Effects, mock-up colours */
+.fxpills{display:flex;flex-wrap:wrap;gap:6px}
+.mockpanel{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:16px 18px;margin-bottom:18px}
+.mp-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:12px}
+.mp-rows{display:grid;gap:10px}
+.mp-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:12px;align-items:center}
+.mp-lbl{font-size:13px}
+.mock{cursor:pointer;border-radius:calc(var(--r) + 4px);padding:4px;outline:2px solid transparent;transition:outline-color var(--ease)}
+.mock.on{outline-color:var(--fg)}
+@media (max-width:860px){ .mp-row{grid-template-columns:1fr;gap:6px} }
+
 /* Patterns and mock-ups */
 .patwrap{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr)}
-.patprev{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:0 0 0 1px var(--edge)}
+.patprev{display:block;width:100%;height:auto;aspect-ratio:15/8;object-fit:cover;object-position:0 0;border-radius:var(--r);box-shadow:0 0 0 1px var(--edge)}
 .tilerow{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
 .tilebox{width:150px;height:150px;border-radius:var(--r);background:var(--panel);display:grid;place-items:center;padding:12px}
 .tilebox img{max-width:100%;max-height:100%;display:block;box-shadow:0 0 0 1px var(--edge)}
@@ -440,6 +498,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
           <button id="jsonBtn" class="btn">.json</button>
           <button id="savePalBtn" class="btn">Save</button>
           <button id="pdfBtn" class="btn">Export PDF</button>
+          <button id="kitBtn" class="btn" title="One file with the palette, fonts, logos, pattern and mock-ups for the concept deck">Deck kit</button>
           <button id="importBtn" class="btn ghost">Import .json</button>
           <input id="importFile" type="file" accept=".json,application/json" class="hidden">
         </div>
@@ -448,6 +507,22 @@ input[type=range]{width:100%;accent-color:var(--fg)}
     </section>
 
     <section class="canvas" aria-label="Canvas">
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Typography</h2>
+          <span class="secnote">Test heading and body pairings on your palette. Click any sample to type your own words.</span>
+        </div>
+        <input id="fontFile" type="file" multiple accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" class="hidden">
+        <div class="patwrap">
+          <div class="logoside" id="typeCtl"></div>
+          <div class="logomain">
+            <div id="typeSpec" class="tspec"></div>
+            <div class="subhead"><span class="label">Sizes and glyphs</span></div>
+            <div id="typeWater" class="twater"></div>
+          </div>
+        </div>
+      </div>
+
       <div class="section">
         <div class="sechead">
           <h2 class="sectitle">Logos</h2>
@@ -513,6 +588,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
           <h2 class="sectitle">Mock-ups</h2>
           <label class="mockbar"><span class="label" style="margin:0">Logo</span><select id="mockLogo" class="rolepick" style="max-width:220px"></select></label>
         </div>
+        <div id="mockPanel" class="mockpanel"></div>
         <div id="mockups" class="mockups"></div>
       </div>
 
@@ -696,7 +772,8 @@ function colourName(hex){
 
 /* ───────────── Harmony engine ───────────── */
 
-const ROLE_ORDER = ['dominant','secondary','accent','support','support 2','support 3','support 4','paper','ink'];
+const ROLE_ORDER = ['dominant','secondary','accent','support','support 2','support 3','support 4','support 5','support 6','support 7','paper','ink'];
+const MAX_COLOURS = 12;
 const roleRank = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 99 : i; };
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -778,6 +855,8 @@ const state = {
   swatches: [],
   roleMap: {},          // slot → role, for the current harmony
   locks: {},            // role → hex, survives regeneration
+  removed: [],          // roles taken out of the palette; regeneration leaves them out
+  labels: {},           // role → brand name typed by hand
   source: null,         // name when a saved or imported palette is open
   noHash: false,
   own: readStore(STORE_KEY, [])
@@ -795,7 +874,33 @@ function regenerate(){
     if (t){ Object.assign(t, { hex, locked: true, clamped: false, ref: hexToOklch(hex), custom: true }); }
     else sw.push({ slot: 'lock-' + role, role, hex, locked: true, ref: hexToOklch(hex), offset: null, custom: true });
   }
-  state.swatches = sortSw(sw);
+  state.swatches = sortSw(sw.filter(s => !state.removed.includes(s.role)));
+}
+// The name shown and exported for a swatch: a brand name typed by hand, otherwise the nearest colour name.
+const labelOf = s => { const l = state.labels[s.role]; return l && l.hex === s.hex ? l.name : ''; };
+const swName = s => labelOf(s) || colourName(s.hex);
+function addColour(){
+  if (state.swatches.length >= MAX_COLOURS){ toast(`A palette holds up to ${MAX_COLOURS} colours`); return; }
+  remember();
+  const used = new Set(state.swatches.map(s => s.role));
+  const role = ROLE_ORDER.find(r => !used.has(r));
+  state.removed = state.removed.filter(r => r !== role);
+  let hex;
+  if (role === 'paper') hex = oklchToHex(.965, .012, hexToOklch(state.base).H).hex;
+  else if (role === 'ink') hex = oklchToHex(.23, .02, hexToOklch(state.base).H).hex;
+  else { const b = hexToOklch(state.base); hex = oklchToHex(clamp(b.L + .12, .3, .85), Math.max(.05, b.C), normH(b.H + 137.5 * (used.size))).hex; }
+  state.swatches.push({ slot: 'add-' + Date.now(), role, hex, locked: true, custom: true, ref: hexToOklch(hex), offset: null });
+  sortSw(state.swatches); syncLocks(); render();
+  const input = document.querySelector(`.sw[data-role="${role}"] .swhex`);
+  if (input){ input.focus(); input.select(); }
+}
+function removeColour(slot){
+  if (state.swatches.length <= 1) return;
+  remember();
+  const s = state.swatches.find(x => x.slot === slot); if (!s) return;
+  state.swatches = state.swatches.filter(x => x !== s);
+  if (!state.removed.includes(s.role)) state.removed.push(s.role);
+  syncLocks(); render(); toast(`Removed ${cap(s.role)}`);
 }
 function syncLocks(){
   state.locks = {};
@@ -833,7 +938,7 @@ function shuffle(){
 /* History: every exploring step can be walked back and forward. */
 const past = [], future = [];
 const snap = () => JSON.parse(JSON.stringify({ base: state.base, harmony: state.harmony, lastHarmony: state.lastHarmony, spread: state.spread,
-  chroma: state.chroma, swatches: state.swatches, roleMap: state.roleMap, locks: state.locks, source: state.source }));
+  chroma: state.chroma, swatches: state.swatches, roleMap: state.roleMap, locks: state.locks, source: state.source, removed: state.removed, labels: state.labels }));
 function remember(){ past.push(snap()); if (past.length > 200) past.shift(); future.length = 0; }
 function back(){ if (!past.length) return; future.push(snap()); Object.assign(state, past.pop()); render(); }
 function forward(){ if (!future.length) return; past.push(snap()); Object.assign(state, future.pop()); render(); }
@@ -867,7 +972,7 @@ function explore(){
 
 function reset(){
   remember();
-  Object.assign(state, DEFAULTS, { lastHarmony: DEFAULTS.harmony, roleMap: {}, locks: {}, source: null });
+  Object.assign(state, DEFAULTS, { lastHarmony: DEFAULTS.harmony, roleMap: {}, locks: {}, source: null, removed: [], labels: {} });
   regenerate(); render();
 }
 
@@ -889,7 +994,8 @@ function loadPalette(name, list, opts = {}){
   if (opts.harmony && HARMONIES[opts.harmony]){ state.lastHarmony = opts.harmony; }
   if (opts.spread) state.spread = clamp(+opts.spread || 30, 15, 45);
   if (opts.chroma && CHROMA[opts.chroma]) state.chroma = opts.chroma;
-  state.harmony = 'saved'; state.source = name; state.roleMap = {};
+  state.harmony = 'saved'; state.source = name; state.roleMap = {}; state.removed = [];
+  state.labels = Object.fromEntries(list.filter(x => x.label).map(x => [x.role, { name: x.label, hex: x.hex }]));
   state.swatches = sortSw(sw); syncLocks();
   render();
 }
@@ -955,7 +1061,7 @@ function svgSwatches(){
   const parts = state.swatches.map((s, i) => {
     const x = i * (w + gap), id = s.role.replace(/\s+/g, '-');
     return `<g id="${id}"><rect x="${x}" y="0" width="${w}" height="${top}" fill="${s.hex}"/>` +
-      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${esc(cap(s.role))}</text>` +
+      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${esc(swName(s))} · ${esc(cap(s.role))}</text>` +
       `<text x="${x}" y="${top + 34}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${s.hex}</text></g>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">\n${parts.join('\n')}\n</svg>`;
@@ -974,7 +1080,7 @@ function buildASE(groupName, swatches){
   ascii(bytes, 'ASEF'); u16(bytes, 1); u16(bytes, 0); u32(bytes, swatches.length + 2);
   const g = []; str(g, groupName); block(0xC001, g);
   for (const s of swatches){
-    const b = []; str(b, cap(s.role) + ' ' + s.hex); ascii(b, 'RGB ');
+    const b = []; str(b, `${swName(s)} (${cap(s.role)}) ${s.hex}`); ascii(b, 'RGB ');
     hexToRgb(s.hex).forEach(v => f32(b, v / 255));
     u16(b, 2); // normal (process) colour
     block(0x0001, b);
@@ -995,13 +1101,13 @@ function exportJSON(){
     app: 'colour-lab', version: 1, name: paletteName(),
     base: state.base, harmony: state.harmony === 'saved' ? state.lastHarmony : state.harmony,
     spread: state.spread, chroma: state.chroma,
-    swatches: state.swatches.map(s => ({ role: s.role, hex: s.hex, name: colourName(s.hex), locked: !!s.locked }))
+    swatches: state.swatches.map(s => ({ role: s.role, hex: s.hex, name: swName(s), label: labelOf(s), locked: !!s.locked }))
   }, null, 2);
 }
 function importJSON(text){
   let d;
   try { d = JSON.parse(text); } catch (e){ toast('That file is not valid JSON'); return; }
-  const list = Array.isArray(d && d.swatches) ? d.swatches.map(s => ({ role: String(s.role || '').toLowerCase(), hex: parseHex(s.hex), locked: !!s.locked })).filter(s => s.hex) : [];
+  const list = Array.isArray(d && d.swatches) ? d.swatches.map(s => ({ role: String(s.role || '').toLowerCase(), hex: parseHex(s.hex), locked: !!s.locked, label: s.label || '' })).filter(s => s.hex) : [];
   if (!list.length){ toast('No swatches found in that file'); return; }
   const used = new Set();
   list.forEach(s => { if (!s.role || used.has(s.role)) s.role = ROLE_ORDER.find(r => !used.has(r)) || 'support 4'; used.add(s.role); });
@@ -1095,14 +1201,40 @@ wheel.addEventListener('pointercancel', () => { dragging = false; });
 const SVGNS = 'http://www.w3.org/2000/svg';
 const MAP_ROLES = ['dominant','secondary','accent','support','support 2','paper','ink'];
 const TREATS = [
-  { k: 'colour',  label: 'Colour on paper',      bg: () => roleHex('paper') },
-  { k: 'reverse', label: 'Reversed on dominant', bg: () => roleHex('dominant'),  fg: () => roleHex('paper') },
-  { k: 'onsec',   label: 'Ink on secondary',     bg: () => roleHex('secondary'), fg: () => roleHex('ink') },
-  { k: 'onacc',   label: 'Ink on accent',        bg: () => roleHex('accent'),    fg: () => roleHex('ink') },
-  { k: 'black',   label: 'One colour black',     bg: () => '#FFFFFF',            fg: () => '#000000' },
-  { k: 'white',   label: 'One colour white',     bg: () => '#000000',            fg: () => '#FFFFFF' }
+  { k: 'colour',  label: 'Colour on paper',      combo: { bg: 'paper', fg: 'map' },       bg: () => roleHex('paper') },
+  { k: 'reverse', label: 'Reversed on dominant', combo: { bg: 'dominant', fg: 'paper' },  bg: () => roleHex('dominant'),  fg: () => roleHex('paper') },
+  { k: 'onsec',   label: 'Ink on secondary',     combo: { bg: 'secondary', fg: 'ink' },   bg: () => roleHex('secondary'), fg: () => roleHex('ink') },
+  { k: 'onacc',   label: 'Ink on accent',        combo: { bg: 'accent', fg: 'ink' },      bg: () => roleHex('accent'),    fg: () => roleHex('ink') },
+  { k: 'black',   label: 'One colour black',     combo: { bg: 'white', fg: 'black' },     bg: () => '#FFFFFF',            fg: () => '#000000' },
+  { k: 'white',   label: 'One colour white',     combo: { bg: 'black', fg: 'white' },     bg: () => '#000000',            fg: () => '#FFFFFF' }
 ];
 const TREAT = Object.fromEntries(TREATS.map(t => [t.k, t]));
+// Colour values used by pickers: a palette role, plain white or black, the logo's own mapping, or its original colours.
+const EXTRA = { white: '#FFFFFF', black: '#000000' };
+const resolveC = v => v === 'neutral' ? MOCK_SURFACE : EXTRA[v] || roleHex(v);
+const comboLabel = c => `${c.fg === 'map' ? 'Mapped colours' : cap(c.fg)} on ${cap(c.bg)}`;
+function comboTreat(c, k){
+  return { k, label: comboLabel(c), combo: c, bg: () => resolveC(c.bg), fg: c.fg === 'map' ? undefined : () => resolveC(c.fg) };
+}
+function getTreat(L, k){
+  if (TREAT[k]) return TREAT[k];
+  if (k === 'draft' && L.draft) return comboTreat(L.draft, 'draft');
+  const c = (L.combos || []).find(x => 'c' + x.id === k);
+  return c ? comboTreat(c, k) : TREAT.colour;
+}
+let comboSeq = 0;
+// A row of colour chips. The container carries what it sets; each chip carries a value.
+function chipRow(attrs, cur, { extras = false, mapped = false, original = false, neutral = false, none = false } = {}){
+  const roles = state.swatches.map(s => s.role);
+  if (cur && !roles.includes(cur) && !EXTRA[cur] && !['map', 'original', 'neutral', 'none'].includes(cur)) roles.push(cur);
+  const chip = v => `<button class="cpk" data-v="${esc(v)}" data-cv="${esc(v)}" title="${esc(cap(v))}" aria-label="${esc(cap(v))}" aria-pressed="${v === cur}"></button>`;
+  const word = (v, t, tip) => `<button class="cpk cpk-text" data-v="${v}" title="${tip}" aria-pressed="${v === cur}">${t}</button>`;
+  return `<div class="chips" ${attrs}>${neutral ? chip('neutral') : ''}${roles.map(chip).join('')}${extras ? chip('white') + chip('black') : ''}` +
+    `${mapped ? word('map', 'Mapped', "The logo's own colour mapping") : ''}${original ? word('original', 'Original', 'Keep the original colour') : ''}${none ? word('none', 'None', 'Leave this layer out') : ''}</div>`;
+}
+function paintChips(root){
+  (root || document).querySelectorAll('.cpk[data-cv]').forEach(b => { b.style.background = resolveC(b.dataset.cv); });
+}
 const SIZES = [16, 48, 128, 512];
 const logos = [];
 let logoSeq = 0, compareT = 'colour';
@@ -1214,7 +1346,7 @@ async function loadSVG(file){
       const o = hexToOklch(c.hex);
       map[c.hex] = list.length > 1 && o.L > .95 && o.C < .02 ? 'paper' : order[Math.min(i++, order.length - 1)];
     }
-    return { id: ++logoSeq, name: file.name, kind: 'svg', doc, w, h, colours: list, map, hasText, hasImage, sel: 'colour', scale: 2, transparent: false };
+    return { id: ++logoSeq, name: file.name, kind: 'svg', doc, w, h, colours: list, map, hasText, hasImage, sel: 'colour', scale: 2, transparent: false, draft: { bg: 'dominant', fg: 'paper' }, combos: [] };
   } finally {
     sandbox.replaceChildren();
   }
@@ -1237,7 +1369,7 @@ async function loadRaster(file){
     id: ++logoSeq, name: file.name, kind: 'raster', img, url, w: W, h: H, prev, hasAlpha,
     removeBg: !hasAlpha, bgHex: cornerColour(d, prev.width, prev.height), tol: 12, soft: 14,
     keepOriginal: false, split: { on: false, pos: 50, dir: 'v' }, markRole: 'dominant', wordRole: 'secondary',
-    sel: 'colour', scale: 2, transparent: false
+    sel: 'colour', scale: 2, transparent: false, draft: { bg: 'dominant', fg: 'paper' }, combos: []
   };
   rebuildMask(L);
   return L;
@@ -1288,7 +1420,7 @@ function fullMask(L){
 
 function svgColour(L, hex, t){
   const role = L.map[hex] || 'dominant';
-  if (t.k === 'colour') return role === 'original' ? hex : roleHex(role);
+  if (!t.fg) return role === 'original' ? hex : roleHex(role);
   return role === 'paper' ? t.bg() : t.fg();
 }
 function prefixIds(root, p){
@@ -1333,9 +1465,9 @@ function tint(mask, col, w, h){
 }
 function drawRaster(ctx, L, mask, t, dx, dy, dw, dh){
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-  if (t.k === 'colour' && L.keepOriginal){ ctx.drawImage(mask, dx, dy, dw, dh); return; }
-  const a = t.k === 'colour' ? roleHex(L.markRole) : t.fg();
-  const b = t.k === 'colour' ? roleHex(L.wordRole) : a;
+  if (!t.fg && L.keepOriginal){ ctx.drawImage(mask, dx, dy, dw, dh); return; }
+  const a = !t.fg ? roleHex(L.markRole) : t.fg();
+  const b = !t.fg ? roleHex(L.wordRole) : a;
   if (!L.split.on || a === b){ ctx.drawImage(tint(mask, a, dw, dh), dx, dy, dw, dh); return; }
   const p = L.split.pos / 100, v = L.split.dir === 'v';
   const A = tint(mask, a, dw, dh), B = tint(mask, b, dw, dh);
@@ -1373,11 +1505,9 @@ const roleOpts = (cur, withOriginal) => MAP_ROLES.map(r => opt(r, cur)).join('')
 function svgSide(L){
   const counts = c => [c.fill && 'fill ' + c.fill, c.stroke && 'stroke ' + c.stroke, c.stop && 'gradient ' + c.stop].filter(Boolean).join(' · ');
   return `<div class="ctl"><span class="label">Colours found · ${L.colours.length}</span>
-    <div class="maplist">${L.colours.map(c => `<div class="maprow">
-      <span class="dot" style="background:${c.hex}"></span>
-      <div><div class="maphex">${c.hex}</div><div class="mapcount">${counts(c)}</div></div>
-      <select class="mapsel" data-map="${c.hex}" aria-label="Role for ${c.hex}">${roleOpts(L.map[c.hex], true)}</select>
-      <span class="dot" data-mapchip="${c.hex}"></span>
+    <div class="maplist">${L.colours.map(c => `<div class="maprow2">
+      <div class="mrhead"><span class="dot" style="background:${c.hex}"></span><span class="maphex">${c.hex}</span><span class="mapcount">${counts(c)}</span><span class="mrarrow">→</span><span class="dot" data-mapchip="${c.hex}"></span></div>
+      ${chipRow(`data-map="${c.hex}"`, L.map[c.hex], { original: true })}
     </div>`).join('')}</div>
     <div class="note">Every fill and stroke as the browser resolves it: classes, inline styles, inherited paint and default black.</div>
     ${L.hasText ? '<div class="note">This file has live text. It previews in a system font, so outline the type for a true read.</div>' : ''}
@@ -1396,13 +1526,13 @@ function rasterSide(L){
         <div class="row"><span class="dot" style="background:${L.bgHex}"></span><input class="field hexfield" data-k="bgHex" value="${L.bgHex}" maxlength="7" spellcheck="false" aria-label="Background colour"></div></div>
       <div class="ctl"><span class="label">Tolerance</span><div class="row"><input type="range" min="0" max="60" step="1" data-k="tol" value="${L.tol}" aria-label="Tolerance"><span class="rangeval">${L.tol}</span></div></div>
       <div class="ctl"><span class="label">Edge softness</span><div class="row"><input type="range" min="1" max="40" step="1" data-k="soft" value="${L.soft}" aria-label="Edge softness"><span class="rangeval">${L.soft}</span></div></div>` : ''}
-    <div class="ctl"><span class="label">${L.split.on ? 'Mark' : 'Recolour to'}</span><select class="rolepick" data-k="markRole">${roleOpts(L.markRole)}</select></div>
+    <div class="ctl"><span class="label">${L.split.on ? 'Mark colour' : 'Logo colour'}</span>${chipRow('data-k="markRole"', L.markRole)}</div>
     <div class="ctl"><label class="check"><input type="checkbox" data-k="split.on"${L.split.on ? ' checked' : ''}> Split mark and wordmark</label></div>
     ${L.split.on ? `<div class="ctl"><span class="label">Split position</span><div class="row"><input type="range" min="2" max="98" step="0.5" data-k="split.pos" value="${L.split.pos}" aria-label="Split position"><span class="rangeval">${L.split.pos}%</span></div></div>
       <div class="ctl"><div class="seg inline mini" role="group" aria-label="Split direction">
         <button data-k="split.dir" data-v="v" aria-pressed="${L.split.dir === 'v'}">Left | right</button>
         <button data-k="split.dir" data-v="h" aria-pressed="${L.split.dir === 'h'}">Top | bottom</button></div></div>
-      <div class="ctl"><span class="label">Wordmark</span><select class="rolepick" data-k="wordRole">${roleOpts(L.wordRole)}</select></div>` : ''}
+      <div class="ctl"><span class="label">Wordmark colour</span>${chipRow('data-k="wordRole"', L.wordRole)}</div>` : ''}
     <div class="ctl"><label class="check"><input type="checkbox" data-k="keepOriginal"${L.keepOriginal ? ' checked' : ''}> Keep original colours on paper</label></div>`;
 }
 function logoCard(L){
@@ -1415,8 +1545,18 @@ function logoCard(L){
       <div class="logoside">${L.kind === 'svg' ? svgSide(L) : rasterSide(L)}</div>
       <div class="logomain">
         ${L.kind === 'raster' && L.empty ? '<div class="note" style="margin-bottom:12px"><b>Nothing left after background removal.</b> Lower the tolerance.</div>' : ''}
-        <div class="tiles">${TREATS.map(t => `<button class="tile" data-t="${t.k}" aria-pressed="${L.sel === t.k}">
-          <span class="ground"></span><span class="tilelabel"><span>${t.label}</span><span data-hexes></span><span class="warn" data-warn></span></span></button>`).join('')}</div>
+        <div class="combo">
+          <div class="ground combo-prev" data-combo-prev></div>
+          <div class="combo-ctl">
+            <div><span class="label">Ground</span>${chipRow('data-combo="bg"', L.draft.bg, { extras: true })}</div>
+            <div><span class="label">Logo colour</span>${chipRow('data-combo="fg"', L.draft.fg, { extras: true, mapped: true })}</div>
+            <div class="combo-read" data-combo-read></div>
+            <button class="btn" data-act="addcombo">Add to board</button>
+          </div>
+        </div>
+        <div class="subhead" style="margin-top:0"><span class="label">Board</span><span class="note" style="margin:0">Click a tile to select it for the size test and export, and to load it into the builder.</span></div>
+        <div class="tiles">${TREATS.concat((L.combos || []).map(c => comboTreat(c, 'c' + c.id))).map(t => `<button class="tile" data-t="${t.k}" aria-pressed="${L.sel === t.k}">
+          <span class="ground"></span><span class="tilelabel"><span>${esc(t.label)}</span><span data-hexes></span><span class="warn" data-warn></span>${t.k.startsWith('c') && !TREAT[t.k] ? `<span class="tile-x" data-act="rmcombo" data-c="${t.k}">Remove</span>` : ''}</span></button>`).join('')}</div>
         <div class="subhead"><span class="label">Size test · <span data-sellabel></span></span></div>
         <div class="sizes"></div>
         <div class="subhead"><span class="label">Export · <span data-sellabel></span></span></div>
@@ -1457,14 +1597,22 @@ function drawLogo(L){
   const card = document.querySelector(`.logo[data-id="${L.id}"]`); if (!card) return;
   const cache = {};
   for (const tile of card.querySelectorAll('.tile')){
-    const t = TREAT[tile.dataset.t], g = tile.querySelector('.ground');
+    const t = getTreat(L, tile.dataset.t), g = tile.querySelector('.ground');
     g.style.background = t.bg();
     g.replaceChildren(logoNode(L, t, Math.max(60, g.clientWidth * .64), false, cache));
-    const fg = t.k === 'colour' ? (L.kind === 'raster' ? (L.keepOriginal ? 'original' : roleHex(L.markRole) + (L.split.on ? ' + ' + roleHex(L.wordRole) : '')) : '') : t.fg();
+    const fg = !t.fg ? (L.kind === 'raster' ? (L.keepOriginal ? 'original' : roleHex(L.markRole) + (L.split.on ? ' + ' + roleHex(L.wordRole) : '')) : '') : t.fg();
     tile.querySelector('[data-hexes]').textContent = fg ? fg + ' on ' + t.bg() : 'on ' + t.bg();
     tile.querySelector('[data-warn]').textContent = warnText(L, t);
   }
-  const t = TREAT[L.sel];
+  const dt = getTreat(L, 'draft'), pv = card.querySelector('[data-combo-prev]');
+  pv.style.background = dt.bg();
+  pv.replaceChildren(logoNode(L, dt, Math.max(80, pv.clientWidth * .64), false, {}));
+  const dc = logoContrast(L, dt);
+  card.querySelector('[data-combo-read]').innerHTML = dc
+    ? `<b>${fmtRatio(dc.ratio)}</b> <span class="badge ${dc.ratio >= 4.5 ? 'pass' : dc.ratio < 3 ? 'fail' : 'large'}">${dc.ratio >= 3 ? grade(dc.ratio) : 'Below 3:1'}</span> ${esc(comboLabel(L.draft))}`
+    : esc(comboLabel(L.draft));
+  paintChips(card);
+  const t = getTreat(L, L.sel);
   card.querySelectorAll('[data-sellabel]').forEach(n => { n.textContent = t.label; });
   card.querySelector('.sizes').replaceChildren(...SIZES.map(S => {
     const box = document.createElement('div'); box.className = 'sizebox';
@@ -1516,7 +1664,7 @@ async function addFiles(files){
 }
 
 async function exportPNG(L){
-  const t = TREAT[L.sel];
+  const t = getTreat(L, L.sel);
   let mask = null, [W, H] = logoDims(L);
   if (L.kind === 'raster'){ mask = fullMask(L); W = mask.width; H = mask.height; }
   const pad = L.transparent ? 0 : Math.round(Math.max(W, H) * .15);
@@ -1534,7 +1682,7 @@ async function exportPNG(L){
   download(`${fileSafe(base)}-${t.k}${L.transparent ? '-transparent' : ''}@${L.scale}x.png`, blob, 'image/png');
 }
 function exportSVG(L){
-  const t = TREAT[L.sel];
+  const t = getTreat(L, L.sel);
   const s = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgMarkup(L, t, { clean: true, bg: L.transparent ? null : t.bg(), pad: .15 });
   download(`${fileSafe(L.name.replace(/\.[^.]+$/, ''))}-${t.k}.svg`, s, 'image/svg+xml');
 }
@@ -1542,6 +1690,7 @@ function exportSVG(L){
 /* ───────────── Rendering ───────────── */
 
 const $ = id => document.getElementById(id);
+const X_SVG = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
 const LOCK_SVG = locked => locked
   ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>'
   : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
@@ -1606,9 +1755,10 @@ function renderPalette(){
           <span class="handle" draggable="true" title="Drag onto another swatch to swap roles">⠿</span>
           <select class="rolesel" aria-label="Role">${roles.map(rl => `<option value="${esc(rl)}"${rl === s.role ? ' selected' : ''}>${esc(cap(rl))}</option>`).join('')}</select>
           <button class="lockbtn" aria-pressed="${!!s.locked}" title="${s.locked ? 'Unlock' : 'Lock'}" aria-label="${s.locked ? 'Unlock' : 'Lock'} swatch">${LOCK_SVG(s.locked)}</button>
+          ${state.swatches.length > 1 ? `<button class="lockbtn rmbtn" title="Remove from palette" aria-label="Remove ${esc(s.role)}">${X_SVG}</button>` : ''}
         </div>
-        <div class="swname">${esc(colourName(s.hex))}</div>
-        <input class="swhex" value="${s.hex}" spellcheck="false" maxlength="7" aria-label="Hex for ${esc(s.role)}">
+        <input class="swname" value="${esc(swName(s))}" placeholder="${esc(colourName(s.hex))}" spellcheck="false" aria-label="Name for ${esc(s.role)}" title="Type a brand name for this colour">
+        <div class="hexrow"><input class="swhex" value="${s.hex}" spellcheck="false" maxlength="7" aria-label="Hex for ${esc(s.role)}"><input class="swpick" type="color" value="${s.hex.toLowerCase()}" aria-label="Pick ${esc(s.role)} colour"></div>
         <dl class="vals">
           <dt>RGB</dt><dd>${r} ${g} ${b}</dd>
           <dt title="Approximate. Press proofing needs an ICC conversion.">CMYK≈</dt><dd>${c} ${m} ${y} ${k}</dd>
@@ -1617,7 +1767,7 @@ function renderPalette(){
         ${s.clamped ? '<div class="flag">Chroma reduced to fit sRGB</div>' : ''}
       </div>
     </div>`;
-  }).join('');
+  }).join('') + (state.swatches.length < MAX_COLOURS ? `<button class="addsw" id="addSwatch" title="Add a colour to this palette"><span>+</span>Add colour</button>` : '');
 }
 
 function renderOverview(){
@@ -1659,8 +1809,19 @@ function renderSaved(){
   $('storageNote').classList.toggle('hidden', storageOK);
 }
 
+// Chip rows list the roles in the palette, so they rebuild when colours are added or removed.
+let roleSig = '';
+function onRolesChanged(){
+  if (logos.length) renderLogos(); else if (typeof renderPatternControls === 'function') renderPatternControls();
+  if (typeof renderMockPanel === 'function') renderMockPanel();
+  if (typeof renderTypeControls === 'function') renderTypeControls();
+}
 function render(){
-  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos(); drawPatterns(); renderAccess();
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved();
+  const sig = state.swatches.map(s => s.role).join('|');
+  if (sig !== roleSig){ const first = !roleSig; roleSig = sig; if (!first) onRolesChanged(); }
+  drawLogos(); drawPatterns(); renderAccess();
+  if (typeof drawType === 'function') drawType();
 }
 
 /* ───────────── Events: palette ───────────── */
@@ -1724,10 +1885,19 @@ sw.addEventListener('click', e => {
     copyText(fmtHex(s.hex), 'Copied ' + fmtHex(s.hex)).then(ok => {
       if (ok){ chip.classList.add('flash'); setTimeout(() => chip.classList.remove('flash'), 1100); }
     });
+  } else if (e.target.closest('.rmbtn')){
+    removeColour(s.slot);
   } else if (e.target.closest('.lockbtn')){
     s.locked = !s.locked; syncLocks(); render();
   }
 });
+sw.addEventListener('click', e => { if (e.target.closest('#addSwatch')) addColour(); });
+function setSwatchHex(s, h){
+  if (labelOf(s)) state.labels[s.role].hex = h;
+  Object.assign(s, { hex: h, locked: true, custom: true, clamped: false, ref: hexToOklch(h) });
+  if (s.slot === 'base' && state.harmony !== 'saved'){ s.locked = false; s.custom = false; state.base = h; regenerate(); }
+  syncLocks(); render();
+}
 sw.addEventListener('change', e => {
   const card = e.target.closest('.sw'); if (!card) return;
   const s = state.swatches.find(x => x.slot === card.dataset.slot); if (!s) return;
@@ -1735,12 +1905,18 @@ sw.addEventListener('change', e => {
   if (e.target.classList.contains('swhex')){
     const h = parseHex(e.target.value);
     if (!h){ e.target.classList.add('bad'); return; }
-    Object.assign(s, { hex: h, locked: true, custom: true, clamped: false, ref: hexToOklch(h) });
-    if (s.slot === 'base' && state.harmony !== 'saved'){ s.locked = false; s.custom = false; state.base = h; regenerate(); }
-    syncLocks(); render();
+    remember(); setSwatchHex(s, h);
+  }
+  if (e.target.classList.contains('swpick')){ remember(); setSwatchHex(s, parseHex(e.target.value)); }
+  if (e.target.classList.contains('swname')){
+    const v = e.target.value.trim();
+    remember();
+    if (v && v !== colourName(s.hex)){ state.labels[s.role] = { name: v, hex: s.hex }; s.locked = true; syncLocks(); }
+    else delete state.labels[s.role];
+    render();
   }
 });
-sw.addEventListener('keydown', e => { if (e.target.classList.contains('swhex') && e.key === 'Enter') e.target.blur(); });
+sw.addEventListener('keydown', e => { if ((e.target.classList.contains('swhex') || e.target.classList.contains('swname')) && e.key === 'Enter') e.target.blur(); });
 sw.addEventListener('input', e => { if (e.target.classList.contains('swhex')) e.target.classList.toggle('bad', !parseHex(e.target.value)); });
 
 let dragSlot = null;
@@ -1784,7 +1960,7 @@ $('savedList').addEventListener('click', e => {
   if (del){ state.own.splice(+del.dataset.del, 1); writeStore(STORE_KEY, state.own); renderSaved(); return; }
   const pre = e.target.closest('[data-preset]'), own = e.target.closest('[data-own]');
   const p = pre ? PRESETS[+pre.dataset.preset] : own ? state.own[+own.dataset.own] : null;
-  if (p) loadPalette(p.name, p.sw.map(([role, hex, locked]) => ({ role, hex, locked })));
+  if (p) loadPalette(p.name, p.sw.map(([role, hex, locked, label]) => ({ role, hex, locked, label })));
 });
 $('saveBtn').addEventListener('click', () => { saveCurrent($('saveName').value); $('saveName').value = ''; });
 $('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
@@ -1836,14 +2012,39 @@ const logosEl = $('logos');
 logosEl.addEventListener('click', e => {
   const L = logoOf(e.target); if (!L) return;
   const act = e.target.closest('[data-act]'), tile = e.target.closest('.tile'), segK = e.target.closest('button[data-k]');
+  const chipBtn = e.target.closest('.cpk');
+  if (chipBtn){
+    const g = chipBtn.closest('.chips'), v = chipBtn.dataset.v;
+    if (g.dataset.combo){ L.draft = { ...L.draft, [g.dataset.combo]: v }; }
+    else if (g.dataset.map){ L.map[g.dataset.map] = v; }
+    else if (g.dataset.k){ setPath(L, g.dataset.k, v); }
+    g.querySelectorAll('.cpk').forEach(b => b.setAttribute('aria-pressed', b === chipBtn));
+    drawLogos(); if (typeof drawPatterns === 'function') drawPatterns();
+    return;
+  }
+  const rm = e.target.closest('[data-act="rmcombo"]');
+  if (rm){
+    L.combos = L.combos.filter(c => 'c' + c.id !== rm.dataset.c);
+    if (L.sel === rm.dataset.c) L.sel = 'colour';
+    renderLogos(); return;
+  }
   if (tile){
     L.sel = tile.dataset.t;
+    const tc = getTreat(L, L.sel).combo; if (tc){ L.draft = { ...tc };
+      tile.closest('.logo').querySelectorAll('[data-combo] .cpk').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === L.draft[b.closest('.chips').dataset.combo])); }
     tile.parentNode.querySelectorAll('.tile').forEach(n => n.setAttribute('aria-pressed', n === tile));
     drawLogos(); return;
   }
   if (segK){ setPath(L, segK.dataset.k, segK.dataset.v); afterChange(L, segK.dataset.k); return; }
   if (!act) return;
   const a = act.dataset.act;
+  if (a === 'addcombo'){
+    let c = L.combos.find(x => x.bg === L.draft.bg && x.fg === L.draft.fg);
+    const std = TREATS.find(t => t.combo.bg === L.draft.bg && t.combo.fg === L.draft.fg);
+    if (std){ L.sel = std.k; toast('Already on the board as ' + std.label); renderLogos(); return; }
+    if (!c){ c = { id: ++comboSeq, ...L.draft }; L.combos.push(c); }
+    L.sel = 'c' + c.id; renderLogos(); return;
+  }
   if (a === 'remove'){
     if (L.url) URL.revokeObjectURL(L.url);
     logos.splice(logos.indexOf(L), 1); renderLogos();
@@ -1905,7 +2106,7 @@ const href = id => `href="#${id}" xlink:href="#${id}"`;
 
 function patLogo(){ return logos.find(l => l.id === pat.logoId) || logos[0] || null; }
 function patColours(){
-  return { ground: roleHex(pat.ground), m1: roleHex(pat.motif), m2: PATTERNS[pat.type].uses.motif2 && pat.motif2 !== 'none' ? roleHex(pat.motif2) : null };
+  return { ground: resolveC(pat.ground), m1: resolveC(pat.motif), m2: PATTERNS[pat.type].uses.motif2 && pat.motif2 !== 'none' ? resolveC(pat.motif2) : null };
 }
 
 // A logo as a standalone element: recoloured SVG, tinted bitmap, or a neutral placeholder mark.
@@ -1914,7 +2115,7 @@ function logoElement(L, t, x, y, w, h, prefix, id){
   const idA = id ? ` id="${id}"` : '';
   if (id) box.id = id;
   if (!L){
-    const a = t.k === 'colour' ? roleHex('dominant') : t.fg(), b = t.k === 'colour' ? roleHex('ink') : t.fg();
+    const a = !t.fg ? roleHex('dominant') : t.fg(), b = !t.fg ? roleHex('ink') : t.fg();
     return `<svg${idA} x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="40" fill="${a}"/><rect x="110" y="30" width="170" height="16" fill="${b}"/><rect x="110" y="56" width="110" height="12" fill="${b}"/></svg>`;
   }
   if (L.kind === 'svg') return svgMarkup(L, t, { clean: true, idPrefix: prefix, attrs: box });
@@ -2012,53 +2213,195 @@ function expandedSVG(W, H){
     `<rect width="${W}" height="${H}" fill="${ground}"/><g clip-path="url(#cl-clip)"><g${pat.rotation ? ` transform="rotate(${pat.rotation})"` : ''}>${tiles}</g></g></svg>`;
 }
 
+/* ───────────── Pattern effects: the concept deck's photo engine, applied to the pattern ───────────── */
+
+const FX_PRESETS = {
+  clean:    { label: 'Clean',    tone: 'none', texture: 'none',     size: 8,  grain: 0,   contrast: 1,    bright: 0, shade: 0 },
+  film:     { label: 'Film',     tone: 'none', texture: 'none',     size: 8,  grain: .28, contrast: 1.1,  bright: 0, shade: 0 },
+  duotone:  { label: 'Duotone',  tone: 'duo',  texture: 'none',     size: 8,  grain: .18, contrast: 1.15, bright: 0, shade: 0 },
+  halftone: { label: 'Halftone', tone: 'mono', texture: 'halftone', size: 9,  grain: .1,  contrast: 1.2,  bright: 0, shade: 0 },
+  pixel:    { label: 'Pixel',    tone: 'none', texture: 'pixel',    size: 12, grain: .06, contrast: 1.1,  bright: 0, shade: 0 },
+  dither:   { label: '1-bit',    tone: 'mono', texture: 'dither',   size: 3,  grain: 0,   contrast: 1.3,  bright: 0, shade: 0 },
+  lines:    { label: 'Lines',    tone: 'mono', texture: 'lines',    size: 7,  grain: .08, contrast: 1.2,  bright: 0, shade: 0 }
+};
+const FX_TILE = 1200;
+pat.fx = { preset: 'clean', ...FX_PRESETS.clean, angle: 45, dark: 'ink', light: 'paper' };
+let fxURL = null, fxSig = '', fxTimer = 0, fxRun = 0;
+function fxActive(){
+  const f = pat.fx;
+  return f.tone !== 'none' || f.texture !== 'none' || f.grain > 0 || f.contrast !== 1 || f.bright !== 0 || f.shade > 0;
+}
+const fxUsesDuo = () => pat.fx.tone === 'duo' || ['halftone', 'dither', 'lines'].includes(pat.fx.texture);
+
+function applyFx(src, fx){
+  const cw = src.width, ch = src.height, n = cw * ch;
+  const out = canvasOf(cw, ch, true), ctx = out.getContext('2d', { willReadFrequently: true });
+  const tex = fx.texture, tone = fx.tone, size = Math.max(1, +fx.size || 8);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (tex === 'pixel'){
+    const sw = Math.max(1, Math.round(cw / size)), sh = Math.max(1, Math.round(ch / size));
+    const t = canvasOf(sw, sh), tc = t.getContext('2d'); tc.imageSmoothingQuality = 'high'; tc.drawImage(src, 0, 0, sw, sh);
+    ctx.imageSmoothingEnabled = false; ctx.drawImage(t, 0, 0, cw, ch); ctx.imageSmoothingEnabled = true;
+  } else ctx.drawImage(src, 0, 0);
+  const id = ctx.getImageData(0, 0, cw, ch), p = id.data;
+  const con = +fx.contrast, bri = +fx.bright || 0, grain = +fx.grain || 0, shade = +fx.shade || 0;
+  const D = hexToRgb(resolveC(fx.dark)), Lc = hexToRgb(resolveC(fx.light)), ink = hexToRgb(roleHex('ink'));
+  const L = new Float32Array(n);
+  for (let i = 0, j = 0; i < n; i++, j += 4){
+    let r = (p[j] / 255 - .5) * con + .5 + bri, g = (p[j + 1] / 255 - .5) * con + .5 + bri, b = (p[j + 2] / 255 - .5) * con + .5 + bri;
+    r = r < 0 ? 0 : r > 1 ? 1 : r; g = g < 0 ? 0 : g > 1 ? 1 : g; b = b < 0 ? 0 : b > 1 ? 1 : b;
+    L[i] = .2126 * r + .7152 * g + .0722 * b;
+    p[j] = r * 255; p[j + 1] = g * 255; p[j + 2] = b * 255;
+  }
+  let F = null;
+  const sample = (x, y) => { x = x < 0 ? 0 : x >= cw ? cw - 1 : x | 0; y = y < 0 ? 0 : y >= ch ? ch - 1 : y | 0; return L[y * cw + x]; };
+  if (tex === 'halftone'){
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cw, ch); ctx.fillStyle = '#fff';
+    const ang = (+fx.angle || 45) * Math.PI / 180, ca = Math.cos(ang), sa = Math.sin(ang);
+    const R = Math.hypot(cw, ch) / 2 + size, q = size * .25;
+    for (let v = -R; v <= R; v += size) for (let u = -R; u <= R; u += size){
+      const x = cw / 2 + u * ca - v * sa, y = ch / 2 + u * sa + v * ca;
+      if (x < -size || y < -size || x > cw + size || y > ch + size) continue;
+      const l = (sample(x, y) + sample(x - q, y - q) + sample(x + q, y - q) + sample(x - q, y + q) + sample(x + q, y + q)) / 5;
+      const rad = size * .5 * Math.sqrt(l) * 1.3;
+      if (rad < .35) continue;
+      ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.2832); ctx.fill();
+    }
+    const hd = ctx.getImageData(0, 0, cw, ch).data;
+    F = new Float32Array(n); for (let i = 0; i < n; i++) F[i] = hd[i * 4] / 255;
+  } else if (tex === 'dither'){
+    const gw = Math.ceil(cw / size), gh = Math.ceil(ch / size), G = new Float32Array(gw * gh), C = new Float32Array(gw * gh);
+    for (let y = 0; y < ch; y++){ const gy = (y / size) | 0; for (let x = 0; x < cw; x++){ const k = gy * gw + ((x / size) | 0); G[k] += L[y * cw + x]; C[k]++; } }
+    for (let k = 0; k < G.length; k++) G[k] /= C[k] || 1;
+    const O = new Uint8Array(gw * gh);
+    const add = (x, y, e) => { if (x >= 0 && x < gw && y < gh) G[y * gw + x] += e; };
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++){
+      const k = y * gw + x, o = G[k], nw = o > .5 ? 1 : 0, e = (o - nw) / 8; O[k] = nw;
+      add(x + 1, y, e); add(x + 2, y, e); add(x - 1, y + 1, e); add(x, y + 1, e); add(x + 1, y + 1, e); add(x, y + 2, e);
+    }
+    F = new Float32Array(n);
+    for (let y = 0; y < ch; y++){ const gy = (y / size) | 0; for (let x = 0; x < cw; x++) F[y * cw + x] = O[gy * gw + ((x / size) | 0)]; }
+  } else if (tex === 'lines'){
+    F = new Float32Array(n);
+    for (let y = 0; y < ch; y++){
+      const yc = (Math.floor(y / size) + .5) * size, yr = Math.min(ch - 1, yc | 0), dist = Math.abs(y + .5 - yc);
+      for (let x = 0; x < cw; x++){ const l = L[yr * cw + x], h = size * .5 * Math.min(1, l * 1.15), f = h - dist + .5; F[y * cw + x] = f < 0 ? 0 : f > 1 ? 1 : f; }
+    }
+  }
+  for (let i = 0, j = 0; i < n; i++, j += 4){
+    let r, g, b;
+    if (F){ const f = F[i]; r = D[0] + (Lc[0] - D[0]) * f; g = D[1] + (Lc[1] - D[1]) * f; b = D[2] + (Lc[2] - D[2]) * f; }
+    else if (tone === 'mono'){ r = g = b = L[i] * 255; }
+    else if (tone === 'duo'){ const l = L[i]; r = D[0] + (Lc[0] - D[0]) * l; g = D[1] + (Lc[1] - D[1]) * l; b = D[2] + (Lc[2] - D[2]) * l; }
+    else { r = p[j]; g = p[j + 1]; b = p[j + 2]; }
+    if (grain){ const z = (Math.random() + Math.random() - 1) * grain * 90; r += z; g += z; b += z; }
+    if (shade){ r = r * (1 - shade) + ink[0] * shade; g = g * (1 - shade) + ink[1] * shade; b = b * (1 - shade) + ink[2] * shade; }
+    p[j] = r; p[j + 1] = g; p[j + 2] = b; p[j + 3] = 255;
+  }
+  ctx.putImageData(id, 0, 0);
+  return out;
+}
+async function svgCanvas(svg, W, H){
+  const img = new Image(); img.src = svgURL(svg); await img.decode();
+  const c = canvasOf(W, H, true); c.getContext('2d', { willReadFrequently: true }).drawImage(img, 0, 0, W, H);
+  return c;
+}
+const renderFxPattern = async (W, H) => applyFx(await svgCanvas(patternSVG(W, H), W, H), pat.fx);
+// Re-render the effect only when something it depends on changed, a moment after the last change.
+function scheduleFx(){
+  if (!fxActive()){ if (fxURL){ fxURL = null; fxSig = ''; } return; }
+  const sig = JSON.stringify([pat, patternSVG(240, 240).length, patColours(), resolveC(pat.fx.dark), resolveC(pat.fx.light), roleHex('ink')]) + patternSVG(240, 240);
+  if (sig === fxSig) return;
+  clearTimeout(fxTimer);
+  fxTimer = setTimeout(async () => {
+    const run = ++fxRun;
+    try {
+      const c = await renderFxPattern(FX_TILE, FX_TILE);
+      if (run !== fxRun) return;
+      fxURL = c.toDataURL('image/jpeg', .9); fxSig = sig;
+      drawPatterns();
+    } catch (e){ toast('Effect failed: ' + e.message); }
+  }, 140);
+}
+function fxControls(){
+  const f = pat.fx, act = fxActive();
+  const rng = (k, label, min, max, step, show = true) => show ? `<div class="ctl"><span class="label">${label}</span><div class="row">
+      <input type="range" min="${min}" max="${max}" step="${step}" data-fx="${k}" value="${f[k]}" aria-label="${label}"><span class="rangeval">${f[k]}</span></div></div>` : '';
+  return `<div class="ctl"><span class="label">Effect</span><div class="fxpills">${Object.entries(FX_PRESETS).map(([k, v]) =>
+      `<button class="pill" data-fxp="${k}" aria-pressed="${f.preset === k}">${v.label}</button>`).join('')}</div>
+      ${act ? '<div class="note">Effects are pixel based, so the pattern exports as PNG while one is on.</div>' : ''}</div>
+    ${act ? rng('size', 'Cell size', 2, 30, .5, f.texture !== 'none') + rng('angle', 'Halftone angle', 0, 90, 1, f.texture === 'halftone') +
+      rng('grain', 'Grain', 0, 1, .02) + rng('contrast', 'Contrast', .5, 2, .05) + rng('bright', 'Brightness', -.5, .5, .02) + rng('shade', 'Shade', 0, .9, .05) +
+      (fxUsesDuo() ? `<div class="ctl"><span class="label">Dark colour</span>${chipRow('data-fxc="dark"', f.dark, { extras: true })}</div>
+        <div class="ctl"><span class="label">Light colour</span>${chipRow('data-fxc="light"', f.light, { extras: true })}</div>` : '') : ''}`;
+}
+
 /* ───────────── Mock-ups ───────────── */
 
 function mockLogo(){
   if (pat.mockLogo === 'ph') return null;
   return logos.find(l => String(l.id) === String(pat.mockLogo)) || logos[0] || null;
 }
-function patArea(x, y, w, h, rx, id){
+// Pattern (or its effect render, or a flat feature colour) clipped into an area of a mock-up.
+function patArea(x, y, w, h, rx, id, c){
+  const clip = `<clipPath id="${id}"><rect width="${w}" height="${h}" rx="${rx}"/></clipPath>`;
+  let fill;
+  if (c && !c.pattern) fill = `<rect width="${w}" height="${h}" fill="${c.feature}"/>`;
+  else if (fxActive() && fxURL) fill = `<image href="${fxURL}" xlink:href="${fxURL}" width="${FX_TILE}" height="${FX_TILE}"/>`;
+  else fill = `<rect width="${w}" height="${h}" fill="${patColours().ground}"/><rect width="${w}" height="${h}" fill="url(#pt)"/>`;
   // Translate so the repeat starts on a whole motif at the area's top-left corner.
-  return `<g transform="translate(${x} ${y})"><clipPath id="${id}"><rect width="${w}" height="${h}" rx="${rx}"/></clipPath>` +
-    `<g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="${patColours().ground}"/><rect width="${w}" height="${h}" fill="url(#pt)"/></g></g>`;
+  return `<g transform="translate(${x} ${y})">${clip}<g clip-path="url(#${id})">${fill}</g></g>`;
 }
 const lines = (x, y, ws, col, gap = 22, hgt = 9) => ws.map((w, i) => `<rect x="${x}" y="${y + i * gap}" width="${w}" height="${hgt}" rx="${hgt / 2}" fill="${col}"/>`).join('');
+
+// Colours each mock-up uses. Values are palette roles, white, black, 'neutral' (a quiet grey surface) or 'map' for the logo's own colours.
+const MOCK_KEYS = [['surface', 'Background'], ['panel', 'Card or panel'], ['text', 'Text'], ['feature', 'Feature colour'], ['logo', 'Logo']];
+const MOCK_DEFAULT = { surface: 'neutral', panel: 'paper', text: 'ink', feature: 'dominant', logo: 'map', pattern: true };
+const mockCfg = { card: { ...MOCK_DEFAULT }, poster: { ...MOCK_DEFAULT, feature: 'accent' }, social: { ...MOCK_DEFAULT },
+  tote: { ...MOCK_DEFAULT }, sign: { ...MOCK_DEFAULT, logo: 'paper' } };
+let selMock = 'card';
+function mockColours(k){
+  const c = mockCfg[k];
+  return { surface: resolveC(c.surface), panel: resolveC(c.panel), text: resolveC(c.text), feature: resolveC(c.feature), pattern: c.pattern,
+    logoT: bg => c.logo === 'map' ? TREAT.colour : monoT(resolveC(c.logo), bg) };
+}
 const MOCKS = [
-  { k: 'card', label: 'Business card', W: 1200, H: 760, draw: L => {
-    const paper = roleHex('paper'), ink = roleHex('ink');
-    return patArea(90, 140, 480, 300, 14, 'c1') +
-      `<rect x="630" y="320" width="480" height="300" rx="14" fill="${paper}"/>` +
-      logoElement(L, TREAT.colour, 670, 360, 230, 80, 'a-') +
-      lines(670, 540, [170, 120], ink);
-  } },
-  { k: 'poster', label: 'Poster', W: 900, H: 1200, draw: L => {
-    const paper = roleHex('paper'), ink = roleHex('ink');
-    return `<rect x="150" y="100" width="600" height="848" fill="${paper}"/>` + patArea(150, 100, 600, 520, 0, 'c1') +
-      logoElement(L, TREAT.colour, 190, 660, 260, 90, 'a-') +
-      lines(190, 800, [320, 260, 290], ink) + `<rect x="190" y="896" width="64" height="6" fill="${roleHex('accent')}"/>`;
-  } },
-  { k: 'social', label: 'Social square', W: 1080, H: 1080, draw: L =>
-    patArea(0, 0, 1080, 1080, 0, 'c1') + `<rect x="280" y="280" width="520" height="520" rx="24" fill="${roleHex('paper')}"/>` +
-    logoElement(L, TREAT.colour, 340, 440, 400, 200, 'a-') },
-  { k: 'tote', label: 'Tote', W: 1000, H: 1100, draw: L => {
-    const bag = roleHex('paper'), ink = roleHex('ink');
-    return `<path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${ink}" stroke-width="24"/><path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${bag}" stroke-width="19"/>` +
-      `<rect x="250" y="320" width="500" height="600" rx="10" fill="${bag}" stroke="${ink}" stroke-width="2.5"/>` +
-      patArea(330, 400, 340, 340, 6, 'c1') + logoElement(L, TREAT.colour, 330, 780, 340, 90, 'a-');
-  } },
-  { k: 'sign', label: 'Signage panel', W: 1400, H: 800, draw: L => {
-    const dom = roleHex('dominant'), paper = roleHex('paper');
-    return `<clipPath id="panel"><rect x="100" y="200" width="1200" height="400" rx="16"/></clipPath>` +
-      `<g clip-path="url(#panel)"><rect x="100" y="200" width="1200" height="400" fill="${dom}"/>` + patArea(840, 200, 460, 400, 0, 'c1') + `</g>` +
-      logoElement(L, monoT(paper, dom), 170, 320, 500, 160, 'a-') +
-      [[130, 230], [130, 570], [1270, 230], [1270, 570]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${paper}" stroke="${roleHex('ink')}" stroke-width="2"/>`).join('');
-  } }
+  { k: 'card', label: 'Business card', W: 1200, H: 760, draw: (L, c) =>
+    patArea(90, 140, 480, 300, 14, 'c1', c) +
+    `<rect x="630" y="320" width="480" height="300" rx="14" fill="${c.panel}"/>` +
+    logoElement(L, c.logoT(c.panel), 670, 360, 230, 80, 'a-') + lines(670, 540, [170, 120], c.text) },
+  { k: 'poster', label: 'Poster', W: 900, H: 1200, draw: (L, c) =>
+    `<rect x="150" y="100" width="600" height="848" fill="${c.panel}"/>` + patArea(150, 100, 600, 520, 0, 'c1', c) +
+    logoElement(L, c.logoT(c.panel), 190, 660, 260, 90, 'a-') +
+    lines(190, 800, [320, 260, 290], c.text) + `<rect x="190" y="896" width="64" height="6" fill="${c.feature}"/>` },
+  { k: 'social', label: 'Social square', W: 1080, H: 1080, draw: (L, c) =>
+    patArea(0, 0, 1080, 1080, 0, 'c1', c) + `<rect x="280" y="280" width="520" height="520" rx="24" fill="${c.panel}"/>` +
+    logoElement(L, c.logoT(c.panel), 340, 440, 400, 200, 'a-') },
+  { k: 'tote', label: 'Tote', W: 1000, H: 1100, draw: (L, c) =>
+    `<path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${c.text}" stroke-width="24"/><path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${c.panel}" stroke-width="19"/>` +
+    `<rect x="250" y="320" width="500" height="600" rx="10" fill="${c.panel}" stroke="${c.text}" stroke-width="2.5"/>` +
+    patArea(330, 400, 340, 340, 6, 'c1', c) + logoElement(L, c.logoT(c.panel), 330, 780, 340, 90, 'a-') },
+  { k: 'sign', label: 'Signage panel', W: 1400, H: 800, draw: (L, c) =>
+    `<clipPath id="panel"><rect x="100" y="200" width="1200" height="400" rx="16"/></clipPath>` +
+    `<g clip-path="url(#panel)"><rect x="100" y="200" width="1200" height="400" fill="${c.feature}"/>` + (c.pattern ? patArea(840, 200, 460, 400, 0, 'c1', c) : '') + `</g>` +
+    logoElement(L, c.logoT(c.feature), 170, 320, 500, 160, 'a-') +
+    [[130, 230], [130, 570], [1270, 230], [1270, 570]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${c.panel}" stroke="${c.text}" stroke-width="2"/>`).join('') }
 ];
 function mockSVG(m){
-  const t = tileOf('pm-');
+  const t = tileOf('pm-'), c = mockColours(m.k);
   return `<svg xmlns="${SVGNS}" ${XL} width="${m.W}" height="${m.H}" viewBox="0 0 ${m.W} ${m.H}"><defs>${patternDef('pt', t, pat.rotation)}</defs>` +
-    `<rect width="${m.W}" height="${m.H}" fill="${MOCK_SURFACE}"/>${m.draw(mockLogo())}</svg>`;
+    `<rect width="${m.W}" height="${m.H}" fill="${c.surface}"/>${m.draw(mockLogo(), c)}</svg>`;
+}
+function renderMockPanel(){
+  const c = mockCfg[selMock], m = MOCKS.find(x => x.k === selMock);
+  $('mockPanel').innerHTML = `<div class="mp-head"><span class="label" style="margin:0">Editing · ${esc(m.label)}</span>
+      <span class="note" style="margin:0">Click a mock-up to edit its colours.</span></div>
+    <div class="mp-rows">${MOCK_KEYS.map(([k, label]) => `<div class="mp-row"><span class="mp-lbl">${label}</span>${chipRow(`data-mk="${k}"`, c[k],
+      { extras: true, mapped: k === 'logo', neutral: k === 'surface' })}</div>`).join('')}
+      <div class="mp-row"><span class="mp-lbl">Pattern</span><label class="check"><input type="checkbox" id="mockPat"${c.pattern ? ' checked' : ''}> Show the pattern (off uses the feature colour)</label></div></div>
+    <div class="exportbar" style="margin-top:12px"><button class="btn" id="mockAll">Apply to all mock-ups</button><button class="btn ghost" id="mockReset">Reset colours</button></div>`;
+  paintChips($('mockPanel'));
+  $('mockups').querySelectorAll('.mock').forEach(el => el.classList.toggle('on', el.dataset.m === selMock));
 }
 
 /* ───────────── Patterns: UI ───────────── */
@@ -2083,12 +2426,12 @@ function renderPatternControls(){
        rangeCtl('spacing', 'Spacing', 0, 120, 1, ' px', !!u.spacing) +
        rangeCtl('rotation', 'Rotation', 0, 180, 1, '°', true) +
        rangeCtl('weight', 'Stroke weight', .5, 16, .5, ' px', !!u.weight);
-  h += `<div class="ctl"><span class="label">Layers</span><div class="maplist">
-      <div class="maprow"><span class="dot" data-pchip="ground"></span><span>Ground</span>${roleSel('ground', pat.ground)}<span></span></div>
-      <div class="maprow"><span class="dot" data-pchip="motif"></span><span>Motif</span>${roleSel('motif', pat.motif)}<span></span></div>
-      ${u.motif2 ? `<div class="maprow"><span class="dot" data-pchip="motif2"></span><span>Motif 2</span>${roleSel('motif2', pat.motif2, true)}<span></span></div>` : ''}
-    </div>${pat.type === 'logo' && pat.logoMode === 'mapped' ? '<div class="note">Logo mapping uses the colours set on the logo card, so the motif role is ignored.</div>' : ''}</div>`;
+  h += `<div class="ctl"><span class="label">Ground</span>${chipRow('data-pc="ground"', pat.ground, { extras: true })}</div>
+    <div class="ctl"><span class="label">Motif</span>${chipRow('data-pc="motif"', pat.motif, { extras: true })}</div>
+    ${u.motif2 ? `<div class="ctl"><span class="label">Motif 2</span>${chipRow('data-pc="motif2"', pat.motif2, { extras: true, none: true })}</div>` : ''}
+    <div>${pat.type === 'logo' && pat.logoMode === 'mapped' ? '<div class="note">Logo mapping uses the colours set on the logo card, so the motif role is ignored.</div>' : ''}</div>` + fxControls();
   $('patCtl').innerHTML = h;
+  paintChips($('patCtl'));
   $('mockLogo').innerHTML = opt('auto', pat.mockLogo, logos.length ? 'First logo' : 'Placeholder mark') + opt('ph', pat.mockLogo, 'Placeholder mark') +
     logos.map(l => opt(String(l.id), String(pat.mockLogo), l.name)).join('');
   $('fullSize').innerHTML = Object.entries(FULL_SIZES).map(([k, v]) => opt(k, pat.fullSize, v)).join('');
@@ -2100,7 +2443,9 @@ function drawPatterns(){
   if (patRaf) return;
   patRaf = requestAnimationFrame(() => {
     patRaf = 0;
-    $('patImg').src = svgURL(patternSVG(1200, 640));
+    scheduleFx();
+    const fx = fxActive();
+    $('patImg').src = fx && fxURL ? fxURL : svgURL(patternSVG(1200, 640));
     const t = tileOf('cl-');
     $('tileImg').src = svgURL(tileSVG());
     $('tileInfo').textContent = `Tile · ${n3(t.w)} × ${n3(t.h)} px${pat.rotation ? ' · unrotated' : ''}`;
@@ -2108,9 +2453,12 @@ function drawPatterns(){
       const r = pat[n.dataset.pchip]; n.style.background = r === 'none' ? 'transparent' : roleHex(r);
     });
     $('mockups').querySelectorAll('.mock').forEach(el => { el.querySelector('img').src = svgURL(mockSVG(MOCKS.find(m => m.k === el.dataset.m))); });
+    paintChips($('mockPanel'));
     const L = patLogo(), rasterMotif = pat.type === 'logo' && L && L.kind === 'raster';
-    $('patSvgBtn').disabled = $('tileSvgBtn').disabled = !!rasterMotif;
-    $('patNote').textContent = rasterMotif ? 'A bitmap motif exports as PNG only. Upload the SVG for vector output.' : 'SVG exports are plain shapes, ready to edit in Figma or Illustrator.';
+    $('patSvgBtn').disabled = $('tileSvgBtn').disabled = !!rasterMotif || fx;
+    $('patNote').textContent = fx ? 'With an effect on, the pattern and tile export as PNG. Effected tiles may not repeat seamlessly, so use the full pattern for print.'
+      : rasterMotif ? 'A bitmap motif exports as PNG only. Upload the SVG for vector output.' : 'SVG exports are plain shapes, ready to edit in Figma or Illustrator.';
+    paintChips($('patCtl'));
   });
 }
 
@@ -2125,6 +2473,14 @@ const XMLHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
 
 $('patCtl').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('cpk')){
+    const g = b.closest('.chips');
+    if (g.dataset.pc) pat[g.dataset.pc] = b.dataset.v;
+    else if (g.dataset.fxc) pat.fx[g.dataset.fxc] = b.dataset.v;
+    g.querySelectorAll('.cpk').forEach(x => x.setAttribute('aria-pressed', x === b));
+    drawPatterns(); return;
+  }
+  if (b.dataset.fxp){ const keep = { angle: pat.fx.angle, dark: pat.fx.dark, light: pat.fx.light }; pat.fx = { ...FX_PRESETS[b.dataset.fxp], ...keep, preset: b.dataset.fxp }; delete pat.fx.label; renderPatternControls(); return; }
   if (b.dataset.pt){ pat.type = b.dataset.pt; const m2 = PATTERNS[pat.type].m2; if (m2) pat.motif2 = m2; }
   else if (b.dataset.pl) pat.layout = b.dataset.pl;
   else if (b.dataset.pm) pat.logoMode = b.dataset.pm;
@@ -2132,6 +2488,11 @@ $('patCtl').addEventListener('click', e => {
   renderPatternControls();
 });
 $('patCtl').addEventListener('input', e => {
+  if (e.target.dataset.fx){
+    pat.fx[e.target.dataset.fx] = +e.target.value;
+    e.target.parentNode.querySelector('.rangeval').textContent = e.target.value;
+    const was = fxActive(); drawPatterns(); return void was;
+  }
   const k = e.target.dataset.pk; if (!k || e.target.type !== 'range') return;
   pat[k] = +e.target.value;
   e.target.parentNode.querySelector('.rangeval').textContent = e.target.value + ({ scale: '×', spacing: ' px', rotation: '°', weight: ' px' })[k];
@@ -2145,7 +2506,12 @@ $('patCtl').addEventListener('change', e => {
 $('mockLogo').addEventListener('change', e => { pat.mockLogo = e.target.value; drawPatterns(); });
 $('fullSize').addEventListener('change', e => { pat.fullSize = e.target.value; });
 $('tileSvgBtn').addEventListener('click', () => download(patName() + '-tile.svg', XMLHEAD + tileSVG(), 'image/svg+xml'));
-$('tilePngBtn').addEventListener('click', () => { const t = tileOf('cl-'); svgToPNG(tileSVG(), t.w * 2, t.h * 2, patName() + '-tile@2x.png'); });
+async function canvasPNG(c, name){ download(name, await new Promise(r => c.toBlob(r, 'image/png')), 'image/png'); }
+$('tilePngBtn').addEventListener('click', async () => {
+  const t = tileOf('cl-'), W = Math.round(t.w * 2), H = Math.round(t.h * 2);
+  if (!fxActive()) return svgToPNG(tileSVG(), W, H, patName() + '-tile@2x.png');
+  canvasPNG(applyFx(await svgCanvas(tileSVG(), W, H), pat.fx), patName() + '-tile@2x.png');
+});
 $('patSvgBtn').addEventListener('click', () => {
   const [W, H] = pat.fullSize.split('x').map(Number);
   let s = expandedSVG(W, H);
@@ -2154,10 +2520,20 @@ $('patSvgBtn').addEventListener('click', () => {
 });
 $('patPngBtn').addEventListener('click', () => {
   const [W, H] = pat.fullSize.split('x').map(Number);
-  svgToPNG(patternSVG(W, H), W, H, `${patName()}-${W}x${H}.png`).catch(err => toast('PNG export failed: ' + err.message));
+  const name = `${patName()}-${W}x${H}.png`;
+  (fxActive() ? renderFxPattern(W, H).then(c => canvasPNG(c, name)) : svgToPNG(patternSVG(W, H), W, H, name)).catch(err => toast('PNG export failed: ' + err.message));
 });
 $('mockups').innerHTML = MOCKS.map(m => `<div class="mock" data-m="${m.k}"><img alt="${m.label} mock-up"><div class="mockhead"><span>${m.label}</span><button class="btn ghost" data-mpng="${m.k}">PNG</button></div></div>`).join('');
+$('mockPanel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('cpk')){ mockCfg[selMock][b.closest('.chips').dataset.mk] = b.dataset.v; renderMockPanel(); drawPatterns(); return; }
+  if (b.id === 'mockAll'){ const c = { ...mockCfg[selMock] }; MOCKS.forEach(m => { mockCfg[m.k] = { ...c }; }); toast('Applied to all mock-ups'); drawPatterns(); return; }
+  if (b.id === 'mockReset'){ mockCfg[selMock] = { ...MOCK_DEFAULT, ...(selMock === 'poster' ? { feature: 'accent' } : selMock === 'sign' ? { logo: 'paper' } : {}) }; renderMockPanel(); drawPatterns(); }
+});
+$('mockPanel').addEventListener('change', e => { if (e.target.id === 'mockPat'){ mockCfg[selMock].pattern = e.target.checked; drawPatterns(); } });
 $('mockups').addEventListener('click', e => {
+  const card = e.target.closest('.mock');
+  if (card && !e.target.closest('[data-mpng]')){ selMock = card.dataset.m; renderMockPanel(); return; }
   const b = e.target.closest('[data-mpng]'); if (!b) return;
   const m = MOCKS.find(x => x.k === b.dataset.mpng);
   svgToPNG(mockSVG(m), m.W * 2, m.H * 2, `mockup-${m.k}@2x.png`).catch(err => toast('PNG export failed: ' + err.message));
@@ -2193,12 +2569,12 @@ const CLOSE = 0.05;   // OKLab distance under which two colours read as the same
 function logoContrast(L, t){
   const bg = t.bg(); let cols;
   if (L.kind === 'svg'){
-    cols = t.k === 'colour'
+    cols = !t.fg
       ? L.colours.filter(c => L.map[c.hex] !== 'paper').map(c => svgColour(L, c.hex, t))
       : L.colours.some(c => L.map[c.hex] !== 'paper') ? [t.fg()] : [];
   } else {
-    if (t.k === 'colour' && L.keepOriginal) return null;
-    cols = t.k === 'colour' ? [roleHex(L.markRole)].concat(L.split.on ? [roleHex(L.wordRole)] : []) : [t.fg()];
+    if (!t.fg && L.keepOriginal) return null;
+    cols = !t.fg ? [roleHex(L.markRole)].concat(L.split.on ? [roleHex(L.wordRole)] : []) : [t.fg()];
   }
   if (!cols.length) return null;
   let min = Infinity, worst = null;
@@ -2310,7 +2686,7 @@ $('passLogo').addEventListener('change', e => { passLogo = e.target.value; drawP
 
 function saveCurrent(name){
   name = (name || '').trim() || paletteName();
-  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex]) });
+  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex, !!s.locked, labelOf(s)]) });
   writeStore(STORE_KEY, state.own); renderSaved(); toast('Saved ' + name);
 }
 
@@ -2332,10 +2708,18 @@ function buildReport(){
   pages.push(page('Palette', `${hLabel}${angles ? ' · ' + angles : ''} · ${cap(state.chroma)} chroma · base ${state.base}`,
     `<div class="rp-sw">${sw.map(s => { const o = hexToOklch(s.hex), [r, g, b] = hexToRgb(s.hex), [c, m, y, k] = cmyk(s.hex);
       return `<div><div class="rp-chip" style="background:${s.hex}"></div><div class="rp-role">${esc(cap(s.role))}${s.locked ? ' · locked' : ''}</div>
-        <div class="rp-name">${esc(colourName(s.hex))}</div><div class="rp-hex">${s.hex}</div>
+        <div class="rp-name">${esc(swName(s))}</div><div class="rp-hex">${s.hex}</div>
         <div class="rp-vals"><b>RGB</b><span>${r} ${g} ${b}</span><b>CMYK≈</b><span>${c} ${m} ${y} ${k}</span><b>OKLCH</b><span>${o.L.toFixed(2)} ${o.C.toFixed(3)} ${o.H.toFixed(1)}°</span></div></div>`; }).join('')}</div>
      ${sw.length <= 6 ? `<div class="rp-prop"><span style="flex:6;background:${roleHex('dominant')}"></span><span style="flex:3;background:${roleHex('secondary')}"></span><span style="flex:1;background:${roleHex('accent')}"></span></div><div class="rp-cap"><span>Proportion: dominant 60, secondary 30, accent 10</span></div>` : ''}
      <p class="rp-note">CMYK values are approximate conversions from RGB. Press proofing needs a proper ICC conversion for the stock and press.</p>`));
+
+  // Typography
+  const H = type.heading, B = type.body, hf = fontOf(H.family), bf = fontOf(B.family);
+  const tspec = (r, f) => `<div class="rp-small"><b>${r === 'heading' ? 'Heading' : 'Body'}</b> · ${esc(f.label)} ${type[r].weight} · ${type[r].size} px · leading ${type[r].lead} · tracking ${type[r].track}${type[r].upper ? ' · uppercase' : ''}${f.source ? ' · ' + esc(f.source) : ''}</div>`;
+  pages.push(page('Typography', `${hf.label} with ${bf.label}`,
+    `${tspec('heading', hf)}${tspec('body', bf)}
+     <div class="rp-type" style="background:${roleHex('paper')};color:${roleHex('ink')}"><div style="${typeStyle('heading')}font-size:${Math.min(H.size, 60)}px">${esc(type.headText)}</div><div style="${typeStyle('body')}font-size:${Math.min(B.size, 15)}px;margin-top:6mm;max-width:120mm">${esc(type.bodyText)}</div></div>
+     <div class="rp-type" style="background:${roleHex('dominant')};color:${textFor(roleHex('dominant'))}"><div style="${typeStyle('heading')}font-size:${Math.min(H.size, 60)}px">${esc(type.headText)}</div><div style="${typeStyle('body')}font-size:${Math.min(B.size, 15)}px;margin-top:6mm;max-width:120mm">${esc(type.bodyText)}</div></div>`));
 
   // Accessible pairs
   const pairs = passingPairs(3);
@@ -2362,9 +2746,9 @@ function buildReport(){
   for (const L of logoList){
     const lname = L ? L.name : 'Placeholder mark';
     if (L){
-      const treat = TREATS.map(t => {
+      const treat = TREATS.concat((L.combos || []).map(c => comboTreat(c, 'c' + c.id))).map(t => {
         const c = logoContrast(L, t), svg = `<svg xmlns="${SVGNS}" ${XL} width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="${t.bg()}"/>` +
-          logoElement(L, t.k === 'colour' ? TREAT.colour : monoT(t.fg(), t.bg()), 45, 45, 210, 110, 'rt-') + '</svg>';
+          logoElement(L, !t.fg ? t : monoT(t.fg(), t.bg()), 45, 45, 210, 110, 'rt-') + '</svg>';
         return tile(svgURL(svg), esc(t.label), c ? (c.ratio < 3 ? `<b>Below 3:1 · ${fmtRatio(c.ratio)}</b>` : fmtRatio(c.ratio)) : '');
       });
       pages.push(page('Logo · ' + lname, 'The six standard treatments. Logos need at least 3:1 against their ground.', `<div class="rp-tiles">${treat.join('')}</div>`));
@@ -2414,10 +2798,314 @@ $('pdfBtn').addEventListener('click', () => exportReport().catch(err => toast('R
 $('savePalBtn').addEventListener('click', () => saveCurrent($('saveName').value));
 renderPassControls();
 
-// Read-only hooks for testing in the console
-window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision, passingPairs, buildReport, exportReport };
+/* ───────────── Typography ───────────── */
 
-regenerate(); renderPatternControls(); render();
+const SYSTEM_FONTS = ['Helvetica Neue', 'Avenir Next', 'Futura', 'Gill Sans', 'Optima', 'Didot', 'Bodoni 72', 'Baskerville', 'Big Caslon',
+  'Georgia', 'Palatino', 'Hoefler Text', 'Times New Roman', 'American Typewriter', 'Menlo', 'Arial', 'Verdana'];
+const typeFonts = [
+  { family: 'scale-variable', label: 'Scale', source: 'Berns Studios kit', variable: true },
+  { family: 'neue-haas-grotesk-display', label: 'Neue Haas Grotesk Display', source: 'Berns Studios kit' },
+  { family: 'neue-haas-grotesk-text', label: 'Neue Haas Grotesk Text', source: 'Berns Studios kit' },
+  ...SYSTEM_FONTS.map(f => ({ family: f, label: f, source: 'System' }))
+];
+const TYPE_DEFAULT = {
+  heading: { family: 'scale-variable', weight: 700, size: 72, track: 0, lead: .95, upper: true, width: 130 },
+  body: { family: 'neue-haas-grotesk-text', weight: 400, size: 18, track: 0, lead: 1.5, upper: false, width: 100 },
+  headText: 'A place to belong', bodyText: 'Body copy sits here so you can judge colour, size and rhythm together. Good type pairs feel related, never identical, and stay readable on every ground the brand uses.',
+  kits: []
+};
+const type = (() => { const t = readStore(PREF_KEY, {}).type; return t ? { ...TYPE_DEFAULT, ...t, heading: { ...TYPE_DEFAULT.heading, ...t.heading }, body: { ...TYPE_DEFAULT.body, ...t.body } } : JSON.parse(JSON.stringify(TYPE_DEFAULT)); })();
+const saveType = () => writeStore(PREF_KEY, { ...readStore(PREF_KEY, {}), type });
+const fontOf = fam => typeFonts.find(f => f.family === fam) || { family: fam, label: fam, source: '' };
+const WEIGHTS = { 100: 'Thin', 200: 'Extra light', 300: 'Light', 400: 'Regular', 500: 'Medium', 600: 'Semibold', 700: 'Bold', 800: 'Extra bold', 900: 'Black' };
+
+// Read family, weight and italic from a TTF or OTF file's name and OS/2 tables.
+function parseFontMeta(buf){
+  try {
+    const v = new DataView(buf), tag = v.getUint32(0);
+    if (![0x00010000, 0x4F54544F, 0x74727565].includes(tag)) return null;
+    const n = v.getUint16(4); let nameOff = null, os2 = null;
+    for (let i = 0; i < n; i++){
+      const o = 12 + i * 16, t = String.fromCharCode(v.getUint8(o), v.getUint8(o + 1), v.getUint8(o + 2), v.getUint8(o + 3));
+      if (t === 'name') nameOff = v.getUint32(o + 8); if (t === 'OS/2') os2 = v.getUint32(o + 8);
+    }
+    const res = {};
+    if (os2 != null){ res.weight = v.getUint16(os2 + 4); res.italic = !!(v.getUint16(os2 + 62) & 1); }
+    if (nameOff != null){
+      const count = v.getUint16(nameOff + 2), so = nameOff + v.getUint16(nameOff + 4), got = {};
+      for (let i = 0; i < count; i++){
+        const r = nameOff + 6 + i * 12, pid = v.getUint16(r), lid = v.getUint16(r + 4), nid = v.getUint16(r + 6), len = v.getUint16(r + 8), off = v.getUint16(r + 10);
+        if (![1, 2, 16, 17].includes(nid)) continue;
+        let str = '';
+        if (pid === 3 || pid === 0){ if (got[nid] && lid !== 0x409) continue; for (let k = 0; k < len; k += 2) str += String.fromCharCode(v.getUint16(so + off + k)); }
+        else if (pid === 1){ if (got[nid]) continue; for (let k = 0; k < len; k++) str += String.fromCharCode(v.getUint8(so + off + k)); }
+        else continue;
+        got[nid] = str;
+      }
+      res.family = got[16] || got[1]; res.sub = got[17] || got[2];
+    }
+    return res;
+  } catch (e){ return null; }
+}
+function guessFromName(name){
+  const n = name.replace(/\.(ttf|otf|woff2?|)$/i, ''), l = n.toLowerCase();
+  const w = /hairline|thin/.test(l) ? 100 : /extra ?light|ultra ?light/.test(l) ? 200 : /light/.test(l) ? 300 : /semi ?bold|demi ?bold/.test(l) ? 600
+    : /extra ?bold|ultra ?bold|heavy/.test(l) ? 800 : /black/.test(l) ? 900 : /bold/.test(l) ? 700 : /medium/.test(l) ? 500 : 400;
+  const family = n.replace(/[-_]+/g, ' ').replace(/\b(hairline|thin|extra ?light|ultra ?light|light|regular|book|normal|medium|semi ?bold|demi ?bold|extra ?bold|ultra ?bold|heavy|black|bold|italic|oblique)\b/gi, '').replace(/\s+/g, ' ').trim() || n;
+  return { family, weight: w, italic: /italic|oblique/.test(l) };
+}
+
+// Uploaded fonts live in this browser's IndexedDB so they are still there next time. Nothing leaves the device.
+function fontDB(){
+  return new Promise((res, rej) => {
+    try { const r = indexedDB.open('colour-lab', 1); r.onupgradeneeded = () => r.result.createObjectStore('fonts', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }
+    catch (e){ rej(e); }
+  });
+}
+async function dbFonts(op, val){
+  try {
+    const db = await fontDB();
+    return await new Promise((res, rej) => {
+      const tx = db.transaction('fonts', op === 'all' ? 'readonly' : 'readwrite'), st = tx.objectStore('fonts');
+      const r = op === 'all' ? st.getAll() : op === 'put' ? st.put(val) : st.delete(val);
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  } catch (e){ return op === 'all' ? [] : null; }
+}
+async function registerFace(rec){
+  const ff = new FontFace(rec.family, rec.buf, { weight: String(rec.weight), style: rec.italic ? 'italic' : 'normal' });
+  await ff.load(); document.fonts.add(ff);
+  let f = typeFonts.find(x => x.family === rec.family && x.source === 'Uploaded');
+  if (!f){ f = { family: rec.family, label: rec.family, source: 'Uploaded', faces: [] }; typeFonts.splice(3, 0, f); }
+  if (!f.faces.some(x => x.id === rec.id)) f.faces.push({ id: rec.id, weight: rec.weight, italic: rec.italic, name: rec.name });
+}
+async function addFontFiles(files){
+  let n = 0, last = null;
+  for (const file of Array.from(files)){
+    if (!/\.(ttf|otf|woff2?)$/i.test(file.name)){ toast(`Skipped ${file.name}: use TTF, OTF, WOFF or WOFF2`); continue; }
+    try {
+      const buf = await file.arrayBuffer(), meta = parseFontMeta(buf), g = guessFromName(file.name);
+      const rec = { id: file.name + ':' + buf.byteLength, name: file.name, family: (meta && meta.family) || g.family,
+        weight: (meta && meta.weight) || g.weight, italic: meta ? !!meta.italic : g.italic, buf };
+      await registerFace(rec); dbFonts('put', rec); n++; last = rec.family;
+    } catch (e){ toast(`Couldn't read ${file.name}`); }
+  }
+  if (n){ toast(`Added ${n} font file${n > 1 ? 's' : ''}`); renderTypeControls(); drawType(); }
+  return last;
+}
+async function removeFont(family){
+  const f = typeFonts.find(x => x.family === family && x.source !== 'System'); if (!f) return;
+  if (f.faces) for (const face of f.faces) await dbFonts('del', face.id);
+  if (f.kitId){ type.kits = type.kits.filter(k => k !== f.kitId || typeFonts.some(x => x !== f && x.kitId === k)); saveType(); }
+  typeFonts.splice(typeFonts.indexOf(f), 1);
+  for (const r of ['heading', 'body']) if (type[r].family === family) type[r].family = TYPE_DEFAULT[r].family;
+  saveType(); renderTypeControls(); drawType();
+}
+function loadKitCSS(id){
+  if (document.querySelector(`link[data-kit="${id}"]`)) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://use.typekit.net/${id}.css`; l.dataset.kit = id; document.head.appendChild(l);
+}
+async function addKit(raw){
+  const id = String(raw || '').trim().replace(/^.*typekit\.net\//, '').replace(/\.css.*$/, '');
+  if (!/^[a-z0-9]+$/i.test(id)){ toast('That kit ID does not look right'); return; }
+  if (!navigator.onLine){ toast('Adobe Fonts kits need a connection'); return; }
+  try {
+    const css = await (await fetch(`https://use.typekit.net/${id}.css`)).text();
+    const fams = [...new Set([...css.matchAll(/font-family:\s*"([^"]+)"/g)].map(m => m[1]))];
+    if (!fams.length){ toast('No fonts found in that kit'); return; }
+    loadKitCSS(id);
+    fams.forEach(fam => { if (!typeFonts.some(f => f.family === fam)) typeFonts.splice(3, 0, { family: fam, label: fam, source: 'Adobe kit ' + id, kitId: id }); });
+    if (!type.kits.includes(id)) type.kits.push(id);
+    saveType(); renderTypeControls(); drawType(); toast(`Added ${fams.length} famil${fams.length > 1 ? 'ies' : 'y'} from kit ${id}`);
+  } catch (e){ toast("Couldn't load that kit"); }
+}
+// A font installed on this computer: check it really renders differently from the fallbacks.
+function isInstalled(name){
+  const c = document.createElement('canvas').getContext('2d'), t = 'mmmmmmmmmmlli1WQgy', w = f => { c.font = `72px ${f}`; return c.measureText(t).width; };
+  return ['monospace', 'serif', 'sans-serif'].some(base => w(`"${name}", ${base}`) !== w(base));
+}
+function addLocal(name){
+  name = String(name || '').trim(); if (!name) return;
+  if (!isInstalled(name)){ toast(`"${name}" isn't installed on this computer`); return; }
+  if (!typeFonts.some(f => f.family === name)) typeFonts.splice(3, 0, { family: name, label: name, source: 'On this computer' });
+  const prefs = readStore(PREF_KEY, {}); prefs.localFonts = [...new Set([...(prefs.localFonts || []), name])]; writeStore(PREF_KEY, prefs);
+  renderTypeControls(); drawType(); toast(`Added ${name}`);
+}
+
+const fstack = fam => `'${String(fam).replace(/'/g, "\\'")}', 'Helvetica Neue', Helvetica, Arial, sans-serif`;
+function typeStyle(r){
+  const t = type[r], f = fontOf(t.family);
+  return `font-family:${fstack(t.family)};font-weight:${t.weight};font-size:${t.size}px;line-height:${t.lead};letter-spacing:${t.track / 1000}em;` +
+    `text-transform:${t.upper ? 'uppercase' : 'none'};${f.variable ? `font-variation-settings:'wdth' ${Math.min(130, t.width)},'wght' ${t.weight};` : ''}`;
+}
+function typeGroup(r, label){
+  const t = type[r], f = fontOf(t.family);
+  const fams = typeFonts.map(x => opt(x.family, t.family, x.label + (x.source === 'System' ? '' : ' · ' + x.source))).join('');
+  const ws = f.faces ? [...new Set(f.faces.map(x => x.weight))].sort((a, b) => a - b) : Object.keys(WEIGHTS).map(Number);
+  if (!ws.includes(t.weight)) ws.push(t.weight);
+  const rng = (k, l, min, max, step, unit) => `<div class="ctl"><span class="label">${l}</span><div class="row"><input type="range" min="${min}" max="${max}" step="${step}" data-tk="${r}.${k}" value="${t[k]}" aria-label="${label} ${l}"><span class="rangeval">${t[k]}${unit}</span></div></div>`;
+  return `<div class="tgroup"><div class="tgh">${label}</div>
+    <div class="ctl"><span class="label">Font</span><select class="rolepick tsel" data-tk="${r}.family" aria-label="${label} font">${fams}</select></div>
+    <div class="ctl"><span class="label">Weight</span><select class="rolepick tsel" data-tk="${r}.weight" aria-label="${label} weight">${ws.sort((a, b) => a - b).map(w => opt(String(w), String(t.weight), `${w} ${WEIGHTS[w] || ''}`)).join('')}</select></div>
+    ${rng('size', 'Size', r === 'heading' ? 20 : 10, r === 'heading' ? 160 : 32, 1, ' px')}
+    ${rng('track', 'Tracking', -60, 240, 5, '')}
+    ${rng('lead', 'Leading', r === 'heading' ? .75 : 1, r === 'heading' ? 1.6 : 2.2, .05, '')}
+    ${f.variable ? rng('width', 'Width (max 130)', 75, 130, 1, '') : ''}
+    <div class="ctl"><label class="check"><input type="checkbox" data-tk="${r}.upper"${t.upper ? ' checked' : ''}> Uppercase</label></div></div>`;
+}
+function renderTypeControls(){
+  const extra = typeFonts.filter(f => f.source !== 'System' && !/^Berns/.test(f.source));
+  $('typeCtl').innerHTML = `<div class="ctl"><span class="label">Add fonts</span>
+      <label class="btn" style="display:inline-flex;align-items:center;width:100%;justify-content:center" for="fontFile">Upload TTF, OTF, WOFF</label>
+      <div class="row" style="margin-top:8px"><input id="kitId" class="field" placeholder="Adobe Fonts kit ID or link" style="flex:1"><button class="btn" id="kitAdd">Add</button></div>
+      <div class="row" style="margin-top:8px"><input id="localFont" class="field" list="localFontList" placeholder="Font on this computer" style="flex:1"><button class="btn" id="localAdd">Add</button></div>
+      <datalist id="localFontList"></datalist>
+      ${'queryLocalFonts' in window ? '<button class="btn ghost" id="localBrowse" style="margin-top:6px">List fonts installed on this computer</button>' : ''}
+      ${extra.length ? `<div class="maplist" style="margin-top:12px">${extra.map(f => `<div class="frow"><span>${esc(f.label)}<small>${esc(f.source)}${f.faces ? ' · ' + f.faces.length + ' file' + (f.faces.length > 1 ? 's' : '') : ''}</small></span><button class="btn ghost" data-rmfont="${esc(f.family)}">Remove</button></div>`).join('')}</div>` : ''}
+    </div>${typeGroup('heading', 'Heading')}${typeGroup('body', 'Body')}`;
+}
+// Best readable text colour for a ground: ink or paper, whichever has more contrast.
+const textFor = bg => contrast(roleHex('ink'), bg) >= contrast(roleHex('paper'), bg) ? roleHex('ink') : roleHex('paper');
+function typeGrounds(){
+  const seen = new Set(), out = [];
+  for (const r of ['paper', 'dominant', 'ink', 'accent', 'secondary']){
+    const bg = roleHex(r); if (seen.has(bg)) continue; seen.add(bg);
+    out.push({ role: r, bg, fg: r === 'paper' ? roleHex('ink') : r === 'ink' ? roleHex('paper') : textFor(bg) });
+  }
+  return out.slice(0, 4);
+}
+let typeRaf = 0;
+function drawType(){
+  if (typeRaf) return;
+  typeRaf = requestAnimationFrame(() => {
+    typeRaf = 0;
+    const H = type.heading, B = type.body, hf = fontOf(H.family), bf = fontOf(B.family);
+    const spec = `${hf.label} ${H.weight} / ${bf.label} ${B.weight}`;
+    // Leave the cards alone while someone is typing in one; they redraw when focus leaves.
+    if (!$('typeSpec').contains(document.activeElement)) $('typeSpec').innerHTML = typeGrounds().map(g => {
+      const rb = contrast(g.fg, g.bg);
+      return `<div class="tcard" style="background:${g.bg};color:${g.fg}">
+        <div class="tlbl" style="font-family:${fstack(B.family)}">${esc(cap(g.role))} · ${esc(spec)}</div>
+        <div class="thead" contenteditable="true" spellcheck="false" style="${typeStyle('heading')}">${esc(type.headText)}</div>
+        <div class="tbody" contenteditable="true" spellcheck="false" style="${typeStyle('body')}">${esc(type.bodyText)}</div>
+        <div class="tlbl" style="font-family:${fstack(B.family)}">${fmtRatio(rb)} ${grade(rb)} · body text needs 4.5:1, headings 3:1</div></div>`;
+    }).join('');
+    const ink = roleHex('ink');
+    $('typeWater').style.background = roleHex('paper');
+    $('typeWater').innerHTML = [96, 64, 40, 28].map(sz => `<div class="wline"><span class="wsz">${sz}</span><span style="${typeStyle('heading')}font-size:${sz}px;line-height:1.05;color:${ink}">${esc(type.headText)}</span></div>`).join('') +
+      [20, 16, 14, 12].map(sz => `<div class="wline"><span class="wsz">${sz}</span><span style="${typeStyle('body')}font-size:${sz}px;color:${ink}">${esc(type.bodyText.split('. ')[0])}.</span></div>`).join('') +
+      `<div class="wline"><span class="wsz">Aa</span><span style="${typeStyle('heading')}font-size:28px;line-height:1.3;text-transform:none;color:${ink}">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz 0123456789<br>&amp; ! ? @ £ $ € % ( ) “ ” ‘ ’ , . : ; – —</span></div>`;
+  });
+}
+const tkSplit = path => { const [r, k] = path.split('.'); return [r, k]; };
+$('typeCtl').addEventListener('input', e => {
+  const p = e.target.dataset.tk; if (!p || e.target.type !== 'range') return;
+  const [r, k] = tkSplit(p); type[r][k] = +e.target.value;
+  e.target.parentNode.querySelector('.rangeval').textContent = e.target.value + (k === 'size' ? ' px' : '');
+  saveType(); drawType();
+});
+$('typeCtl').addEventListener('change', e => {
+  if (e.target.id === 'fontFile') return;
+  const p = e.target.dataset.tk; if (!p) return;
+  const [r, k] = tkSplit(p);
+  if (e.target.type === 'checkbox') type[r][k] = e.target.checked;
+  else if (k === 'weight') type[r][k] = +e.target.value;
+  else {
+    type[r][k] = e.target.value;
+    const f = fontOf(e.target.value);
+    if (f.faces && !f.faces.some(x => x.weight === type[r].weight)) type[r].weight = f.faces[0].weight;
+    renderTypeControls();
+  }
+  saveType(); drawType();
+});
+$('typeCtl').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'kitAdd') addKit($('kitId').value);
+  else if (b.id === 'localAdd') addLocal($('localFont').value);
+  else if (b.dataset.rmfont) removeFont(b.dataset.rmfont);
+  else if (b.id === 'localBrowse'){
+    try { const list = await window.queryLocalFonts(); const fams = [...new Set(list.map(f => f.family))].sort();
+      $('localFontList').innerHTML = fams.map(f => `<option value="${esc(f)}">`).join(''); toast(`${fams.length} fonts found. Start typing a name.`); $('localFont').focus(); }
+    catch (err){ toast('Font access was not allowed'); }
+  }
+});
+$('typeCtl').addEventListener('keydown', e => { if (e.key === 'Enter'){ if (e.target.id === 'kitId') addKit(e.target.value); if (e.target.id === 'localFont') addLocal(e.target.value); } });
+$('fontFile').addEventListener('change', e => { addFontFiles(e.target.files); e.target.value = ''; });
+$('typeSpec').addEventListener('input', e => {
+  const el = e.target.closest('[contenteditable]'); if (!el) return;
+  if (el.classList.contains('thead')) type.headText = el.textContent; else type.bodyText = el.textContent;
+  saveType();
+  $('typeSpec').querySelectorAll(el.classList.contains('thead') ? '.thead' : '.tbody').forEach(n => { if (n !== el) n.textContent = el.textContent; });
+});
+$('typeSpec').addEventListener('focusout', () => drawType());
+// Bring back fonts from earlier sessions.
+(async () => {
+  for (const rec of await dbFonts('all')){ try { await registerFace(rec); } catch (e){} }
+  type.kits.forEach(id => { if (navigator.onLine) addKitQuiet(id); });
+  (readStore(PREF_KEY, {}).localFonts || []).forEach(n => { if (!typeFonts.some(f => f.family === n) && isInstalled(n)) typeFonts.splice(3, 0, { family: n, label: n, source: 'On this computer' }); });
+  renderTypeControls(); drawType();
+})();
+async function addKitQuiet(id){
+  try {
+    const css = await (await fetch(`https://use.typekit.net/${id}.css`)).text();
+    loadKitCSS(id);
+    [...new Set([...css.matchAll(/font-family:\s*"([^"]+)"/g)].map(m => m[1]))].forEach(fam => { if (!typeFonts.some(f => f.family === fam)) typeFonts.splice(3, 0, { family: fam, label: fam, source: 'Adobe kit ' + id, kitId: id }); });
+    renderTypeControls(); drawType();
+  } catch (e){}
+}
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener('loadingdone', () => drawType());
+
+/* ───────────── Deck kit: hand the palette, fonts, logos, pattern and mock-ups to the concept deck ───────────── */
+
+const slug = s => String(s).toLowerCase().replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
+const svgB64 = svg => 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg)));
+const bufB64 = buf => { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+async function buildDeckKit(){
+  const kit = { app: 'colour-lab-kit', version: 1, name: paletteName(), created: new Date().toISOString(),
+    colours: state.swatches.map(s => ({ key: 'cl-' + slug(s.role), role: s.role, name: swName(s), hex: s.hex })),
+    type: { heading: { ...type.heading }, body: { ...type.body } },
+    fonts: { kits: [...type.kits], families: [], files: [] }, assets: {} };
+  // Fonts: the heading and body families, with uploaded font files embedded so the deck can use them offline.
+  const recs = await dbFonts('all');
+  for (const r of ['heading', 'body']){
+    const f = fontOf(type[r].family);
+    if (/^Berns/.test(f.source) || f.source === 'System') continue;
+    if (!kit.fonts.families.includes(f.family)) kit.fonts.families.push(f.family);
+    if (f.source === 'Uploaded') for (const face of f.faces){
+      const rec = recs.find(x => x.id === face.id); if (!rec || kit.fonts.files.some(x => x.id === rec.id)) continue;
+      const ext = (rec.name.split('.').pop() || 'ttf').toLowerCase(), mime = { ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2' }[ext] || 'font/ttf';
+      kit.fonts.files.push({ id: rec.id, family: rec.family, weight: rec.weight, style: rec.italic ? 'italic' : 'normal', src: `data:${mime};base64,${bufB64(rec.buf)}` });
+    }
+  }
+  // Logos in their mapped colours. The deck tints SVG logos itself, so one version each is enough.
+  for (const L of logos){
+    const name = 'cl-logo-' + slug(L.name);
+    if (L.kind === 'svg') kit.assets[name] = { src: svgB64(svgMarkup(L, TREAT.colour, { clean: true })), note: L.name + ' · Colour Lab' };
+    else {
+      const m = fullMask(L), c = canvasOf(m.width, m.height); drawRaster(c.getContext('2d'), L, m, TREAT.colour, 0, 0, c.width, c.height);
+      kit.assets[name] = { src: c.toDataURL('image/png'), note: L.name + ' · Colour Lab' };
+    }
+  }
+  kit.assets['cl-pattern'] = fxActive()
+    ? { src: (await renderFxPattern(1800, 1800)).toDataURL('image/jpeg', .86), note: 'Pattern · Colour Lab' }
+    : { src: svgB64(patternSVG(1800, 1800)), note: 'Pattern · Colour Lab' };
+  // Mock-ups go in as JPEG photos: compact, and what the deck's photo frames expect.
+  for (const m of MOCKS) kit.assets['cl-mock-' + m.k] = { src: (await svgCanvas(mockSVG(m), Math.round(m.W * 1.5), Math.round(m.H * 1.5))).toDataURL('image/jpeg', .88), note: m.label + ' · Colour Lab' };
+  return kit;
+}
+$('kitBtn').addEventListener('click', async () => {
+  toast('Building deck kit');
+  try {
+    const kit = await buildDeckKit();
+    download(fileSafe(paletteName()) + '.colour-lab-kit.json', JSON.stringify(kit), 'application/json');
+    toast(`Deck kit: ${kit.colours.length} colours, ${Object.keys(kit.assets).length} assets`);
+  } catch (e){ toast('Deck kit failed: ' + e.message); }
+});
+
+// Read-only hooks for testing in the console
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision, passingPairs, buildReport, exportReport, buildDeckKit, type, mockCfg };
+
+regenerate(); renderPatternControls(); renderMockPanel(); render();
 setTheme(['light', 'dark'].includes(readStore(PREF_KEY, {}).theme) ? readStore(PREF_KEY, {}).theme : 'auto');
 </script>
 </body>
