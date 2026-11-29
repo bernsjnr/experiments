@@ -193,6 +193,7 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .sizebox .sground > *{display:block}
 .exportbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .seg.mini button{height:30px;font-size:12.5px;padding:0 10px}
+#visionSeg button{padding:0 2px;font-size:12px}
 
 /* Toast and fallback */
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity var(--ease);z-index:20}
@@ -202,6 +203,29 @@ input[type=range]{width:100%;accent-color:var(--ink)}
 .fallback textarea{width:100%;height:150px;font-size:12px;border:1px solid var(--ink);border-radius:8px;padding:8px;resize:vertical}
 .fallback p{margin:0 0 8px;font-size:13px}
 .hidden{display:none !important}
+
+/* Accessibility */
+.cgwrap{overflow-x:auto;border:1px solid var(--ink);border-radius:var(--r)}
+.cg{display:grid;min-width:max-content}
+.cg > div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px}
+.cgcorner .label{white-space:nowrap}
+.cgcorner,.cghead,.cgrow{display:flex;align-items:center;gap:8px;font-size:12.5px;background:var(--paper)}
+.cghead .dot,.cgrow .dot{width:16px;height:16px;border-radius:4px;flex:none}
+.cgcell{display:grid;gap:6px;background:var(--white)}
+.cgcell.same{background:var(--paper)}
+.cgsample{height:46px;border-radius:8px;display:grid;place-items:center;font:700 20px/1 var(--display);box-shadow:inset 0 0 0 1px rgba(26,26,26,.12)}
+.cgval{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px}
+.badge{font:700 9.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border-radius:6px;border:1px solid var(--ink);white-space:nowrap}
+.badge.pass{background:var(--ink);color:var(--white)}
+.badge.fail{border-style:dashed}
+.vision{display:grid;border-top:1px solid var(--ink)}
+.vrow{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ink)}
+.vname{font:700 14px/1.2 var(--display)}
+.vstrip{display:flex;height:40px;border-radius:8px;overflow:hidden}
+.vstrip span{flex:1}
+.vnote{font-size:13px}
+.warn{font-weight:700}
+@media (max-width:860px){ .vrow{grid-template-columns:1fr;gap:8px} }
 
 /* Patterns and mock-ups */
 .patwrap{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr)}
@@ -262,6 +286,12 @@ input[type=range]{width:100%;accent-color:var(--ink)}
     <div class="group">
       <span class="label">Chroma</span>
       <div id="chromaSeg" class="seg inline" role="group" aria-label="Chroma"></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Vision</span>
+      <div id="visionSeg" class="seg inline mini" role="group" aria-label="Simulate colour vision"></div>
+      <div id="visionNote" class="readout" style="margin-top:6px"></div>
     </div>
 
     <div class="group row">
@@ -378,12 +408,20 @@ input[type=range]{width:100%;accent-color:var(--ink)}
       </div>
 
       <div class="section">
-        <div class="placeholder">Accessibility checks arrive in the next build step.</div>
+        <div class="sechead">
+          <h2 class="sectitle">Accessibility</h2>
+          <span class="secnote">WCAG contrast: AA needs 4.5:1, AA large and logos need 3:1.</span>
+        </div>
+        <div class="cgwrap"><div id="contrast"></div></div>
+        <div class="subhead"><span class="label">Colour vision</span></div>
+        <div id="vision" class="vision"></div>
+        <div class="note" style="margin-top:14px">CMYK values in this tool are approximate conversions from RGB. Press proofing needs a proper ICC conversion for the stock and press.</div>
       </div>
     </section>
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="cvFilters"></defs></svg>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="fallback" class="fallback" role="dialog" aria-label="Copy manually">
   <p>Clipboard access is blocked here. The text is selected: press <b>⌘C</b> or <b>Ctrl+C</b>.</p>
@@ -1171,7 +1209,7 @@ function logoCard(L){
       <div class="logomain">
         ${L.kind === 'raster' && L.empty ? '<div class="note" style="margin-bottom:12px"><b>Nothing left after background removal.</b> Lower the tolerance.</div>' : ''}
         <div class="tiles">${TREATS.map(t => `<button class="tile" data-t="${t.k}" aria-pressed="${L.sel === t.k}">
-          <span class="ground"></span><span class="tilelabel"><span>${t.label}</span><span data-hexes></span></span></button>`).join('')}</div>
+          <span class="ground"></span><span class="tilelabel"><span>${t.label}</span><span data-hexes></span><span class="warn" data-warn></span></span></button>`).join('')}</div>
         <div class="subhead"><span class="label">Size test · <span data-sellabel></span></span></div>
         <div class="sizes"></div>
         <div class="subhead"><span class="label">Export · <span data-sellabel></span></span></div>
@@ -1217,6 +1255,7 @@ function drawLogo(L){
     g.replaceChildren(logoNode(L, t, Math.max(60, g.clientWidth * .64), false, cache));
     const fg = t.k === 'colour' ? (L.kind === 'raster' ? (L.keepOriginal ? 'original' : roleHex(L.markRole) + (L.split.on ? ' + ' + roleHex(L.wordRole) : '')) : '') : t.fg();
     tile.querySelector('[data-hexes]').textContent = fg ? fg + ' on ' + t.bg() : 'on ' + t.bg();
+    tile.querySelector('[data-warn]').textContent = warnText(L, t);
   }
   const t = TREAT[L.sel];
   card.querySelectorAll('[data-sellabel]').forEach(n => { n.textContent = t.label; });
@@ -1237,8 +1276,10 @@ function drawCompare(){
     const wrap = document.createElement('div'); wrap.className = 'tile';
     const g = document.createElement('div'); g.className = 'ground'; g.style.background = t.bg();
     wrap.appendChild(g);
-    const lab = document.createElement('span'); lab.className = 'tilelabel'; lab.textContent = L.name;
-    wrap.appendChild(lab);
+    const lab = document.createElement('span'); lab.className = 'tilelabel';
+    const nm = document.createElement('span'); nm.textContent = L.name;
+    const wn = document.createElement('span'); wn.className = 'warn'; wn.textContent = warnText(L, t);
+    lab.append(nm, wn); wrap.appendChild(lab);
     return wrap;
   }));
   // Fill after insertion so the grounds have a measured width.
@@ -1356,7 +1397,7 @@ function renderPalette(){
         <input class="swhex" value="${s.hex}" spellcheck="false" maxlength="7" aria-label="Hex for ${esc(s.role)}">
         <dl class="vals">
           <dt>RGB</dt><dd>${r} ${g} ${b}</dd>
-          <dt>CMYK≈</dt><dd>${c} ${m} ${y} ${k}</dd>
+          <dt title="Approximate. Press proofing needs an ICC conversion.">CMYK≈</dt><dd>${c} ${m} ${y} ${k}</dd>
           <dt>OKLCH</dt><dd>${o.L.toFixed(2)} ${o.C.toFixed(3)} ${o.H.toFixed(1)}°</dd>
         </dl>
         ${s.clamped ? '<div class="flag">Chroma reduced to fit sRGB</div>' : ''}
@@ -1405,7 +1446,7 @@ function renderSaved(){
 }
 
 function render(){
-  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos(); drawPatterns();
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos(); drawPatterns(); renderAccess();
 }
 
 /* ───────────── Events: palette ───────────── */
@@ -1887,8 +1928,104 @@ $('mockups').addEventListener('click', e => {
   svgToPNG(mockSVG(m), m.W * 2, m.H * 2, `mockup-${m.k}@2x.png`).catch(err => toast('PNG export failed: ' + err.message));
 });
 
+/* ───────────── Accessibility ───────────── */
+
+// Machado, Oliveira & Fernandes (2009), severity 1.0, applied in linear RGB.
+const VISION = {
+  normal:  { label: 'Normal',       short: 'Normal', m: null },
+  protan:  { label: 'Protanopia',   short: 'Protan', m: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]] },
+  deutan:  { label: 'Deuteranopia', short: 'Deutan', m: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]] },
+  tritan:  { label: 'Tritanopia',   short: 'Tritan', m: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]] },
+  grey:    { label: 'Greyscale',    short: 'Grey',   m: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]] }
+};
+let vision = 'normal';
+
+function relLum(hex){ const [r, g, b] = hexToRgb(hex).map(v => toLin(v / 255)); return .2126 * r + .7152 * g + .0722 * b; }
+function contrast(a, b){ const x = relLum(a), y = relLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function grade(r){ return r >= 4.5 ? 'AA' : r >= 3 ? 'AA large' : 'Fail'; }
+function simulate(hex, mode){
+  const m = VISION[mode].m; if (!m) return hex;
+  const v = hexToRgb(hex).map(c => toLin(c / 255));
+  return rgbToHex(...m.map(row => toGam(clamp(row[0] * v[0] + row[1] * v[1] + row[2] * v[2], 0, 1)) * 255));
+}
+function labDist(a, b){
+  const lab = h => linToOklab(...hexToRgb(h).map(c => toLin(c / 255)));
+  const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+const CLOSE = 0.05;   // OKLab distance under which two colours read as the same at a glance
+
+// Lowest contrast between a logo's visible colours and the ground in one treatment.
+function logoContrast(L, t){
+  const bg = t.bg(); let cols;
+  if (L.kind === 'svg'){
+    cols = t.k === 'colour'
+      ? L.colours.filter(c => L.map[c.hex] !== 'paper').map(c => svgColour(L, c.hex, t))
+      : L.colours.some(c => L.map[c.hex] !== 'paper') ? [t.fg()] : [];
+  } else {
+    if (t.k === 'colour' && L.keepOriginal) return null;
+    cols = t.k === 'colour' ? [roleHex(L.markRole)].concat(L.split.on ? [roleHex(L.wordRole)] : []) : [t.fg()];
+  }
+  if (!cols.length) return null;
+  let min = Infinity, worst = null;
+  for (const c of cols){ const r = contrast(c, bg); if (r < min){ min = r; worst = c; } }
+  return { ratio: min, colour: worst };
+}
+const fmtRatio = r => (Math.floor(r * 10) / 10).toFixed(1) + ':1';
+function warnText(L, t){
+  const c = logoContrast(L, t);
+  return c && c.ratio < 3 ? `Below 3:1 · ${c.colour} at ${fmtRatio(c.ratio)}` : '';
+}
+
+function renderAccess(){
+  const sw = state.swatches;
+  // Contrast grid: rows are foreground, columns are background.
+  let g = `<div class="cg" style="grid-template-columns:136px repeat(${sw.length},minmax(92px,1fr))"><div class="cgcorner"><span class="label" style="margin:0">Text ↓ on →</span></div>`;
+  g += sw.map(s => `<div class="cghead"><span class="dot" style="background:${s.hex}"></span><span>${esc(cap(s.role))}</span></div>`).join('');
+  for (const f of sw){
+    g += `<div class="cgrow"><span class="dot" style="background:${f.hex}"></span><span>${esc(cap(f.role))}</span></div>`;
+    for (const b of sw){
+      if (f === b){ g += '<div class="cgcell same"></div>'; continue; }
+      const r = contrast(f.hex, b.hex), gr = grade(r);
+      g += `<div class="cgcell" title="${esc(cap(f.role))} ${f.hex} on ${esc(cap(b.role))} ${b.hex}: ${r.toFixed(2)}:1">
+        <div class="cgsample" style="background:${b.hex};color:${f.hex}">Aa</div>
+        <div class="cgval"><span>${fmtRatio(r)}</span><span class="badge ${gr === 'AA' ? 'pass' : gr === 'Fail' ? 'fail' : 'large'}">${gr}</span></div></div>`;
+    }
+  }
+  $('contrast').innerHTML = g + '</div>';
+
+  // Colour vision: the palette under each condition, with pairs that collapse together.
+  $('vision').innerHTML = Object.entries(VISION).map(([k, v]) => {
+    const close = [];
+    for (let i = 0; i < sw.length; i++) for (let j = i + 1; j < sw.length; j++){
+      const a = sw[i], b = sw[j], d = labDist(simulate(a.hex, k), simulate(b.hex, k));
+      if (d < CLOSE && (k === 'normal' || labDist(a.hex, b.hex) >= CLOSE)) close.push(`${cap(a.role)} and ${cap(b.role)}`);
+    }
+    return `<div class="vrow"><div class="vname">${v.label}</div>
+      <div class="vstrip">${sw.map(s => `<span style="background:${simulate(s.hex, k)}" title="${esc(cap(s.role))}"></span>`).join('')}</div>
+      <div class="vnote">${close.length ? '<b>Hard to tell apart:</b> ' + close.join(', ') : 'All roles stay distinct'}</div></div>`;
+  }).join('');
+}
+
+function setVision(k){
+  vision = k;
+  const f = VISION[k].m ? `url(#cv-${k})` : '';
+  // Everything visual takes the filter except the colour vision rows, which are already simulated.
+  document.querySelectorAll('.palette, .canvas > .section, .cgwrap').forEach(el => {
+    el.style.filter = el.contains($('vision')) ? '' : f;
+  });
+  wheel.style.filter = f;
+  $('visionSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+  $('visionNote').textContent = k === 'normal' ? 'Simulates colour vision across the workspace. Exports are unaffected.' : `Showing ${VISION[k].label.toLowerCase()}. Exports are unaffected.`;
+}
+$('visionSeg').innerHTML = Object.entries(VISION).map(([k, v]) => `<button data-v="${k}" title="${v.label}" aria-pressed="${k === vision}">${v.short}</button>`).join('');
+$('visionSeg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setVision(b.dataset.v); });
+// Build the SVG filters from the same matrices the JS simulation uses.
+$('cvFilters').innerHTML = Object.entries(VISION).filter(([, v]) => v.m).map(([k, v]) =>
+  `<filter id="cv-${k}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${v.m.map(r => r.join(' ') + ' 0 0').join(' ')} 0 0 0 1 0"/></filter>`).join('');
+setVision('normal');
+
 // Read-only hooks for testing in the console
-window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls };
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision };
 
 regenerate(); renderPatternControls(); render();
 </script>
