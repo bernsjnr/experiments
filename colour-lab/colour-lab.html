@@ -4,155 +4,227 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Colour Lab</title>
+<script>
+// Berns Studios type comes from the Adobe Fonts kit. It is requested only when the
+// browser reports a connection; offline the stack falls back to Helvetica Neue.
+// Nothing you load into the tool is sent anywhere.
+if (navigator.onLine) {
+  var tk = document.createElement('link');
+  tk.rel = 'stylesheet'; tk.href = 'https://use.typekit.net/tdx4jgk.css';
+  document.head.appendChild(tk);
+}
+</script>
 <style>
 :root{
-  --ui-bg:#ffffff;
-  --ui-ink:#141414;
-  --ui-mute:#8a8a8a;
-  --ui-line:#e8e8e8;
-  --ui-soft:#f5f5f5;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
-  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --blue:#080CDF;
+  --ink:#1A1A1A;
+  --paper:#F3F1EC;
+  --stone:#D6D2C8;
+  --white:#FFFFFF;
+  --title:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --display:'neue-haas-grotesk-display',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text:'neue-haas-grotesk-text',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --r:12px;
+  --ease:200ms ease-out;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--ui-bg);color:var(--ui-ink)}
-body{font:13px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--white);color:var(--ink)}
+body{font:400 14px/1.5 var(--text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-h1,h2,h3{font-weight:400;margin:0}
+h1,h2,h3{margin:0;font-weight:700}
 
-.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
-.side{border-right:1px solid var(--ui-line);padding:32px 28px 48px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.title{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;text-transform:uppercase;line-height:1;letter-spacing:0}
+.label{display:block;font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+
+/* Wordmark (2026 inline lockup) */
+.wm{display:inline-flex;align-items:baseline;line-height:1;white-space:nowrap}
+.wm .b,.wm .s{display:block;flex:none}
+.wm .b{font-family:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;font-variation-settings:"wdth" 125,"wght" 900;font-weight:900;text-transform:uppercase}
+.wm .s{font-family:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;font-variation-settings:"wdth" 125,"wght" 400;font-weight:400;text-transform:uppercase;margin-left:.3em}
+
+.app{display:grid;grid-template-columns:316px minmax(0,1fr);min-height:100vh}
+.side{background:var(--paper);border-right:1px solid var(--ink);padding:20px 20px 48px;position:sticky;top:0;height:100vh;overflow-y:auto}
 .main{min-width:0}
 
-.brand{font-family:var(--serif);font-size:22px;letter-spacing:.01em;margin-bottom:4px}
-.sub{color:var(--ui-mute);font-size:12px;margin-bottom:32px}
+.brandblock{background:var(--blue);color:var(--white);border-radius:var(--r);padding:20px 20px 22px;margin-bottom:28px}
+.brandblock .wm{font-size:13px}
+.brandblock .title{font-size:30px;margin-top:34px}
+.brandblock .tag{font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;margin-top:10px}
 
-.label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-mute);margin:0 0 10px}
-.group{margin-bottom:28px}
+.group{margin-bottom:26px}
 .row{display:flex;gap:8px;align-items:center}
 
-.field{border:1px solid var(--ui-line);background:#fff;height:34px;padding:0 10px;border-radius:0;outline:none;min-width:0}
-.field:focus{border-color:var(--ui-ink)}
-.hexfield{font-family:var(--mono);text-transform:uppercase;flex:1}
-.colorpick{width:34px;height:34px;padding:0;border:1px solid var(--ui-line);background:none}
-.colorpick::-webkit-color-swatch-wrapper{padding:3px}
-.colorpick::-webkit-color-swatch{border:none}
+.field{border:1px solid var(--ink);background:var(--white);height:36px;padding:0 12px;border-radius:var(--r);outline:none;min-width:0}
+.field:focus{box-shadow:inset 0 0 0 1px var(--ink)}
+.hexfield{text-transform:uppercase;flex:1;letter-spacing:.02em}
+.colorpick{width:36px;height:36px;padding:0;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);overflow:hidden}
+.colorpick::-webkit-color-swatch-wrapper{padding:4px}
+.colorpick::-webkit-color-swatch{border:none;border-radius:8px}
 
-.btn{height:34px;padding:0 12px;border:1px solid var(--ui-line);background:#fff;border-radius:0;white-space:nowrap}
-.btn:hover{border-color:var(--ui-ink)}
-.btn.ghost{border-color:transparent;padding:0 6px;color:var(--ui-mute)}
-.btn.ghost:hover{color:var(--ui-ink);border-color:transparent}
-.btn.solid{background:var(--ui-ink);color:#fff;border-color:var(--ui-ink)}
-.btn:disabled{opacity:.35;cursor:default}
-.iconbtn{width:34px;padding:0;display:inline-grid;place-items:center}
+.btn{height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--white);border-radius:var(--r);white-space:nowrap;transition:background var(--ease),color var(--ease)}
+.btn:hover{background:var(--ink);color:var(--white)}
+.btn.ghost{border-color:transparent;background:none;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.btn.ghost:hover{color:var(--ink);background:none;text-decoration-thickness:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled:hover{background:var(--white);color:var(--ink)}
+.iconbtn{width:36px;padding:0;display:inline-grid;place-items:center}
 
-.seg{display:grid;border:1px solid var(--ui-line)}
-.seg button{border:0;background:#fff;height:32px;text-align:left;padding:0 12px;border-bottom:1px solid var(--ui-line)}
+.seg{display:grid;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--white)}
+.seg button{border:0;background:var(--white);height:34px;text-align:left;padding:0 14px;border-bottom:1px solid var(--ink);transition:background var(--ease),color var(--ease)}
 .seg button:last-child{border-bottom:0}
-.seg button:hover{background:var(--ui-soft)}
-.seg button[aria-pressed="true"]{background:var(--ui-ink);color:#fff}
+.seg button:hover{background:var(--paper)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
 .seg.inline{grid-auto-flow:column;grid-auto-columns:1fr}
-.seg.inline button{border-bottom:0;border-right:1px solid var(--ui-line);text-align:center;padding:0}
+.seg.inline button{border-bottom:0;border-right:1px solid var(--ink);text-align:center;padding:0 10px}
 .seg.inline button:last-child{border-right:0}
 
-input[type=range]{width:100%;accent-color:var(--ui-ink)}
-.rangeval{font-family:var(--mono);font-size:12px;color:var(--ui-mute);min-width:40px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--ink)}
+.rangeval{font-size:12px;min-width:42px;text-align:right}
 
-.wheelwrap{position:relative;width:244px;height:244px;margin:4px 0 8px;touch-action:none}
+.wheelwrap{position:relative;width:244px;height:244px;margin:4px auto 8px;touch-action:none}
 .wheelwrap canvas{width:244px;height:244px;display:block;cursor:crosshair}
-.readout{font-family:var(--mono);font-size:11.5px;color:var(--ui-mute)}
+.readout{font-size:12px}
 
-.saved-list{display:grid;gap:2px;margin-bottom:12px}
-.saved-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
-.saved-load{display:grid;gap:5px;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--ui-line)}
+.saved-list{display:grid;margin-bottom:12px;border-top:1px solid var(--ink)}
+.saved-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--ink)}
+.saved-load{display:grid;gap:6px;border:0;background:none;text-align:left;padding:10px 0}
 .saved-load:hover .saved-name{text-decoration:underline;text-underline-offset:3px}
-.saved-name{font-size:12.5px}
-.strip{display:flex;height:10px}
+.saved-name{font-size:13px}
+.strip{display:flex;height:10px;border-radius:4px;overflow:hidden}
 .strip span{flex:1}
 
 /* Palette */
-.palette{padding:32px 40px 28px;border-bottom:1px solid var(--ui-line)}
-.palhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
-.paltitle{font-family:var(--serif);font-size:26px}
-.palsub{color:var(--ui-mute);font-size:12px;margin-top:2px}
+.palette{padding:32px 40px 30px;border-bottom:1px solid var(--ink)}
+.palhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.paltitle{font-size:34px}
+.palsub{font-size:12.5px;margin-top:10px}
 .actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.check{display:inline-flex;gap:6px;align-items:center;color:var(--ui-mute);font-size:12px;margin-right:8px;cursor:pointer}
-.check input{accent-color:var(--ui-ink);margin:0}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--ink);margin:0}
 
 .swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
 .sw{min-width:0}
-.sw.drop-target .chip{outline:1px solid var(--ui-ink);outline-offset:3px}
-.chip{position:relative;display:block;width:100%;height:168px;border:0;padding:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
-.chip .copied{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .2s}
+.sw.drop-target .chip{outline:2px solid var(--ink);outline-offset:3px}
+.chip{position:relative;display:block;width:100%;height:168px;border:0;padding:0;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14)}
+.chip .copied{position:absolute;left:14px;bottom:12px;font:700 10.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:opacity var(--ease)}
 .chip.flash .copied{opacity:1}
-.chip .lockmark{position:absolute;right:10px;top:10px;opacity:.9}
-.meta{padding-top:10px}
-.rolerow{display:flex;align-items:center;gap:4px;margin-bottom:2px}
-.handle{cursor:grab;color:var(--ui-mute);padding:2px 2px 2px 0;user-select:none;font-size:13px;line-height:1}
+.chip .lockmark{position:absolute;right:12px;top:12px}
+.meta{padding-top:12px}
+.rolerow{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.handle{cursor:grab;padding:2px 2px 2px 0;user-select:none;font-size:13px;line-height:1}
 .handle:active{cursor:grabbing}
-.rolesel{border:0;background:none;padding:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-mute);flex:1;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}
-.rolesel:hover,.rolesel:focus{color:var(--ui-ink);outline:none}
-.lockbtn{border:0;background:none;padding:2px;color:var(--ui-mute);display:inline-grid;place-items:center}
-.lockbtn:hover,.lockbtn[aria-pressed="true"]{color:var(--ui-ink)}
-.swname{font-family:var(--serif);font-size:16px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.swhex{font-family:var(--mono);font-size:13px;text-transform:uppercase;border:0;border-bottom:1px solid var(--ui-line);padding:3px 0;width:100%;outline:none;background:none;margin-bottom:6px}
-.swhex:focus{border-bottom-color:var(--ui-ink)}
-.swhex.bad{border-bottom-color:#c0392b}
-.vals{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-family:var(--mono);font-size:11px;color:var(--ui-mute);margin:0}
-.vals dt{letter-spacing:.06em}
-.vals dd{margin:0;color:var(--ui-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.flag{font-family:var(--sans);font-size:10.5px;color:var(--ui-mute);margin-top:4px}
+.rolesel{border:0;background:none;padding:0;font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;flex:1;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rolesel:focus{outline:none;text-decoration:underline}
+.lockbtn{border:0;background:none;padding:2px;display:inline-grid;place-items:center}
+.swname{font:700 16px/1.25 var(--display);margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swhex{font-size:14px;text-transform:uppercase;letter-spacing:.02em;border:0;border-bottom:1px solid var(--ink);padding:3px 0;width:100%;outline:none;background:none;margin-bottom:8px;border-radius:0}
+.swhex:focus{border-bottom-width:2px;padding-bottom:2px}
+.swhex.bad{border-bottom-color:#B00020}
+.vals{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:11.5px;margin:0}
+.vals dt{font-weight:700;letter-spacing:.06em}
+.vals dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag{font-size:11.5px;margin-top:6px}
 
 /* Canvas */
 .canvas{padding:36px 40px 64px}
-.section{margin-bottom:48px}
-.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
-.sectitle{font-family:var(--serif);font-size:19px}
-.secnote{color:var(--ui-mute);font-size:12px}
+.section{margin-bottom:56px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.sectitle{font:700 22px/1.1 var(--display)}
+.secnote{font-size:13px}
 
 .overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
-.hcard{border:1px solid var(--ui-line);background:#fff;padding:14px;text-align:left;display:grid;gap:10px}
-.hcard:hover{border-color:var(--ui-ink)}
-.hcard[aria-pressed="true"]{border-color:var(--ui-ink);box-shadow:inset 0 0 0 1px var(--ui-ink)}
-.hcard .strip{height:56px}
-.hname{font-size:13px}
-.hangles{font-family:var(--mono);font-size:11px;color:var(--ui-mute)}
+.hcard{border:1px solid var(--ink);border-radius:var(--r);background:var(--white);padding:12px;text-align:left;display:grid;gap:10px;transition:background var(--ease)}
+.hcard:hover,.hcard[aria-pressed="true"]{background:var(--paper)}
+.hcard .strip{height:56px;border-radius:8px}
+.hname{font:700 13px/1.3 var(--display)}
+.hangles{font-size:11.5px}
 
-.specimen{display:grid;grid-template-columns:1.2fr 1fr;min-height:320px;border:1px solid var(--ui-line)}
+.specimen{display:grid;grid-template-columns:1.2fr 1fr;min-height:320px;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden}
 .spec-left{padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.spec-big{font-family:var(--serif);font-size:64px;line-height:1}
-.spec-copy{max-width:34ch;font-size:14px;line-height:1.6}
+.spec-big{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;font-size:72px;line-height:1;text-transform:uppercase}
+.spec-copy{max-width:34ch;font-size:15px;line-height:1.6}
 .spec-bars{display:grid;grid-template-rows:6fr 3fr 1fr}
-.spec-bars div{display:flex;align-items:flex-end;padding:12px 14px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+.spec-bars div{display:flex;align-items:flex-end;padding:12px 14px;font:700 10.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase}
 
-.placeholder{border:1px dashed var(--ui-line);padding:28px;color:var(--ui-mute)}
+.placeholder{border:1px dashed var(--ink);border-radius:var(--r);padding:28px}
+
+/* Logos */
+.drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border:1px dashed var(--ink);border-radius:var(--r);padding:26px 28px;background:var(--paper);transition:background var(--ease)}
+.drop.over{background:var(--stone)}
+.drop strong{font:700 16px/1.3 var(--display);display:block;margin-bottom:2px}
+.compare{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.cmpbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;align-items:center}
+.pill{height:32px;padding:0 12px;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);font-size:12.5px;transition:background var(--ease),color var(--ease)}
+.pill[aria-pressed="true"],.pill:hover{background:var(--ink);color:var(--white)}
+
+.logo{border:1px solid var(--ink);border-radius:var(--r);margin-top:20px;overflow:hidden}
+.logohead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ink)}
+.logoname{font:700 17px/1.2 var(--display);word-break:break-all}
+.logometa{font-size:12.5px;margin-top:2px}
+.logobody{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.logoside{padding:18px 20px 22px;border-right:1px solid var(--ink);background:var(--paper);min-width:0}
+.logomain{padding:18px 20px 22px;min-width:0}
+.ctl{margin-bottom:16px}
+.ctl:last-child{margin-bottom:0}
+.note{font-size:12.5px;margin-top:6px}
+.maplist{border-top:1px solid var(--ink)}
+.maprow{display:grid;grid-template-columns:22px minmax(0,1fr) auto 22px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}
+.dot{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(26,26,26,.2)}
+.maphex{font-size:13px;letter-spacing:.02em}
+.mapcount{font-size:11.5px}
+.mapsel,.rolepick{height:30px;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);padding:0 8px;font-size:12.5px;max-width:128px}
+.src{display:block;width:100%;height:auto;border:1px solid var(--ink);border-radius:var(--r);background-color:#fff;background-image:linear-gradient(45deg,var(--stone) 25%,transparent 25%,transparent 75%,var(--stone) 75%),linear-gradient(45deg,var(--stone) 25%,transparent 25%,transparent 75%,var(--stone) 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.src.pick{cursor:crosshair}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{display:grid;gap:7px;border:0;background:none;padding:0;text-align:left;min-width:0}
+.ground{position:relative;aspect-ratio:3/2;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14);overflow:hidden}
+.tile[aria-pressed="true"] .ground{outline:2px solid var(--ink);outline-offset:3px}
+.ground > img,.ground > canvas{position:absolute;left:18%;top:18%;width:64%;height:64%;object-fit:contain}
+.tilelabel{font-size:12.5px;display:grid;gap:1px;line-height:1.35}
+.tilelabel span:last-child{font-size:11.5px;letter-spacing:.02em}
+.subhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 12px}
+.subhead .label{margin:0}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;max-width:100%}
+.sizebox{flex:none;display:grid;gap:7px;justify-items:start;max-width:100%}
+.sizebox .sground{max-width:100%;overflow:auto}
+.sizebox .sground{padding:14px;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14);display:grid;place-items:center}
+.sizebox .sground > *{display:block}
+.exportbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.mini button{height:30px;font-size:12.5px;padding:0 10px}
 
 /* Toast and fallback */
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ui-ink);color:#fff;padding:8px 14px;font-size:12px;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity var(--ease);z-index:20}
 .toast.on{opacity:1}
-.fallback{position:fixed;inset:auto 24px 24px auto;width:min(440px,calc(100vw - 48px));background:#fff;border:1px solid var(--ui-ink);padding:16px;display:none;z-index:10}
+.fallback{position:fixed;right:24px;bottom:24px;width:min(440px,calc(100vw - 32px));background:var(--white);border:1px solid var(--ink);border-radius:var(--r);padding:16px;display:none;z-index:10}
 .fallback.on{display:block}
-.fallback textarea{width:100%;height:150px;font-family:var(--mono);font-size:12px;border:1px solid var(--ui-line);padding:8px;resize:vertical}
-.fallback p{margin:0 0 8px;font-size:12px}
+.fallback textarea{width:100%;height:150px;font-size:12px;border:1px solid var(--ink);border-radius:8px;padding:8px;resize:vertical}
+.fallback p{margin:0 0 8px;font-size:13px}
 .hidden{display:none !important}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+@media (max-width:1100px){
+  .logobody{grid-template-columns:1fr}
+  .logoside{border-right:0;border-bottom:1px solid var(--ink)}
+}
 @media (max-width:860px){
   .app{grid-template-columns:1fr}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ui-line);padding:24px 16px}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ink);padding:16px}
   .palette,.canvas{padding-left:16px;padding-right:16px}
   .specimen{grid-template-columns:1fr}
   .spec-bars{min-height:200px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side" aria-label="Controls">
-    <div class="brand">Colour Lab</div>
-    <div class="sub">Harmonies for logo concepts</div>
+    <div class="brandblock">
+      <span class="wm" aria-label="Berns Studios"><span class="b">Berns</span><span class="s">Studios</span></span>
+      <div class="title">Colour Lab</div>
+      <div class="tag">Harmonies for logo concepts</div>
+    </div>
 
     <div class="group">
       <label class="label" for="baseHex">Base colour</label>
@@ -160,7 +232,7 @@ input[type=range]{width:100%;accent-color:var(--ui-ink)}
         <input id="baseHex" class="field hexfield" spellcheck="false" autocomplete="off" maxlength="7">
         <input id="basePick" class="colorpick" type="color" aria-label="Colour picker">
         <button id="eyeBtn" class="btn iconbtn hidden" title="Pick from screen" aria-label="Eyedropper">
-          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10.5 2.5l3 3-1.5 1.5-3-3zM9 4l3 3-6.5 6.5H2.5v-3z"/></svg>
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10.5 2.5l3 3-1.5 1.5-3-3zM9 4l3 3-6.5 6.5H2.5v-3z"/></svg>
         </button>
       </div>
     </div>
@@ -189,8 +261,8 @@ input[type=range]{width:100%;accent-color:var(--ui-ink)}
     <div class="group">
       <span class="label">Wheel</span>
       <div class="wheelwrap"><canvas id="wheel" width="488" height="488" aria-label="Colour wheel. Drag to move the base colour."></canvas></div>
-      <div id="wheelReadout" class="readout"></div>
-      <label class="label" for="lightness" style="margin-top:14px">Base lightness</label>
+      <div id="wheelReadout" class="readout" style="text-align:center"></div>
+      <label class="label" for="lightness" style="margin-top:16px">Base lightness</label>
       <div class="row"><input id="lightness" type="range" min="0.15" max="0.97" step="0.005"><span id="lightVal" class="rangeval"></span></div>
     </div>
 
@@ -209,7 +281,7 @@ input[type=range]{width:100%;accent-color:var(--ui-ink)}
     <section class="palette" aria-label="Palette">
       <div class="palhead">
         <div>
-          <h1 id="palTitle" class="paltitle"></h1>
+          <h1 id="palTitle" class="title paltitle"></h1>
           <div id="palSub" class="palsub"></div>
         </div>
         <div class="actions">
@@ -228,6 +300,23 @@ input[type=range]{width:100%;accent-color:var(--ui-ink)}
     <section class="canvas" aria-label="Canvas">
       <div class="section">
         <div class="sechead">
+          <h2 class="sectitle">Logos</h2>
+          <span class="secnote">Everything stays in this browser tab.</span>
+        </div>
+        <label id="drop" class="drop" for="logoFile">
+          <span><strong>Drop logo concepts here</strong>SVG, PNG, JPG or WebP. Several at once to compare.</span>
+          <span class="btn" style="display:inline-flex;align-items:center">Choose files</span>
+        </label>
+        <input id="logoFile" type="file" multiple accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp" class="hidden">
+        <div id="compareWrap" class="hidden">
+          <div class="cmpbar" id="cmpBar" role="group" aria-label="Compare treatment"></div>
+          <div id="compare" class="compare"></div>
+        </div>
+        <div id="logos"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
           <h2 class="sectitle">All six harmonies</h2>
           <span class="secnote">From the current base. Click one to open it.</span>
         </div>
@@ -237,13 +326,13 @@ input[type=range]{width:100%;accent-color:var(--ui-ink)}
       <div class="section">
         <div class="sechead">
           <h2 class="sectitle">Proportion</h2>
-          <span class="secnote">Paper and ink, dominant 60 · secondary 30 · accent 10</span>
+          <span class="secnote">Paper and ink, dominant 60, secondary 30, accent 10</span>
         </div>
         <div id="specimen" class="specimen"></div>
       </div>
 
       <div class="section">
-        <div class="placeholder">Logo upload, recolouring and patterns arrive in the next build steps.</div>
+        <div class="placeholder">Patterns, mock-ups and accessibility checks arrive in the next build steps.</div>
       </div>
     </section>
   </div>
@@ -517,6 +606,21 @@ function loadPalette(name, list, opts = {}){
   render();
 }
 
+// Resolve a role to a colour, with sensible stand-ins when a palette lacks it.
+const ROLE_FALLBACK = {
+  dominant: ['dominant','secondary','accent','support'],
+  secondary: ['secondary','support','accent','dominant'],
+  accent: ['accent','secondary','support','dominant'],
+  support: ['support','accent','secondary','dominant'],
+  'support 2': ['support 2','support','accent','secondary','dominant']
+};
+function roleHex(role){
+  for (const r of (ROLE_FALLBACK[role] || [role])){ const s = state.swatches.find(x => x.role === r); if (s) return s.hex; }
+  if (role === 'paper') return '#FFFFFF';
+  if (role === 'ink') return '#1A1A1A';
+  return state.base;
+}
+
 /* ───────────── Copy and export ───────────── */
 
 const fmtHex = hex => state.noHash ? hex.slice(1) : hex;
@@ -524,7 +628,7 @@ let toastTimer;
 function toast(msg){
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('on');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1300);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
 }
 function showFallback(text){
   const f = document.getElementById('fallback'), ta = document.getElementById('fallbackText');
@@ -563,8 +667,8 @@ function svgSwatches(){
   const parts = state.swatches.map((s, i) => {
     const x = i * (w + gap), id = s.role.replace(/\s+/g, '-');
     return `<g id="${id}"><rect x="${x}" y="0" width="${w}" height="${top}" fill="${s.hex}"/>` +
-      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#141414">${esc(cap(s.role))}</text>` +
-      `<text x="${x}" y="${top + 34}" font-family="Menlo, Consolas, monospace" font-size="11" fill="#141414">${s.hex}</text></g>`;
+      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${esc(cap(s.role))}</text>` +
+      `<text x="${x}" y="${top + 34}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${s.hex}</text></g>`;
   });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">\n${parts.join('\n')}\n</svg>`;
 }
@@ -591,10 +695,10 @@ function buildASE(groupName, swatches){
   return new Uint8Array(bytes);
 }
 function download(name, data, type){
-  const url = URL.createObjectURL(new Blob([data], { type }));
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
 const fileSafe = s => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'palette';
 
@@ -636,7 +740,7 @@ function discFor(L){
     const lin = oklchToLin(L, C, H);
     if (lin.every(v => v >= -1e-4 && v <= 1.0001)){
       d[p] = toGam(clamp(lin[0], 0, 1)) * 255; d[p + 1] = toGam(clamp(lin[1], 0, 1)) * 255; d[p + 2] = toGam(clamp(lin[2], 0, 1)) * 255; d[p + 3] = 255;
-    } else { d[p] = d[p + 1] = d[p + 2] = 244; d[p + 3] = 255; }
+    } else { d[p] = 243; d[p + 1] = 241; d[p + 2] = 236; d[p + 3] = 255; }
   }
   x.putImageData(img, 0, 0);
   discCache = { L: key, canvas: c };
@@ -652,16 +756,15 @@ function drawWheel(){
   wctx.clearRect(0, 0, S, S);
   wctx.imageSmoothingEnabled = true;
   wctx.drawImage(discFor(b.L), cx - R, cy - R, R * 2, R * 2);
-  wctx.strokeStyle = '#e2e2e2'; wctx.lineWidth = 1;
+  wctx.strokeStyle = '#1A1A1A'; wctx.lineWidth = 2;
   wctx.beginPath(); wctx.arc(cx, cy, R, 0, Math.PI * 2); wctx.stroke();
-  // degree ticks
-  wctx.fillStyle = '#9a9a9a'; wctx.font = '18px ' + getComputedStyle(document.body).fontFamily;
+  wctx.fillStyle = '#1A1A1A'; wctx.font = '700 18px ' + getComputedStyle(document.body).fontFamily;
   wctx.textAlign = 'center'; wctx.textBaseline = 'middle';
   [[0, '0'], [90, '90'], [180, '180'], [270, '270']].forEach(([deg, t]) => {
     const a = deg * Math.PI / 180; wctx.fillText(t, cx + Math.cos(a) * (R + 22), cy - Math.sin(a) * (R + 22));
   });
   const pts = state.swatches.filter(s => s.role !== 'paper' && s.role !== 'ink').map(s => ({ s, o: hexToOklch(s.hex) }));
-  wctx.strokeStyle = 'rgba(20,20,20,.55)'; wctx.lineWidth = 1.5;
+  wctx.strokeStyle = 'rgba(26,26,26,.6)'; wctx.lineWidth = 1.5;
   for (const p of pts){
     const [x, y] = wheelXY(p.o.C, p.o.H, R, cx, cy);
     wctx.beginPath(); wctx.moveTo(cx, cy); wctx.lineTo(x, y); wctx.stroke();
@@ -673,7 +776,7 @@ function drawWheel(){
     wctx.beginPath(); wctx.arc(x, y, r, 0, Math.PI * 2);
     wctx.fillStyle = p.s.hex; wctx.fill();
     wctx.lineWidth = 4; wctx.strokeStyle = '#fff'; wctx.stroke();
-    wctx.lineWidth = 1.5; wctx.strokeStyle = '#141414';
+    wctx.lineWidth = 1.5; wctx.strokeStyle = '#1A1A1A';
     wctx.beginPath(); wctx.arc(x, y, r + 2.5, 0, Math.PI * 2); wctx.stroke();
   }
   document.getElementById('wheelReadout').textContent =
@@ -696,13 +799,448 @@ wheel.addEventListener('pointermove', e => { if (dragging) wheelPointer(e); });
 wheel.addEventListener('pointerup', () => { dragging = false; });
 wheel.addEventListener('pointercancel', () => { dragging = false; });
 
+/* ───────────── Logos: loading ───────────── */
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const MAP_ROLES = ['dominant','secondary','accent','support','support 2','paper','ink'];
+const TREATS = [
+  { k: 'colour',  label: 'Colour on paper',      bg: () => roleHex('paper') },
+  { k: 'reverse', label: 'Reversed on dominant', bg: () => roleHex('dominant'),  fg: () => roleHex('paper') },
+  { k: 'onsec',   label: 'Ink on secondary',     bg: () => roleHex('secondary'), fg: () => roleHex('ink') },
+  { k: 'onacc',   label: 'Ink on accent',        bg: () => roleHex('accent'),    fg: () => roleHex('ink') },
+  { k: 'black',   label: 'One colour black',     bg: () => '#FFFFFF',            fg: () => '#000000' },
+  { k: 'white',   label: 'One colour white',     bg: () => '#000000',            fg: () => '#FFFFFF' }
+];
+const TREAT = Object.fromEntries(TREATS.map(t => [t.k, t]));
+const SIZES = [16, 48, 128, 512];
+const logos = [];
+let logoSeq = 0, compareT = 'colour';
+
+function canvasOf(w, h, read){
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  if (read) c.getContext('2d', { willReadFrequently: true });
+  return c;
+}
+function cssToHex(v){
+  const m = /^rgba?\(([^)]+)\)$/.exec((v || '').trim()); if (!m) return null;
+  const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+  if (p.length >= 4 && p[3] === 0) return null;
+  return rgbToHex(p[0], p[1], p[2]);
+}
+
+// Isolated sandbox so a logo's own <style> rules never touch the app.
+const sandboxHost = document.createElement('div');
+sandboxHost.setAttribute('aria-hidden', 'true');
+sandboxHost.style.cssText = 'position:absolute;left:-20000px;top:0;width:1200px;height:1200px;visibility:hidden;pointer-events:none;overflow:hidden';
+document.body.appendChild(sandboxHost);
+const sandbox = sandboxHost.attachShadow({ mode: 'open' });
+
+function cleanCss(css){
+  return css.replace(/@import[^;]*;?/gi, '')
+            .replace(/url\(\s*(['"]?)(?!#)(?!data:image\/(?:png|jpe?g|gif|webp))[^)]*\)/gi, 'none')
+            .replace(/expression\s*\(/gi, '(');
+}
+// Strip scripts, event handlers and anything that points outside the file.
+function sanitiseSVG(text){
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.localName !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('not a valid SVG');
+  const DROP = new Set(['script','foreignObject','iframe','object','embed','audio','video','canvas','link','meta','handler','listener']);
+  for (const el of Array.from(root.getElementsByTagName('*'))) if (DROP.has(el.localName)) el.remove();
+  for (const el of [root, ...root.getElementsByTagName('*')]){
+    if (el.localName === 'set' || el.localName.startsWith('animate')){
+      const an = (el.getAttribute('attributeName') || '').toLowerCase();
+      if (an.includes('href') || an.startsWith('on')){ el.remove(); continue; }
+    }
+    for (const a of Array.from(el.attributes)){
+      const n = a.name.toLowerCase(), v = a.value.trim();
+      if (n.startsWith('on')) el.removeAttributeNode(a);
+      else if (n === 'href' || n.endsWith(':href')){ if (!(v.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp);/i.test(v))) el.removeAttributeNode(a); }
+      else if (/url\s*\(|expression/i.test(v)) a.value = cleanCss(v);
+    }
+    if (el.localName === 'style') el.textContent = cleanCss(el.textContent);
+  }
+  return root;
+}
+function numAttr(el, n){ const v = el.getAttribute(n); if (!v || /%/.test(v)) return NaN; return parseFloat(v); }
+
+async function loadSVG(file){
+  const root = sanitiseSVG(await file.text());
+  const node = document.importNode(root, true);
+  sandbox.replaceChildren(node);
+  try {
+    // Size: viewBox first, then width/height, then the drawn bounds.
+    const vb = (node.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const hasVB = vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0;
+    let w = numAttr(node, 'width'), h = numAttr(node, 'height');
+    if (hasVB){
+      if (!(w > 0) && !(h > 0)){ w = vb[2]; h = vb[3]; }
+      else if (!(w > 0)) w = h * vb[2] / vb[3];
+      else if (!(h > 0)) h = w * vb[3] / vb[2];
+    } else {
+      if (!(w > 0) || !(h > 0)){
+        const bb = node.getBBox();
+        if (!(bb.width > 0 && bb.height > 0)) throw new Error('could not find its size');
+        node.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); w = bb.width; h = bb.height;
+      } else node.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    }
+    node.setAttribute('width', w); node.setAttribute('height', h);
+
+    // Bake every computed paint (classes, inline styles, inheritance, default black) onto the element.
+    const colours = new Map();
+    const add = (hex, kind) => { let c = colours.get(hex); if (!c){ c = { hex, fill: 0, stroke: 0, stop: 0 }; colours.set(hex, c); } c[kind]++; };
+    const SHAPES = new Set(['path','rect','circle','ellipse','line','polyline','polygon','text','tspan','textPath','use']);
+    const within = (el, names) => { for (let p = el.parentNode; p && p !== sandbox; p = p.parentNode) if (names.includes(p.localName)) return true; return false; };
+    let hasText = false, hasImage = false;
+    for (const el of Array.from(node.getElementsByTagName('*'))){
+      const tag = el.localName;
+      if (tag === 'image') hasImage = true;
+      if (within(el, ['clipPath','mask'])) continue;
+      if (tag === 'stop'){
+        const c = cssToHex(getComputedStyle(el).stopColor);
+        if (c){ el.setAttribute('data-cl-stop', c); el.style.setProperty('stop-color', c, 'important'); add(c, 'stop'); }
+        continue;
+      }
+      if (!SHAPES.has(tag)) continue;
+      if (tag === 'text') hasText = true;
+      // Inside <defs>/<symbol>, unstyled shapes inherit from the <use> that draws them, so leave those alone.
+      if (within(el, ['defs','symbol']) && !el.hasAttribute('fill') && !el.hasAttribute('stroke') && !el.hasAttribute('class') && !el.getAttribute('style')) continue;
+      const cs = getComputedStyle(el);
+      const f = cssToHex(cs.fill);
+      if (f){ el.setAttribute('data-cl-f', f); el.style.setProperty('fill', f, 'important'); if (tag !== 'tspan' && tag !== 'textPath') add(f, 'fill'); }
+      const s = cssToHex(cs.stroke);
+      if (s && parseFloat(cs.strokeWidth) > 0){ el.setAttribute('data-cl-s', s); el.style.setProperty('stroke', s, 'important'); if (tag !== 'tspan' && tag !== 'textPath') add(s, 'stroke'); }
+    }
+    if (!colours.size) throw new Error('has no flat fills or strokes to map');
+    const template = new XMLSerializer().serializeToString(node);
+    const doc = new DOMParser().parseFromString(template, 'image/svg+xml');
+
+    // Default mapping: busiest colour leads; near-white knockouts go to paper.
+    const list = [...colours.values()].sort((a, b) => (b.fill + b.stroke + b.stop) - (a.fill + a.stroke + a.stop));
+    const map = {}; let i = 0;
+    const order = ['dominant','secondary','accent','support','support 2'];
+    for (const c of list){
+      const o = hexToOklch(c.hex);
+      map[c.hex] = list.length > 1 && o.L > .95 && o.C < .02 ? 'paper' : order[Math.min(i++, order.length - 1)];
+    }
+    return { id: ++logoSeq, name: file.name, kind: 'svg', doc, w, h, colours: list, map, hasText, hasImage, sel: 'colour', scale: 2, transparent: false };
+  } finally {
+    sandbox.replaceChildren();
+  }
+}
+
+async function loadRaster(file){
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const k = Math.min(1, 1100 / Math.max(W, H));
+  const prev = canvasOf(W * k, H * k, true);
+  const pctx = prev.getContext('2d', { willReadFrequently: true });
+  pctx.drawImage(img, 0, 0, prev.width, prev.height);
+  const d = pctx.getImageData(0, 0, prev.width, prev.height).data;
+  let hasAlpha = false;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250){ hasAlpha = true; break; }
+  const L = {
+    id: ++logoSeq, name: file.name, kind: 'raster', img, url, w: W, h: H, prev, hasAlpha,
+    removeBg: !hasAlpha, bgHex: cornerColour(d, prev.width, prev.height), tol: 12, soft: 14,
+    keepOriginal: false, split: { on: false, pos: 50, dir: 'v' }, markRole: 'dominant', wordRole: 'secondary',
+    sel: 'colour', scale: 2, transparent: false
+  };
+  rebuildMask(L);
+  return L;
+}
+function cornerColour(d, w, h){
+  const at = (x, y) => { let r = 0, g = 0, b = 0, n = 0;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++){ const p = ((clamp(y + j, 0, h - 1)) * w + clamp(x + i, 0, w - 1)) * 4; r += d[p]; g += d[p + 1]; b += d[p + 2]; n++; }
+    return [r / n, g / n, b / n]; };
+  const cs = [at(0, 0), at(w - 3, 0), at(0, h - 3), at(w - 3, h - 3)];
+  let best = cs[0], score = -1;
+  for (const c of cs){ const s = cs.filter(o => Math.hypot(o[0] - c[0], o[1] - c[1], o[2] - c[2]) < 24).length; if (s > score){ score = s; best = c; } }
+  return rgbToHex(...best);
+}
+// Alpha mask: original alpha × colour key, trimmed to the drawn area.
+function computeMask(L, src){
+  const w = src.width, h = src.height;
+  const ctx = src.getContext('2d', { willReadFrequently: true });
+  const id = ctx.getImageData(0, 0, w, h), d = id.data;
+  const [br, bgc, bb] = hexToRgb(L.bgHex), tol = L.tol / 100, soft = Math.max(.005, L.soft / 100);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const i = (y * w + x) * 4;
+    let a = d[i + 3];
+    if (L.removeBg && a){
+      const dist = Math.sqrt((d[i] - br) ** 2 + (d[i + 1] - bgc) ** 2 + (d[i + 2] - bb) ** 2) / 441.673;
+      a = a * clamp((dist - tol) / soft, 0, 1);
+    }
+    d[i + 3] = a;
+    if (a > 10){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const empty = x1 < 0;
+  if (empty){ x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  const tmp = canvasOf(w, h); tmp.getContext('2d').putImageData(id, 0, 0);
+  const out = canvasOf(x1 - x0 + 1, y1 - y0 + 1, true); out.getContext('2d').drawImage(tmp, -x0, -y0);
+  return { canvas: out, bbox: { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }, empty };
+}
+function rebuildMask(L){
+  const m = computeMask(L, L.prev);
+  L.mask = m.canvas; L.bbox = m.bbox; L.empty = m.empty;
+}
+function fullMask(L){
+  const src = canvasOf(L.w, L.h, true);
+  src.getContext('2d', { willReadFrequently: true }).drawImage(L.img, 0, 0);
+  return computeMask(L, src).canvas;
+}
+
+/* ───────────── Logos: drawing ───────────── */
+
+function svgColour(L, hex, t){
+  const role = L.map[hex] || 'dominant';
+  if (t.k === 'colour') return role === 'original' ? hex : roleHex(role);
+  return role === 'paper' ? t.bg() : t.fg();
+}
+function svgMarkup(L, t, { clean = false, bg = null, pad = 0 } = {}){
+  const root = L.doc.documentElement.cloneNode(true);
+  const each = (attr, prop) => {
+    for (const el of Array.from(root.querySelectorAll('[' + attr + ']'))){
+      el.style.setProperty(prop, svgColour(L, el.getAttribute(attr), t), 'important');
+      if (clean) el.removeAttribute(attr);
+    }
+  };
+  each('data-cl-f', 'fill'); each('data-cl-s', 'stroke'); each('data-cl-stop', 'stop-color');
+  if (!bg) return new XMLSerializer().serializeToString(root);
+  const p = pad * Math.max(L.w, L.h), W = L.w + 2 * p, H = L.h + 2 * p;
+  root.setAttribute('x', p); root.setAttribute('y', p);
+  return `<svg xmlns="${SVGNS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${bg}"/>` +
+    new XMLSerializer().serializeToString(root) + '</svg>';
+}
+const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+
+function tint(mask, col, w, h){
+  const c = canvasOf(w, h), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(mask, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+function drawRaster(ctx, L, mask, t, dx, dy, dw, dh){
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (t.k === 'colour' && L.keepOriginal){ ctx.drawImage(mask, dx, dy, dw, dh); return; }
+  const a = t.k === 'colour' ? roleHex(L.markRole) : t.fg();
+  const b = t.k === 'colour' ? roleHex(L.wordRole) : a;
+  if (!L.split.on || a === b){ ctx.drawImage(tint(mask, a, dw, dh), dx, dy, dw, dh); return; }
+  const p = L.split.pos / 100, v = L.split.dir === 'v';
+  const A = tint(mask, a, dw, dh), B = tint(mask, b, dw, dh);
+  ctx.save(); ctx.beginPath();
+  v ? ctx.rect(dx, dy, dw * p, dh) : ctx.rect(dx, dy, dw, dh * p);
+  ctx.clip(); ctx.drawImage(A, dx, dy, dw, dh); ctx.restore();
+  ctx.save(); ctx.beginPath();
+  v ? ctx.rect(dx + dw * p, dy, dw * (1 - p), dh) : ctx.rect(dx, dy + dh * p, dw, dh * (1 - p));
+  ctx.clip(); ctx.drawImage(B, dx, dy, dw, dh); ctx.restore();
+}
+function logoDims(L){ return L.kind === 'svg' ? [L.w, L.h] : [L.mask.width, L.mask.height]; }
+
+// One rendered logo element, long side = px CSS pixels.
+function logoNode(L, t, px, exact, cache){
+  const [w, h] = logoDims(L), k = px / Math.max(w, h);
+  if (L.kind === 'svg'){
+    const img = new Image();
+    img.alt = ''; img.decoding = 'sync';
+    img.src = cache[t.k] || (cache[t.k] = svgURL(svgMarkup(L, t)));
+    if (exact){ img.style.width = (w * k) + 'px'; img.style.height = (h * k) + 'px'; }
+    return img;
+  }
+  const dpr = window.devicePixelRatio || 1;
+  const c = canvasOf(w * k * dpr, h * k * dpr);
+  drawRaster(c.getContext('2d'), L, L.mask, t, 0, 0, c.width, c.height);
+  if (exact){ c.style.width = (w * k) + 'px'; c.style.height = (h * k) + 'px'; }
+  return c;
+}
+
+/* ───────────── Logos: UI ───────────── */
+
+const opt = (v, cur, label) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label || cap(v))}</option>`;
+const roleOpts = (cur, withOriginal) => MAP_ROLES.map(r => opt(r, cur)).join('') + (withOriginal ? opt('original', cur, 'Keep original') : '');
+
+function svgSide(L){
+  const counts = c => [c.fill && 'fill ' + c.fill, c.stroke && 'stroke ' + c.stroke, c.stop && 'gradient ' + c.stop].filter(Boolean).join(' · ');
+  return `<div class="ctl"><span class="label">Colours found · ${L.colours.length}</span>
+    <div class="maplist">${L.colours.map(c => `<div class="maprow">
+      <span class="dot" style="background:${c.hex}"></span>
+      <div><div class="maphex">${c.hex}</div><div class="mapcount">${counts(c)}</div></div>
+      <select class="mapsel" data-map="${c.hex}" aria-label="Role for ${c.hex}">${roleOpts(L.map[c.hex], true)}</select>
+      <span class="dot" data-mapchip="${c.hex}"></span>
+    </div>`).join('')}</div>
+    <div class="note">Every fill and stroke as the browser resolves it: classes, inline styles, inherited paint and default black.</div>
+    ${L.hasText ? '<div class="note">This file has live text. It previews in a system font, so outline the type for a true read.</div>' : ''}
+    ${L.hasImage ? '<div class="note">Embedded bitmaps inside the SVG keep their own colours.</div>' : ''}
+  </div>`;
+}
+function rasterSide(L){
+  const key = L.removeBg;
+  return `<div class="ctl"><span class="label">Source</span>
+      <canvas class="src${key ? ' pick' : ''}" data-act="pick" width="${L.prev.width}" height="${L.prev.height}"></canvas>
+      ${key ? '<div class="note">Click the image to pick the background colour.</div>' : ''}
+    </div>
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="removeBg"${key ? ' checked' : ''}> Remove background by colour</label>
+      ${!L.hasAlpha && !key ? '<div class="note">This image has no transparency, so recolouring needs the background removed.</div>' : ''}</div>
+    ${key ? `<div class="ctl"><span class="label">Background</span>
+        <div class="row"><span class="dot" style="background:${L.bgHex}"></span><input class="field hexfield" data-k="bgHex" value="${L.bgHex}" maxlength="7" spellcheck="false" aria-label="Background colour"></div></div>
+      <div class="ctl"><span class="label">Tolerance</span><div class="row"><input type="range" min="0" max="60" step="1" data-k="tol" value="${L.tol}" aria-label="Tolerance"><span class="rangeval">${L.tol}</span></div></div>
+      <div class="ctl"><span class="label">Edge softness</span><div class="row"><input type="range" min="1" max="40" step="1" data-k="soft" value="${L.soft}" aria-label="Edge softness"><span class="rangeval">${L.soft}</span></div></div>` : ''}
+    <div class="ctl"><span class="label">${L.split.on ? 'Mark' : 'Recolour to'}</span><select class="rolepick" data-k="markRole">${roleOpts(L.markRole)}</select></div>
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="split.on"${L.split.on ? ' checked' : ''}> Split mark and wordmark</label></div>
+    ${L.split.on ? `<div class="ctl"><span class="label">Split position</span><div class="row"><input type="range" min="2" max="98" step="0.5" data-k="split.pos" value="${L.split.pos}" aria-label="Split position"><span class="rangeval">${L.split.pos}%</span></div></div>
+      <div class="ctl"><div class="seg inline mini" role="group" aria-label="Split direction">
+        <button data-k="split.dir" data-v="v" aria-pressed="${L.split.dir === 'v'}">Left | right</button>
+        <button data-k="split.dir" data-v="h" aria-pressed="${L.split.dir === 'h'}">Top | bottom</button></div></div>
+      <div class="ctl"><span class="label">Wordmark</span><select class="rolepick" data-k="wordRole">${roleOpts(L.wordRole)}</select></div>` : ''}
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="keepOriginal"${L.keepOriginal ? ' checked' : ''}> Keep original colours on paper</label></div>`;
+}
+function logoCard(L){
+  const kind = L.kind === 'svg' ? 'SVG' : (L.name.split('.').pop() || '').toUpperCase();
+  const meta = L.kind === 'svg' ? `${kind} · ${+L.w.toFixed(1)} × ${+L.h.toFixed(1)}` : `${kind} · ${L.w} × ${L.h} px · ${L.hasAlpha ? 'transparent' : 'flat'}`;
+  return `<article class="logo" data-id="${L.id}">
+    <header class="logohead"><div><h3 class="logoname">${esc(L.name)}</h3><div class="logometa">${meta}</div></div>
+      <button class="btn" data-act="remove">Remove</button></header>
+    <div class="logobody">
+      <div class="logoside">${L.kind === 'svg' ? svgSide(L) : rasterSide(L)}</div>
+      <div class="logomain">
+        ${L.kind === 'raster' && L.empty ? '<div class="note" style="margin-bottom:12px"><b>Nothing left after background removal.</b> Lower the tolerance.</div>' : ''}
+        <div class="tiles">${TREATS.map(t => `<button class="tile" data-t="${t.k}" aria-pressed="${L.sel === t.k}">
+          <span class="ground"></span><span class="tilelabel"><span>${t.label}</span><span data-hexes></span></span></button>`).join('')}</div>
+        <div class="subhead"><span class="label">Size test · <span data-sellabel></span></span></div>
+        <div class="sizes"></div>
+        <div class="subhead"><span class="label">Export · <span data-sellabel></span></span></div>
+        <div class="exportbar">
+          <div class="seg inline mini" role="group" aria-label="Scale">${[1, 2, 4].map(s => `<button data-act="scale" data-v="${s}" aria-pressed="${L.scale === s}">${s}x</button>`).join('')}</div>
+          <label class="check"><input type="checkbox" data-k="transparent"${L.transparent ? ' checked' : ''}> Transparent background</label>
+          <button class="btn" data-act="png">Download PNG</button>
+          ${L.kind === 'svg' ? '<button class="btn" data-act="svg">Download SVG</button>' : ''}
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderLogos(){
+  $('logos').innerHTML = logos.map(logoCard).join('');
+  $('cmpBar').innerHTML = '<span class="label" style="margin:0 6px 0 0">Compare</span>' +
+    TREATS.map(t => `<button class="pill" data-ct="${t.k}" aria-pressed="${compareT === t.k}">${t.label}</button>`).join('');
+  $('compareWrap').classList.toggle('hidden', logos.length < 2);
+  drawLogos();
+}
+function drawSource(L, card){
+  const c = card.querySelector('canvas.src'); if (!c) return;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height); x.drawImage(L.prev, 0, 0);
+  if (L.split.on){
+    const b = L.bbox, p = L.split.pos / 100;
+    x.lineWidth = Math.max(2, c.width / 300);
+    const line = (col, dash) => { x.strokeStyle = col; x.setLineDash(dash); x.beginPath();
+      if (L.split.dir === 'v'){ const sx = b.x + b.w * p; x.moveTo(sx, b.y); x.lineTo(sx, b.y + b.h); }
+      else { const sy = b.y + b.h * p; x.moveTo(b.x, sy); x.lineTo(b.x + b.w, sy); }
+      x.stroke(); };
+    line('#FFFFFF', []); line('#1A1A1A', [8, 6]); x.setLineDash([]);
+  }
+}
+function drawLogo(L){
+  const card = document.querySelector(`.logo[data-id="${L.id}"]`); if (!card) return;
+  const cache = {};
+  for (const tile of card.querySelectorAll('.tile')){
+    const t = TREAT[tile.dataset.t], g = tile.querySelector('.ground');
+    g.style.background = t.bg();
+    g.replaceChildren(logoNode(L, t, Math.max(60, g.clientWidth * .64), false, cache));
+    const fg = t.k === 'colour' ? (L.kind === 'raster' ? (L.keepOriginal ? 'original' : roleHex(L.markRole) + (L.split.on ? ' + ' + roleHex(L.wordRole) : '')) : '') : t.fg();
+    tile.querySelector('[data-hexes]').textContent = fg ? fg + ' on ' + t.bg() : 'on ' + t.bg();
+  }
+  const t = TREAT[L.sel];
+  card.querySelectorAll('[data-sellabel]').forEach(n => { n.textContent = t.label; });
+  card.querySelector('.sizes').replaceChildren(...SIZES.map(S => {
+    const box = document.createElement('div'); box.className = 'sizebox';
+    const g = document.createElement('div'); g.className = 'sground'; g.style.background = t.bg();
+    g.appendChild(logoNode(L, t, S, true, cache));
+    const lab = document.createElement('span'); lab.className = 'readout'; lab.textContent = S + ' px';
+    box.append(g, lab); return box;
+  }));
+  card.querySelectorAll('[data-mapchip]').forEach(n => { n.style.background = svgColour(L, n.dataset.mapchip, TREAT.colour); });
+  if (L.kind === 'raster') drawSource(L, card);
+}
+function drawCompare(){
+  if (logos.length < 2) return;
+  const t = TREAT[compareT];
+  $('compare').replaceChildren(...logos.map(L => {
+    const wrap = document.createElement('div'); wrap.className = 'tile';
+    const g = document.createElement('div'); g.className = 'ground'; g.style.background = t.bg();
+    wrap.appendChild(g);
+    const lab = document.createElement('span'); lab.className = 'tilelabel'; lab.textContent = L.name;
+    wrap.appendChild(lab);
+    return wrap;
+  }));
+  // Fill after insertion so the grounds have a measured width.
+  Array.from($('compare').children).forEach((wrap, i) => {
+    const g = wrap.querySelector('.ground');
+    g.appendChild(logoNode(logos[i], t, Math.max(60, g.clientWidth * .64), false, {}));
+  });
+}
+let logoRaf = 0;
+function drawLogos(){
+  if (logoRaf) return;
+  logoRaf = requestAnimationFrame(() => { logoRaf = 0; logos.forEach(drawLogo); drawCompare(); });
+}
+
+async function addFiles(files){
+  let added = 0;
+  for (const f of Array.from(files)){
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    try {
+      if (ext === 'json' || f.type === 'application/json'){ importJSON(await f.text()); continue; }
+      if (ext === 'svg' || f.type === 'image/svg+xml'){ logos.push(await loadSVG(f)); added++; }
+      else if (['png','jpg','jpeg','webp'].includes(ext) || /^image\/(png|jpeg|webp)$/.test(f.type)){ logos.push(await loadRaster(f)); added++; }
+      else toast(`Skipped ${f.name}: use SVG, PNG, JPG or WebP`);
+    } catch (e){ toast(`Couldn't read ${f.name}: ${e.message || 'unknown error'}`); }
+  }
+  if (added) renderLogos();
+}
+
+async function exportPNG(L){
+  const t = TREAT[L.sel];
+  let mask = null, [W, H] = logoDims(L);
+  if (L.kind === 'raster'){ mask = fullMask(L); W = mask.width; H = mask.height; }
+  const pad = L.transparent ? 0 : Math.round(Math.max(W, H) * .15);
+  let scale = L.scale;
+  const MAX = 8192, longSide = (Math.max(W, H) + 2 * pad) * scale;
+  if (longSide > MAX){ scale = scale * MAX / longSide; toast('Capped at 8192 px on the long side'); }
+  const c = canvasOf((W + 2 * pad) * scale, (H + 2 * pad) * scale), x = c.getContext('2d');
+  if (!L.transparent){ x.fillStyle = t.bg(); x.fillRect(0, 0, c.width, c.height); }
+  if (L.kind === 'svg'){
+    const img = new Image(); img.src = svgURL(svgMarkup(L, t)); await img.decode();
+    x.drawImage(img, pad * scale, pad * scale, W * scale, H * scale);
+  } else drawRaster(x, L, mask, t, pad * scale, pad * scale, W * scale, H * scale);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const base = L.name.replace(/\.[^.]+$/, '');
+  download(`${fileSafe(base)}-${t.k}${L.transparent ? '-transparent' : ''}@${L.scale}x.png`, blob, 'image/png');
+}
+function exportSVG(L){
+  const t = TREAT[L.sel];
+  const s = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgMarkup(L, t, { clean: true, bg: L.transparent ? null : t.bg(), pad: .15 });
+  download(`${fileSafe(L.name.replace(/\.[^.]+$/, ''))}-${t.k}.svg`, s, 'image/svg+xml');
+}
+
 /* ───────────── Rendering ───────────── */
 
 const $ = id => document.getElementById(id);
 const LOCK_SVG = locked => locked
-  ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>'
-  : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
-const textOn = hex => hexToOklch(hex).L > .62 ? '#141414' : '#ffffff';
+  ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>'
+  : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
+// Solid black or white text, whichever reads better on the ground.
+function textOn(hex){
+  const lum = h => { const [r, g, b] = hexToRgb(h).map(v => toLin(v / 255)); return .2126 * r + .7152 * g + .0722 * b; };
+  const Y = lum(hex), cBlack = (Y + .05) / (lum('#1A1A1A') + .05), cWhite = 1.05 / (Y + .05);
+  return cBlack >= cWhite ? '#1A1A1A' : '#FFFFFF';
+}
 
 function renderControls(){
   const bh = $('baseHex');
@@ -731,7 +1269,6 @@ function renderPalette(){
   $('palTitle').textContent = isSaved ? state.source : HARMONIES[state.harmony].label;
   if (isSaved) $('palSub').textContent = 'Saved palette. Pick a harmony or move the wheel to regenerate from ' + state.base + '.';
   else {
-    const hues = state.swatches.filter(s => s.offset !== null && s.offset !== undefined && s.role !== 'paper' && s.role !== 'ink' && !s.custom);
     const H0 = hexToOklch(state.base).H;
     const angles = state.harmony === 'monochromatic' ? `H ${H0.toFixed(1)}°`
       : HARMONIES[state.harmony].offsets(state.spread).map(o => (o === 0 ? 'H' : (o > 0 ? 'H+' + o : 'H' + o)) + ' ' + normH(H0 + o).toFixed(1) + '°').join('  ·  ');
@@ -779,9 +1316,8 @@ function renderOverview(){
 }
 
 function renderSpecimen(){
-  const get = r => (state.swatches.find(s => s.role === r) || {}).hex;
-  const paper = get('paper') || '#FFFFFF', ink = get('ink') || '#141414';
-  const dom = get('dominant') || state.base, sec = get('secondary') || get('support') || dom, acc = get('accent') || sec;
+  const paper = roleHex('paper'), ink = roleHex('ink');
+  const dom = roleHex('dominant'), sec = roleHex('secondary'), acc = roleHex('accent');
   $('specimen').innerHTML = `
     <div class="spec-left" style="background:${paper};color:${ink}">
       <div class="spec-big">Aa</div>
@@ -800,17 +1336,17 @@ function renderSaved(){
         <span class="saved-name">${esc(p.name)}</span>
         <span class="strip">${p.sw.map(([, h]) => `<span style="background:${h}"></span>`).join('')}</span>
       </button>
-      ${own ? `<button class="btn ghost" data-del="${i}" aria-label="Delete ${esc(p.name)}" title="Delete">×</button>` : '<span></span>'}
+      ${own ? `<button class="btn ghost" data-del="${i}" aria-label="Delete ${esc(p.name)}" title="Delete">Delete</button>` : '<span></span>'}
     </div>`;
   $('savedList').innerHTML = PRESETS.map((p, i) => item(p, false, i)).join('') + state.own.map((p, i) => item(p, true, i)).join('');
   $('storageNote').classList.toggle('hidden', storageOK);
 }
 
 function render(){
-  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved();
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos();
 }
 
-/* ───────────── Events ───────────── */
+/* ───────────── Events: palette ───────────── */
 
 $('baseHex').addEventListener('input', e => { const h = parseHex(e.target.value); if (h) setBase(h); });
 $('baseHex').addEventListener('blur', e => { e.target.value = state.base; });
@@ -838,7 +1374,6 @@ $('lightness').addEventListener('input', e => {
 $('shuffleBtn').addEventListener('click', shuffle);
 $('resetBtn').addEventListener('click', reset);
 
-// Swatches: copy, lock, edit, role
 const sw = $('swatches');
 sw.addEventListener('click', e => {
   const card = e.target.closest('.sw'); if (!card) return;
@@ -867,7 +1402,6 @@ sw.addEventListener('change', e => {
 sw.addEventListener('keydown', e => { if (e.target.classList.contains('swhex') && e.key === 'Enter') e.target.blur(); });
 sw.addEventListener('input', e => { if (e.target.classList.contains('swhex')) e.target.classList.toggle('bad', !parseHex(e.target.value)); });
 
-// Drag to swap roles
 let dragSlot = null;
 sw.addEventListener('dragstart', e => {
   const card = e.target.closest('.sw'); if (!card) return;
@@ -884,13 +1418,12 @@ sw.addEventListener('dragover', e => {
 sw.addEventListener('dragleave', e => { const card = e.target.closest('.sw'); if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-target'); });
 sw.addEventListener('drop', e => {
   const card = e.target.closest('.sw'); if (!card || !dragSlot) return;
-  e.preventDefault();
+  e.preventDefault(); e.stopPropagation();
   const from = dragSlot; dragSlot = null;
   if (card.dataset.slot !== from) swapRoles(from, card.dataset.role);
 });
 sw.addEventListener('dragend', () => { dragSlot = null; sw.querySelectorAll('.drop-target').forEach(n => n.classList.remove('drop-target')); });
 
-// Export
 $('noHash').addEventListener('change', e => { state.noHash = e.target.checked; writeStore(PREF_KEY, { noHash: state.noHash }); render(); });
 $('copyAllBtn').addEventListener('click', () => copyText(copyAllText(), 'Copied ' + state.swatches.length + ' colours'));
 $('copySvgBtn').addEventListener('click', () => copyText(svgSwatches(), 'Copied SVG swatches'));
@@ -905,7 +1438,6 @@ $('importFile').addEventListener('change', e => {
 });
 $('fallbackClose').addEventListener('click', () => $('fallback').classList.remove('on'));
 
-// Saved palettes
 $('savedList').addEventListener('click', e => {
   const del = e.target.closest('[data-del]');
   if (del){ state.own.splice(+del.dataset.del, 1); writeStore(STORE_KEY, state.own); renderSaved(); return; }
@@ -920,8 +1452,101 @@ $('saveBtn').addEventListener('click', () => {
 });
 $('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
 
+/* ───────────── Events: logos ───────────── */
+
+$('logoFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+document.addEventListener('dragover', e => { if (hasFiles(e)){ e.preventDefault(); $('drop').classList.add('over'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); $('drop').classList.remove('over');
+  addFiles(e.dataTransfer.files);
+});
+$('cmpBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-ct]'); if (!b) return;
+  compareT = b.dataset.ct;
+  $('cmpBar').querySelectorAll('[data-ct]').forEach(n => n.setAttribute('aria-pressed', n.dataset.ct === compareT));
+  drawCompare();
+});
+
+const logoOf = el => { const c = el.closest('.logo'); return c && logos.find(l => l.id === +c.dataset.id); };
+function setPath(obj, path, val){ const k = path.split('.'); let o = obj; while (k.length > 1) o = o[k.shift()]; o[k[0]] = val; }
+const MASK_KEYS = new Set(['removeBg','bgHex','tol','soft']);
+const STRUCT_KEYS = new Set(['removeBg','split.on','split.dir']);
+// Put the split in the widest empty gap across the trimmed logo (usually between mark and wordmark).
+function autoSplit(L){
+  const m = L.mask, w = m.width, h = m.height, v = L.split.dir === 'v';
+  const d = m.getContext('2d').getImageData(0, 0, w, h).data;
+  const n = v ? w : h, filled = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 10) filled[v ? x : y] = 1;
+  let best = null, start = -1;
+  for (let i = 0; i <= n; i++){
+    const empty = i < n && !filled[i];
+    if (empty && start < 0) start = i;
+    if (!empty && start >= 0){ if (start > 0 && i < n && (!best || i - start > best[1] - best[0])) best = [start, i]; start = -1; }
+  }
+  L.split.pos = best ? Math.round((best[0] + best[1]) / 2 / n * 200) / 2 : 50;
+}
+function afterChange(L, key){
+  if (MASK_KEYS.has(key)) rebuildMask(L);
+  if ((key === 'split.on' && L.split.on) || key === 'split.dir') autoSplit(L);
+  if (STRUCT_KEYS.has(key) || (key && MASK_KEYS.has(key) && L.empty !== L._wasEmpty)){ L._wasEmpty = L.empty; renderLogos(); }
+  else drawLogos();
+}
+
+const logosEl = $('logos');
+logosEl.addEventListener('click', e => {
+  const L = logoOf(e.target); if (!L) return;
+  const act = e.target.closest('[data-act]'), tile = e.target.closest('.tile'), segK = e.target.closest('button[data-k]');
+  if (tile){
+    L.sel = tile.dataset.t;
+    tile.parentNode.querySelectorAll('.tile').forEach(n => n.setAttribute('aria-pressed', n === tile));
+    drawLogos(); return;
+  }
+  if (segK){ setPath(L, segK.dataset.k, segK.dataset.v); afterChange(L, segK.dataset.k); return; }
+  if (!act) return;
+  const a = act.dataset.act;
+  if (a === 'remove'){
+    if (L.url) URL.revokeObjectURL(L.url);
+    logos.splice(logos.indexOf(L), 1); renderLogos();
+  } else if (a === 'scale'){
+    L.scale = +act.dataset.v;
+    act.parentNode.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === act));
+  } else if (a === 'png'){
+    exportPNG(L).catch(err => toast('PNG export failed: ' + err.message));
+  } else if (a === 'svg'){
+    exportSVG(L);
+  } else if (a === 'pick' && L.kind === 'raster' && L.removeBg){
+    const r = act.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * L.prev.width), y = Math.floor((e.clientY - r.top) / r.height * L.prev.height);
+    const d = L.prev.getContext('2d', { willReadFrequently: true }).getImageData(clamp(x, 0, L.prev.width - 1), clamp(y, 0, L.prev.height - 1), 1, 1).data;
+    L.bgHex = rgbToHex(d[0], d[1], d[2]);
+    rebuildMask(L); renderLogos();
+  }
+});
+logosEl.addEventListener('input', e => {
+  const L = logoOf(e.target); if (!L) return;
+  const k = e.target.dataset.k;
+  if (e.target.type === 'range' && k){
+    setPath(L, k, +e.target.value);
+    const v = e.target.parentNode.querySelector('.rangeval'); if (v) v.textContent = e.target.value + (k === 'split.pos' ? '%' : '');
+    afterChange(L, k);
+  }
+});
+logosEl.addEventListener('change', e => {
+  const L = logoOf(e.target); if (!L) return;
+  if (e.target.dataset.map){ L.map[e.target.dataset.map] = e.target.value; drawLogos(); return; }
+  const k = e.target.dataset.k; if (!k || e.target.type === 'range') return;
+  if (e.target.type === 'checkbox') setPath(L, k, e.target.checked);
+  else if (k === 'bgHex'){ const h = parseHex(e.target.value); if (!h){ e.target.value = L.bgHex; return; } L.bgHex = h; rebuildMask(L); renderLogos(); return; }
+  else setPath(L, k, e.target.value);
+  afterChange(L, k);
+});
+window.addEventListener('resize', () => drawLogos());
+
 // Read-only hooks for testing in the console
-window.ColourLab = { state, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON };
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex };
 
 regenerate(); render();
 </script>
