@@ -1,9 +1,9 @@
-name: Deploy Shrink to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main, claude/adoring-ritchie-at7imi]
-    paths: ['video-compressor/**', '.github/workflows/pages.yml']
+    paths: ['video-compressor/**', 'colour-lab/**', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,8 +24,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Shrink stays at the site root; Colour Lab lives at /colour-lab/.
+      - name: Assemble site
+        run: |
+          mkdir -p _site/colour-lab
+          cp -R video-compressor/. _site/
+          cp -R colour-lab/. _site/colour-lab/
+          cp colour-lab/colour-lab.html _site/colour-lab/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: video-compressor
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4

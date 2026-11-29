@@ -1,0 +1,2046 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Lab</title>
+<meta name="theme-color" content="#080CDF">
+<meta name="apple-mobile-web-app-title" content="Colour Lab">
+<meta name="mobile-web-app-capable" content="yes">
+<script>
+// Installable app: when served over http(s), add the manifest, icons and offline cache.
+// Opened straight from disk (file://) none of this loads, so the single file stays self-contained.
+if (/^https?:$/.test(location.protocol)) {
+  [['manifest', 'manifest.webmanifest'], ['icon', 'icon.svg'], ['apple-touch-icon', 'apple-touch-icon.png']].forEach(function (x) {
+    var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.appendChild(l);
+  });
+  if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<script>
+// Berns Studios type comes from the Adobe Fonts kit. It is requested only when the
+// browser reports a connection; offline the stack falls back to Helvetica Neue.
+// Nothing you load into the tool is sent anywhere.
+if (navigator.onLine) {
+  var tk = document.createElement('link');
+  tk.rel = 'stylesheet'; tk.href = 'https://use.typekit.net/tdx4jgk.css';
+  document.head.appendChild(tk);
+}
+</script>
+<style>
+:root{
+  --blue:#080CDF;
+  --ink:#1A1A1A;
+  --paper:#F3F1EC;
+  --stone:#D6D2C8;
+  --white:#FFFFFF;
+  --title:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --display:'neue-haas-grotesk-display',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --text:'neue-haas-grotesk-text',"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --r:12px;
+  --ease:200ms ease-out;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--white);color:var(--ink)}
+body{font:400 14px/1.5 var(--text);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{margin:0;font-weight:700}
+
+.title{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;text-transform:uppercase;line-height:1;letter-spacing:0}
+.label{display:block;font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+
+/* Wordmark (2026 inline lockup) */
+.wm{display:inline-flex;align-items:baseline;line-height:1;white-space:nowrap}
+.wm .b,.wm .s{display:block;flex:none}
+.wm .b{font-family:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;font-variation-settings:"wdth" 125,"wght" 900;font-weight:900;text-transform:uppercase}
+.wm .s{font-family:'scale-variable',"Helvetica Neue",Helvetica,Arial,sans-serif;font-variation-settings:"wdth" 125,"wght" 400;font-weight:400;text-transform:uppercase;margin-left:.3em}
+
+.app{display:grid;grid-template-columns:316px minmax(0,1fr);min-height:100vh}
+.side{background:var(--paper);border-right:1px solid var(--ink);padding:20px 20px 48px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{min-width:0}
+
+.brandblock{background:var(--blue);color:var(--white);border-radius:var(--r);padding:20px 20px 22px;margin-bottom:28px}
+.brandblock .wm{font-size:13px}
+.brandblock .title{font-size:30px;margin-top:34px}
+.brandblock .tag{font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;margin-top:10px}
+
+.group{margin-bottom:26px}
+.row{display:flex;gap:8px;align-items:center}
+
+.field{border:1px solid var(--ink);background:var(--white);height:36px;padding:0 12px;border-radius:var(--r);outline:none;min-width:0}
+.field:focus{box-shadow:inset 0 0 0 1px var(--ink)}
+.hexfield{text-transform:uppercase;flex:1;letter-spacing:.02em}
+.colorpick{width:36px;height:36px;padding:0;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);overflow:hidden}
+.colorpick::-webkit-color-swatch-wrapper{padding:4px}
+.colorpick::-webkit-color-swatch{border:none;border-radius:8px}
+
+.btn{height:36px;padding:0 14px;border:1px solid var(--ink);background:var(--white);border-radius:var(--r);white-space:nowrap;transition:background var(--ease),color var(--ease)}
+.btn:hover{background:var(--ink);color:var(--white)}
+.btn.ghost{border-color:transparent;background:none;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.btn.ghost:hover{color:var(--ink);background:none;text-decoration-thickness:2px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled:hover{background:var(--white);color:var(--ink)}
+.iconbtn{width:36px;padding:0;display:inline-grid;place-items:center}
+
+.seg{display:grid;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;background:var(--white)}
+.seg button{border:0;background:var(--white);height:34px;text-align:left;padding:0 14px;border-bottom:1px solid var(--ink);transition:background var(--ease),color var(--ease)}
+.seg button:last-child{border-bottom:0}
+.seg button:hover{background:var(--paper)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+.seg.inline{grid-auto-flow:column;grid-auto-columns:1fr}
+.seg.inline button{border-bottom:0;border-right:1px solid var(--ink);text-align:center;padding:0 10px}
+.seg.inline button:last-child{border-right:0}
+
+input[type=range]{width:100%;accent-color:var(--ink)}
+.rangeval{font-size:12px;min-width:42px;text-align:right}
+
+.wheelwrap{position:relative;width:244px;height:244px;margin:4px auto 8px;touch-action:none}
+.wheelwrap canvas{width:244px;height:244px;display:block;cursor:crosshair}
+.readout{font-size:12px}
+
+.saved-list{display:grid;margin-bottom:12px;border-top:1px solid var(--ink)}
+.saved-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--ink)}
+.saved-load{display:grid;gap:6px;border:0;background:none;text-align:left;padding:10px 0}
+.saved-load:hover .saved-name{text-decoration:underline;text-underline-offset:3px}
+.saved-name{font-size:13px}
+.strip{display:flex;height:10px;border-radius:4px;overflow:hidden}
+.strip span{flex:1}
+
+/* Palette */
+.palette{padding:32px 40px 30px;border-bottom:1px solid var(--ink)}
+.palhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:24px}
+.paltitle{font-size:34px}
+.palsub{font-size:12.5px;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.check{display:inline-flex;gap:7px;align-items:center;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--ink);margin:0}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.sw{min-width:0}
+.sw.drop-target .chip{outline:2px solid var(--ink);outline-offset:3px}
+.chip{position:relative;display:block;width:100%;height:168px;border:0;padding:0;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14)}
+.chip .copied{position:absolute;left:14px;bottom:12px;font:700 10.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase;opacity:0;transition:opacity var(--ease)}
+.chip.flash .copied{opacity:1}
+.chip .lockmark{position:absolute;right:12px;top:12px}
+.meta{padding-top:12px}
+.rolerow{display:flex;align-items:center;gap:4px;margin-bottom:4px}
+.handle{cursor:grab;padding:2px 2px 2px 0;user-select:none;font-size:13px;line-height:1}
+.handle:active{cursor:grabbing}
+.rolesel{border:0;background:none;padding:0;font:700 10.5px/1.25 var(--text);letter-spacing:.16em;text-transform:uppercase;flex:1;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rolesel:focus{outline:none;text-decoration:underline}
+.lockbtn{border:0;background:none;padding:2px;display:inline-grid;place-items:center}
+.swname{font:700 16px/1.25 var(--display);margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swhex{font-size:14px;text-transform:uppercase;letter-spacing:.02em;border:0;border-bottom:1px solid var(--ink);padding:3px 0;width:100%;outline:none;background:none;margin-bottom:8px;border-radius:0}
+.swhex:focus{border-bottom-width:2px;padding-bottom:2px}
+.swhex.bad{border-bottom-color:#B00020}
+.vals{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:11.5px;margin:0}
+.vals dt{font-weight:700;letter-spacing:.06em}
+.vals dd{margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag{font-size:11.5px;margin-top:6px}
+
+/* Canvas */
+.canvas{padding:36px 40px 64px}
+.section{margin-bottom:56px}
+.sechead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:18px;padding-bottom:12px;border-bottom:1px solid var(--ink)}
+.sectitle{font:700 22px/1.1 var(--display)}
+.secnote{font-size:13px}
+
+.overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hcard{border:1px solid var(--ink);border-radius:var(--r);background:var(--white);padding:12px;text-align:left;display:grid;gap:10px;transition:background var(--ease)}
+.hcard:hover,.hcard[aria-pressed="true"]{background:var(--paper)}
+.hcard .strip{height:56px;border-radius:8px}
+.hname{font:700 13px/1.3 var(--display)}
+.hangles{font-size:11.5px}
+
+.specimen{display:grid;grid-template-columns:1.2fr 1fr;min-height:320px;border:1px solid var(--ink);border-radius:var(--r);overflow:hidden}
+.spec-left{padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.spec-big{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;font-size:72px;line-height:1;text-transform:uppercase}
+.spec-copy{max-width:34ch;font-size:15px;line-height:1.6}
+.spec-bars{display:grid;grid-template-rows:6fr 3fr 1fr}
+.spec-bars div{display:flex;align-items:flex-end;padding:12px 14px;font:700 10.5px/1 var(--text);letter-spacing:.16em;text-transform:uppercase}
+
+.placeholder{border:1px dashed var(--ink);border-radius:var(--r);padding:28px}
+
+/* Logos */
+.drop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;border:1px dashed var(--ink);border-radius:var(--r);padding:26px 28px;background:var(--paper);transition:background var(--ease)}
+.drop.over{background:var(--stone)}
+.drop strong{font:700 16px/1.3 var(--display);display:block;margin-bottom:2px}
+.compare{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:14px}
+.cmpbar{display:flex;flex-wrap:wrap;gap:6px;margin-top:20px;align-items:center}
+.pill{height:32px;padding:0 12px;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);font-size:12.5px;transition:background var(--ease),color var(--ease)}
+.pill[aria-pressed="true"],.pill:hover{background:var(--ink);color:var(--white)}
+
+.logo{border:1px solid var(--ink);border-radius:var(--r);margin-top:20px;overflow:hidden}
+.logohead{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--ink)}
+.logoname{font:700 17px/1.2 var(--display);word-break:break-all}
+.logometa{font-size:12.5px;margin-top:2px}
+.logobody{display:grid;grid-template-columns:290px minmax(0,1fr)}
+.logoside{padding:18px 20px 22px;border-right:1px solid var(--ink);background:var(--paper);min-width:0}
+.logomain{padding:18px 20px 22px;min-width:0}
+.ctl{margin-bottom:16px}
+.ctl:last-child{margin-bottom:0}
+.note{font-size:12.5px;margin-top:6px}
+.maplist{border-top:1px solid var(--ink)}
+.maprow{display:grid;grid-template-columns:22px minmax(0,1fr) auto 22px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink)}
+.dot{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(26,26,26,.2)}
+.maphex{font-size:13px;letter-spacing:.02em}
+.mapcount{font-size:11.5px}
+.mapsel,.rolepick{height:30px;border:1px solid var(--ink);border-radius:var(--r);background:var(--white);padding:0 8px;font-size:12.5px;max-width:128px}
+.src{display:block;width:100%;height:auto;border:1px solid var(--ink);border-radius:var(--r);background-color:#fff;background-image:linear-gradient(45deg,var(--stone) 25%,transparent 25%,transparent 75%,var(--stone) 75%),linear-gradient(45deg,var(--stone) 25%,transparent 25%,transparent 75%,var(--stone) 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.src.pick{cursor:crosshair}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{display:grid;gap:7px;border:0;background:none;padding:0;text-align:left;min-width:0}
+.ground{position:relative;aspect-ratio:3/2;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14);overflow:hidden}
+.tile[aria-pressed="true"] .ground{outline:2px solid var(--ink);outline-offset:3px}
+.ground > img,.ground > canvas{position:absolute;left:18%;top:18%;width:64%;height:64%;object-fit:contain}
+.tilelabel{font-size:12.5px;display:grid;gap:1px;line-height:1.35}
+.tilelabel span:last-child{font-size:11.5px;letter-spacing:.02em}
+.subhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin:24px 0 12px}
+.subhead .label{margin:0}
+.sizes{display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px;max-width:100%}
+.sizebox{flex:none;display:grid;gap:7px;justify-items:start;max-width:100%}
+.sizebox .sground{max-width:100%;overflow:auto}
+.sizebox .sground{padding:14px;border-radius:var(--r);box-shadow:inset 0 0 0 1px rgba(26,26,26,.14);display:grid;place-items:center}
+.sizebox .sground > *{display:block}
+.exportbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.seg.mini button{height:30px;font-size:12.5px;padding:0 10px}
+#visionSeg button{padding:0 2px;font-size:12px}
+
+/* Toast and fallback */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ink);color:var(--white);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity var(--ease);z-index:20}
+.toast.on{opacity:1}
+.fallback{position:fixed;right:24px;bottom:24px;width:min(440px,calc(100vw - 32px));background:var(--white);border:1px solid var(--ink);border-radius:var(--r);padding:16px;display:none;z-index:10}
+.fallback.on{display:block}
+.fallback textarea{width:100%;height:150px;font-size:12px;border:1px solid var(--ink);border-radius:8px;padding:8px;resize:vertical}
+.fallback p{margin:0 0 8px;font-size:13px}
+.hidden{display:none !important}
+
+/* Accessibility */
+.cgwrap{overflow-x:auto;border:1px solid var(--ink);border-radius:var(--r)}
+.cg{display:grid;min-width:max-content}
+.cg > div{border-right:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:10px}
+.cgcorner .label{white-space:nowrap}
+.cgcorner,.cghead,.cgrow{display:flex;align-items:center;gap:8px;font-size:12.5px;background:var(--paper)}
+.cghead .dot,.cgrow .dot{width:16px;height:16px;border-radius:4px;flex:none}
+.cgcell{display:grid;gap:6px;background:var(--white)}
+.cgcell.same{background:var(--paper)}
+.cgsample{height:46px;border-radius:8px;display:grid;place-items:center;font:700 20px/1 var(--display);box-shadow:inset 0 0 0 1px rgba(26,26,26,.12)}
+.cgval{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:12px}
+.badge{font:700 9.5px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;padding:4px 6px;border-radius:6px;border:1px solid var(--ink);white-space:nowrap}
+.badge.pass{background:var(--ink);color:var(--white)}
+.badge.fail{border-style:dashed}
+.vision{display:grid;border-top:1px solid var(--ink)}
+.vrow{display:grid;grid-template-columns:130px minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:center;padding:12px 0;border-bottom:1px solid var(--ink)}
+.vname{font:700 14px/1.2 var(--display)}
+.vstrip{display:flex;height:40px;border-radius:8px;overflow:hidden}
+.vstrip span{flex:1}
+.vnote{font-size:13px}
+.warn{font-weight:700}
+@media (max-width:860px){ .vrow{grid-template-columns:1fr;gap:8px} }
+
+/* Patterns and mock-ups */
+.patwrap{border:1px solid var(--ink);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr)}
+.patprev{display:block;width:100%;height:auto;border-radius:var(--r);box-shadow:0 0 0 1px rgba(26,26,26,.14)}
+.tilerow{display:flex;flex-wrap:wrap;gap:20px;align-items:center}
+.tilebox{width:150px;height:150px;border-radius:var(--r);background:var(--paper);display:grid;place-items:center;padding:12px}
+.tilebox img{max-width:100%;max-height:100%;display:block;box-shadow:0 0 0 1px rgba(26,26,26,.25)}
+.mockbar{display:flex;align-items:center;gap:10px}
+.mockups{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px;align-items:start}
+.mock{display:grid;gap:8px}
+.mock img{display:block;width:100%;height:auto;border-radius:var(--r)}
+.mockhead{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+@media (max-width:1100px){
+  .logobody,.patwrap{grid-template-columns:1fr}
+  .logoside{border-right:0;border-bottom:1px solid var(--ink)}
+}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ink);padding:16px}
+  .palette,.canvas{padding-left:16px;padding-right:16px}
+  .specimen{grid-template-columns:1fr}
+  .spec-bars{min-height:200px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Controls">
+    <div class="brandblock">
+      <span class="wm" aria-label="Berns Studios"><span class="b">Berns</span><span class="s">Studios</span></span>
+      <div class="title">Colour Lab</div>
+      <div class="tag">Harmonies for logo concepts</div>
+    </div>
+
+    <div class="group">
+      <label class="label" for="baseHex">Base colour</label>
+      <div class="row">
+        <input id="baseHex" class="field hexfield" spellcheck="false" autocomplete="off" maxlength="7">
+        <input id="basePick" class="colorpick" type="color" aria-label="Colour picker">
+        <button id="eyeBtn" class="btn iconbtn hidden" title="Pick from screen" aria-label="Eyedropper">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M10.5 2.5l3 3-1.5 1.5-3-3zM9 4l3 3-6.5 6.5H2.5v-3z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Harmony</span>
+      <div id="harmonySeg" class="seg" role="group" aria-label="Harmony type"></div>
+    </div>
+
+    <div class="group">
+      <label class="label" for="spread">Wheel spread</label>
+      <div class="row"><input id="spread" type="range" min="15" max="45" step="1"><span id="spreadVal" class="rangeval"></span></div>
+      <div id="spreadNote" class="readout" style="margin-top:4px"></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Chroma</span>
+      <div id="chromaSeg" class="seg inline" role="group" aria-label="Chroma"></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Vision</span>
+      <div id="visionSeg" class="seg inline mini" role="group" aria-label="Simulate colour vision"></div>
+      <div id="visionNote" class="readout" style="margin-top:6px"></div>
+    </div>
+
+    <div class="group row">
+      <button id="shuffleBtn" class="btn" style="flex:1">Shuffle</button>
+      <button id="resetBtn" class="btn" style="flex:1">Reset</button>
+    </div>
+
+    <div class="group">
+      <span class="label">Wheel</span>
+      <div class="wheelwrap"><canvas id="wheel" width="488" height="488" aria-label="Colour wheel. Drag to move the base colour."></canvas></div>
+      <div id="wheelReadout" class="readout" style="text-align:center"></div>
+      <label class="label" for="lightness" style="margin-top:16px">Base lightness</label>
+      <div class="row"><input id="lightness" type="range" min="0.15" max="0.97" step="0.005"><span id="lightVal" class="rangeval"></span></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Saved palettes</span>
+      <div id="savedList" class="saved-list"></div>
+      <div class="row">
+        <input id="saveName" class="field" placeholder="Name this palette" style="flex:1">
+        <button id="saveBtn" class="btn">Save</button>
+      </div>
+      <div id="storageNote" class="readout hidden" style="margin-top:6px">Browser storage is unavailable here, so saved palettes last until you close the tab.</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <section class="palette" aria-label="Palette">
+      <div class="palhead">
+        <div>
+          <h1 id="palTitle" class="title paltitle"></h1>
+          <div id="palSub" class="palsub"></div>
+        </div>
+        <div class="actions">
+          <label class="check"><input id="noHash" type="checkbox"> Copy without #</label>
+          <button id="copyAllBtn" class="btn">Copy all</button>
+          <button id="copySvgBtn" class="btn">Copy SVG swatches</button>
+          <button id="aseBtn" class="btn">.ase</button>
+          <button id="jsonBtn" class="btn">.json</button>
+          <button id="importBtn" class="btn ghost">Import .json</button>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <div id="swatches" class="swatches"></div>
+    </section>
+
+    <section class="canvas" aria-label="Canvas">
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Logos</h2>
+          <span class="secnote">Everything stays in this browser tab.</span>
+        </div>
+        <label id="drop" class="drop" for="logoFile">
+          <span><strong>Drop logo concepts here</strong>SVG, PNG, JPG or WebP. Several at once to compare.</span>
+          <span class="btn" style="display:inline-flex;align-items:center">Choose files</span>
+        </label>
+        <input id="logoFile" type="file" multiple accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp" class="hidden">
+        <div id="compareWrap" class="hidden">
+          <div class="cmpbar" id="cmpBar" role="group" aria-label="Compare treatment"></div>
+          <div id="compare" class="compare"></div>
+        </div>
+        <div id="logos"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">All six harmonies</h2>
+          <span class="secnote">From the current base. Click one to open it.</span>
+        </div>
+        <div id="overview" class="overview"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Proportion</h2>
+          <span class="secnote">Paper and ink, dominant 60, secondary 30, accent 10</span>
+        </div>
+        <div id="specimen" class="specimen"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Patterns</h2>
+          <span class="secnote">Built from one seamless tile, coloured by palette role.</span>
+        </div>
+        <div class="patwrap">
+          <div class="logoside" id="patCtl"></div>
+          <div class="logomain">
+            <img id="patImg" class="patprev" alt="Pattern preview">
+            <div class="subhead"><span class="label" id="tileInfo">Tile</span></div>
+            <div class="tilerow">
+              <div class="tilebox"><img id="tileImg" alt="Repeat tile"></div>
+              <div style="display:grid;gap:8px">
+                <div class="exportbar"><button id="tileSvgBtn" class="btn">Tile SVG</button><button id="tilePngBtn" class="btn">Tile PNG @2x</button></div>
+              </div>
+            </div>
+            <div class="subhead"><span class="label">Full pattern</span></div>
+            <div class="exportbar">
+              <select id="fullSize" class="rolepick" style="max-width:none;height:36px" aria-label="Pattern size"></select>
+              <button id="patSvgBtn" class="btn">Download SVG</button>
+              <button id="patPngBtn" class="btn">Download PNG</button>
+            </div>
+            <div id="patNote" class="note"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Mock-ups</h2>
+          <label class="mockbar"><span class="label" style="margin:0">Logo</span><select id="mockLogo" class="rolepick" style="max-width:220px"></select></label>
+        </div>
+        <div id="mockups" class="mockups"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Accessibility</h2>
+          <span class="secnote">WCAG contrast: AA needs 4.5:1, AA large and logos need 3:1.</span>
+        </div>
+        <div class="cgwrap"><div id="contrast"></div></div>
+        <div class="subhead"><span class="label">Colour vision</span></div>
+        <div id="vision" class="vision"></div>
+        <div class="note" style="margin-top:14px">CMYK values in this tool are approximate conversions from RGB. Press proofing needs a proper ICC conversion for the stock and press.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="cvFilters"></defs></svg>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="fallback" class="fallback" role="dialog" aria-label="Copy manually">
+  <p>Clipboard access is blocked here. The text is selected: press <b>⌘C</b> or <b>Ctrl+C</b>.</p>
+  <textarea id="fallbackText" spellcheck="false"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button id="fallbackClose" class="btn">Done</button></div>
+</div>
+
+<script>
+'use strict';
+
+/* ───────────── Colour maths: sRGB ⇄ OKLab ⇄ OKLCH ───────────── */
+
+const toLin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const toGam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+const normH = h => ((h % 360) + 360) % 360;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function parseHex(s){
+  if (typeof s !== 'string') return null;
+  let h = s.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(h)) h = h.split('').map(c => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+  return '#' + h.toUpperCase();
+}
+function hexToRgb(hex){
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbToHex(r, g, b){
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function linToOklab(r, g, b){
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  return [
+    0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
+    1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
+    0.0259040371*l + 0.7827717662*m - 0.8086757660*s
+  ];
+}
+function oklabToLin(L, a, b){
+  const l = Math.pow(L + 0.3963377774*a + 0.2158037573*b, 3);
+  const m = Math.pow(L - 0.1055613458*a - 0.0638541728*b, 3);
+  const s = Math.pow(L - 0.0894841775*a - 1.2914855480*b, 3);
+  return [
+     4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+    -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+    -0.0041960863*l - 0.7034186147*m + 1.7076147010*s
+  ];
+}
+function hexToOklch(hex){
+  const [r, g, b] = hexToRgb(hex).map(v => toLin(v / 255));
+  const [L, A, B] = linToOklab(r, g, b);
+  const C = Math.hypot(A, B);
+  return { L, C, H: C < 1e-4 ? 0 : normH(Math.atan2(B, A) * 180 / Math.PI) };
+}
+function oklchToLin(L, C, H){
+  const r = H * Math.PI / 180;
+  return oklabToLin(L, C * Math.cos(r), C * Math.sin(r));
+}
+function inGamut(L, C, H){
+  const e = 1e-5;
+  return oklchToLin(L, C, H).every(v => v >= -e && v <= 1 + e);
+}
+// Reduce chroma until in gamut; hue and lightness are held.
+function fitGamut(L, C, H){
+  L = clamp(L, 0, 1);
+  if (inGamut(L, C, H)) return { L, C, H, clamped: false };
+  let lo = 0, hi = C;
+  for (let i = 0; i < 24; i++){ const mid = (lo + hi) / 2; if (inGamut(L, mid, H)) lo = mid; else hi = mid; }
+  return { L, C: lo, H, clamped: true };
+}
+function oklchToHex(L, C, H){
+  const f = fitGamut(L, C, H);
+  const rgb = oklchToLin(f.L, f.C, f.H).map(v => toGam(clamp(v, 0, 1)) * 255);
+  return { hex: rgbToHex(...rgb), clamped: f.clamped };
+}
+function cmyk(hex){
+  const [r, g, b] = hexToRgb(hex).map(v => v / 255);
+  const k = 1 - Math.max(r, g, b);
+  if (k >= 1) return [0, 0, 0, 100];
+  return [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k].map(v => Math.round(v * 100));
+}
+
+/* ───────────── Colour names ───────────── */
+
+const HUES = [[5,'rose'],[28,'red'],[42,'terracotta'],[58,'orange'],[74,'amber'],[90,'ochre'],[106,'yellow'],[118,'olive'],[130,'chartreuse'],[145,'green'],[165,'jade'],[185,'teal'],[205,'cyan'],[228,'azure'],[258,'blue'],[278,'indigo'],[300,'violet'],[320,'plum'],[336,'magenta'],[350,'raspberry']];
+function colourName(hex){
+  const { L, C, H } = hexToOklch(hex);
+  let words = [];
+  if (C < 0.035){
+    const warm = H >= 20 && H <= 115;
+    const n = warm
+      ? (L > .9 ? 'linen' : L > .78 ? 'sand' : L > .6 ? 'stone' : L > .42 ? 'taupe' : L > .3 ? 'umber' : 'espresso')
+      : (L > .9 ? 'mist' : L > .78 ? 'pearl' : L > .6 ? 'silver' : L > .42 ? 'slate' : L > .3 ? 'charcoal' : 'ink');
+    words = [n];
+  } else {
+    let best = HUES[0], d = 999;
+    for (const h of HUES){ const dd = Math.min(Math.abs(H - h[0]), 360 - Math.abs(H - h[0])); if (dd < d){ d = dd; best = h; } }
+    if (L > .88) words.push('pale'); else if (L > .74) words.push('light'); else if (L < .3) words.push('dark'); else if (L < .42) words.push('deep');
+    if (C < .06) words.push('muted'); else if (C > .17) words.push('vivid');
+    words.push(best[1]);
+  }
+  const s = words.join(' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* ───────────── Harmony engine ───────────── */
+
+const ROLE_ORDER = ['dominant','secondary','accent','support','support 2','support 3','support 4','paper','ink'];
+const roleRank = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 99 : i; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const HARMONIES = {
+  monochromatic: { label: 'Monochromatic' },
+  analogous:     { label: 'Analogous', spread: true, offsets: s => [0, -s, s], roles: ['dominant','secondary','accent'] },
+  complementary: { label: 'Complementary', offsets: () => [0, 180], roles: ['dominant','accent'] },
+  split:         { label: 'Split-complementary', spread: true, offsets: s => [0, 180 - s, 180 + s], roles: ['dominant','secondary','accent'] },
+  triadic:       { label: 'Triadic', offsets: () => [0, 120, 240], roles: ['dominant','secondary','accent'] },
+  tetradic:      { label: 'Tetradic', offsets: () => [0, 60, 180, 240], roles: ['dominant','secondary','accent','support'] }
+};
+const HKEYS = Object.keys(HARMONIES);
+
+const CHROMA = {
+  muted:    { k: .75, min: .03, max: .09, paper: .010, ink: .018 },
+  balanced: { k: 1.0, min: .05, max: .14, paper: .014, ink: .024 },
+  vivid:    { k: 1.35, min: .10, max: .26, paper: .020, ink: .032 }
+};
+
+function mk(slot, role, L, C, H, offset){
+  const o = oklchToHex(L, C, H);
+  return { slot, role, hex: o.hex, clamped: o.clamped, ref: { L, C, H }, offset };
+}
+
+// Pure: base + settings → slots. The base slot keeps the exact base hex.
+function generate(baseHex, harmony, spread, chroma){
+  const b = hexToOklch(baseHex);
+  const H0 = b.H, L0 = b.L, C0 = b.C;
+  const cm = CHROMA[chroma];
+  const Cd = clamp(C0 * cm.k, cm.min, cm.max);
+  const out = [];
+  const baseSlot = role => ({ slot: 'base', role, hex: baseHex, clamped: false, ref: { L: L0, C: C0, H: H0 }, offset: 0 });
+
+  if (harmony === 'monochromatic'){
+    const top = Math.max(L0, .965), bot = Math.min(L0, .16);
+    out.push(mk('tint2', 'support',  L0 + (top - L0) * .72, Cd * .45, H0, 0));
+    out.push(mk('tint1', 'accent',   L0 + (top - L0) * .40, Cd * .8,  H0, 0));
+    out.push(baseSlot('dominant'));
+    out.push(mk('tone',  'support 2', L0 + (top - L0) * .12, Cd * .55, H0, 0));
+    out.push(mk('shade', 'secondary', L0 - (L0 - bot) * .5,  Cd * .9,  H0, 0));
+  } else {
+    const h = HARMONIES[harmony];
+    h.offsets(spread).forEach((off, i) => {
+      if (i === 0) out.push(baseSlot(h.roles[0]));
+      else out.push(mk('h' + i, h.roles[i], L0, Cd, normH(H0 + off), off));
+    });
+  }
+  out.push(mk('paper', 'paper', .965, cm.paper, H0, 0));
+  out.push(mk('ink', 'ink', .23, cm.ink, H0, 0));
+  return out;
+}
+
+/* ───────────── Saved palettes ───────────── */
+
+const PRESETS = [
+  { id: 'A', name: 'A · Warm welcome',    sw: [['paper','#F4EEE2'],['secondary','#B98A5A'],['dominant','#2F6F6A'],['accent','#A9CDD6'],['ink','#2E2621']] },
+  { id: 'B', name: 'B · Fresh and open',  sw: [['paper','#F6F1E7'],['secondary','#C29A6B'],['dominant','#3F8C8C'],['accent','#BFDCE5'],['ink','#1F3A3D']] },
+  { id: 'C', name: 'C · Rooted',          sw: [['paper','#F3EBDD'],['secondary','#A9774D'],['dominant','#6E2F2A'],['accent','#8FBBB3'],['ink','#33241C']] },
+  { id: 'D', name: 'D · Racing green',    sw: [['dominant','#004225'],['accent','#C6A366'],['paper','#F8F7E6'],['ink','#1D1D1D']] },
+  { id: 'E', name: 'E · Botanic green',   sw: [['dominant','#00382B'],['secondary','#AEBBA4'],['paper','#FDFCE8']] },
+  { id: 'F', name: 'F · Maroon and kale', sw: [['dominant','#741B19'],['paper','#DDCEB1'],['secondary','#253D27'],['ink','#33231E'],['accent','#CE6734'],['support','#EB9C35']] },
+  { id: 'K', name: "Children's accents",  sw: [['accent','#8A6A8F'],['support','#D9B45B']] }
+];
+const STORE_KEY = 'colourLab.saved.v1', PREF_KEY = 'colourLab.prefs.v1';
+let storageOK = true;
+function readStore(key, fallback){
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e){ storageOK = false; return fallback; }
+}
+function writeStore(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e){ storageOK = false; }
+}
+
+/* ───────────── State ───────────── */
+
+const DEFAULTS = { base: '#2F6F6A', harmony: 'analogous', spread: 30, chroma: 'muted' };
+const state = {
+  ...DEFAULTS,
+  lastHarmony: 'analogous',
+  swatches: [],
+  roleMap: {},          // slot → role, for the current harmony
+  locks: {},            // role → hex, survives regeneration
+  source: null,         // name when a saved or imported palette is open
+  noHash: false,
+  own: readStore(STORE_KEY, [])
+};
+state.noHash = !!readStore(PREF_KEY, {}).noHash;
+
+function sortSw(list){ return list.sort((a, b) => roleRank(a.role) - roleRank(b.role)); }
+
+function regenerate(){
+  if (state.harmony === 'saved') return;
+  let sw = generate(state.base, state.harmony, state.spread, state.chroma)
+    .map(s => ({ ...s, role: state.roleMap[s.slot] || s.role, locked: false }));
+  for (const [role, hex] of Object.entries(state.locks)){
+    const t = sw.find(s => s.role === role);
+    if (t){ Object.assign(t, { hex, locked: true, clamped: false, ref: hexToOklch(hex), custom: true }); }
+    else sw.push({ slot: 'lock-' + role, role, hex, locked: true, ref: hexToOklch(hex), offset: null, custom: true });
+  }
+  state.swatches = sortSw(sw);
+}
+function syncLocks(){
+  state.locks = {};
+  for (const s of state.swatches) if (s.locked) state.locks[s.role] = s.hex;
+}
+
+function setBase(hex, { keepSource = false } = {}){
+  const h = parseHex(hex); if (!h) return;
+  state.base = h;
+  if (state.harmony === 'saved' && !keepSource){ state.harmony = state.lastHarmony; state.source = null; }
+  regenerate(); render();
+}
+function setHarmony(k){
+  if (k !== state.harmony) state.roleMap = {};
+  state.harmony = k; state.lastHarmony = k; state.source = null;
+  regenerate(); render();
+}
+
+function shuffle(){
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  state.swatches = state.swatches.map(s => {
+    if (s.locked || s.slot === 'base' || !s.ref) return s;
+    const neutral = s.role === 'paper' || s.role === 'ink';
+    const L = neutral ? clamp(s.ref.L + rnd(-.03, .03), .12, .985) : clamp(s.ref.L + rnd(-.16, .16), .22, .92);
+    const C = neutral ? s.ref.C * rnd(.5, 1.6) : s.ref.C * rnd(.6, 1.45);
+    const o = oklchToHex(L, C, s.ref.H);
+    return { ...s, hex: o.hex, clamped: o.clamped };
+  });
+  render();
+}
+
+function reset(){
+  Object.assign(state, DEFAULTS, { lastHarmony: DEFAULTS.harmony, roleMap: {}, locks: {}, source: null });
+  regenerate(); render();
+}
+
+function swapRoles(slotA, roleB){
+  const a = state.swatches.find(s => s.slot === slotA);
+  if (!a || a.role === roleB) return;
+  const b = state.swatches.find(s => s.role === roleB);
+  const roleA = a.role;
+  a.role = roleB; state.roleMap[a.slot] = roleB;
+  if (b){ b.role = roleA; state.roleMap[b.slot] = roleA; }
+  syncLocks(); sortSw(state.swatches); render();
+}
+
+function loadPalette(name, list, opts = {}){
+  const sw = list.map((x, i) => ({ slot: 'p' + i, role: x.role, hex: x.hex, locked: !!x.locked, ref: hexToOklch(x.hex), offset: null }));
+  const dom = sw.find(s => s.role === 'dominant') || sw.find(s => s.role !== 'paper' && s.role !== 'ink') || sw[0];
+  state.base = dom.hex;
+  if (opts.harmony && HARMONIES[opts.harmony]){ state.lastHarmony = opts.harmony; }
+  if (opts.spread) state.spread = clamp(+opts.spread || 30, 15, 45);
+  if (opts.chroma && CHROMA[opts.chroma]) state.chroma = opts.chroma;
+  state.harmony = 'saved'; state.source = name; state.roleMap = {};
+  state.swatches = sortSw(sw); syncLocks();
+  render();
+}
+
+// Resolve a role to a colour, with sensible stand-ins when a palette lacks it.
+const ROLE_FALLBACK = {
+  dominant: ['dominant','secondary','accent','support'],
+  secondary: ['secondary','support','accent','dominant'],
+  accent: ['accent','secondary','support','dominant'],
+  support: ['support','accent','secondary','dominant'],
+  'support 2': ['support 2','support','accent','secondary','dominant']
+};
+function roleHex(role){
+  for (const r of (ROLE_FALLBACK[role] || [role])){ const s = state.swatches.find(x => x.role === r); if (s) return s.hex; }
+  if (role === 'paper') return '#FFFFFF';
+  if (role === 'ink') return '#1A1A1A';
+  return state.base;
+}
+
+/* ───────────── Copy and export ───────────── */
+
+const fmtHex = hex => state.noHash ? hex.slice(1) : hex;
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1600);
+}
+function showFallback(text){
+  const f = document.getElementById('fallback'), ta = document.getElementById('fallbackText');
+  ta.value = text; f.classList.add('on'); ta.focus(); ta.select();
+}
+async function copyText(text, msg){
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); ok = true; }
+  } catch (e){ ok = false; }
+  if (!ok){
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e){ ok = false; }
+  }
+  if (ok) toast(msg || 'Copied'); else showFallback(text);
+  return ok;
+}
+
+function paletteName(){
+  if (state.source) return state.source;
+  return HARMONIES[state.harmony].label + ' ' + state.base;
+}
+function copyAllText(){
+  return state.swatches.map(s => cap(s.role) + ' ' + fmtHex(s.hex)).join('\n');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+function svgSwatches(){
+  const w = 120, gap = 16, top = 120, n = state.swatches.length;
+  const W = n * w + (n - 1) * gap, Hh = top + 44;
+  const parts = state.swatches.map((s, i) => {
+    const x = i * (w + gap), id = s.role.replace(/\s+/g, '-');
+    return `<g id="${id}"><rect x="${x}" y="0" width="${w}" height="${top}" fill="${s.hex}"/>` +
+      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${esc(cap(s.role))}</text>` +
+      `<text x="${x}" y="${top + 34}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#1A1A1A">${s.hex}</text></g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">\n${parts.join('\n')}\n</svg>`;
+}
+
+// Adobe Swatch Exchange (big-endian). One group holding RGB process swatches.
+function buildASE(groupName, swatches){
+  const bytes = [];
+  const u16 = (arr, v) => arr.push((v >> 8) & 255, v & 255);
+  const u32 = (arr, v) => { u16(arr, (v >>> 16) & 65535); u16(arr, v & 65535); };
+  const f32 = (arr, v) => { const d = new DataView(new ArrayBuffer(4)); d.setFloat32(0, v, false); for (let i = 0; i < 4; i++) arr.push(d.getUint8(i)); };
+  const str = (arr, s) => { u16(arr, s.length + 1); for (let i = 0; i < s.length; i++) u16(arr, s.charCodeAt(i)); u16(arr, 0); };
+  const ascii = (arr, s) => { for (const c of s) arr.push(c.charCodeAt(0)); };
+  const block = (type, body) => { u16(bytes, type); u32(bytes, body.length); for (const b of body) bytes.push(b); };
+
+  ascii(bytes, 'ASEF'); u16(bytes, 1); u16(bytes, 0); u32(bytes, swatches.length + 2);
+  const g = []; str(g, groupName); block(0xC001, g);
+  for (const s of swatches){
+    const b = []; str(b, cap(s.role) + ' ' + s.hex); ascii(b, 'RGB ');
+    hexToRgb(s.hex).forEach(v => f32(b, v / 255));
+    u16(b, 2); // normal (process) colour
+    block(0x0001, b);
+  }
+  block(0xC002, []);
+  return new Uint8Array(bytes);
+}
+function download(name, data, type){
+  const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+const fileSafe = s => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'palette';
+
+function exportJSON(){
+  return JSON.stringify({
+    app: 'colour-lab', version: 1, name: paletteName(),
+    base: state.base, harmony: state.harmony === 'saved' ? state.lastHarmony : state.harmony,
+    spread: state.spread, chroma: state.chroma,
+    swatches: state.swatches.map(s => ({ role: s.role, hex: s.hex, name: colourName(s.hex), locked: !!s.locked }))
+  }, null, 2);
+}
+function importJSON(text){
+  let d;
+  try { d = JSON.parse(text); } catch (e){ toast('That file is not valid JSON'); return; }
+  const list = Array.isArray(d && d.swatches) ? d.swatches.map(s => ({ role: String(s.role || '').toLowerCase(), hex: parseHex(s.hex), locked: !!s.locked })).filter(s => s.hex) : [];
+  if (!list.length){ toast('No swatches found in that file'); return; }
+  const used = new Set();
+  list.forEach(s => { if (!s.role || used.has(s.role)) s.role = ROLE_ORDER.find(r => !used.has(r)) || 'support 4'; used.add(s.role); });
+  loadPalette(String(d.name || 'Imported palette'), list, d);
+  toast('Imported');
+}
+
+/* ───────────── Wheel ───────────── */
+
+const wheel = document.getElementById('wheel');
+const wctx = wheel.getContext('2d');
+const WCMAX = 0.26;
+let discCache = { L: null, canvas: null };
+
+function discFor(L){
+  const key = Math.round(L * 200);
+  if (discCache.L === key) return discCache.canvas;
+  const N = 200, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
+    const dx = (i + .5) / N * 2 - 1, dy = (j + .5) / N * 2 - 1, r = Math.hypot(dx, dy), p = (j * N + i) * 4;
+    if (r > 1){ d[p + 3] = 0; continue; }
+    const H = normH(Math.atan2(-dy, dx) * 180 / Math.PI), C = r * r * WCMAX;
+    const lin = oklchToLin(L, C, H);
+    if (lin.every(v => v >= -1e-4 && v <= 1.0001)){
+      d[p] = toGam(clamp(lin[0], 0, 1)) * 255; d[p + 1] = toGam(clamp(lin[1], 0, 1)) * 255; d[p + 2] = toGam(clamp(lin[2], 0, 1)) * 255; d[p + 3] = 255;
+    } else { d[p] = 243; d[p + 1] = 241; d[p + 2] = 236; d[p + 3] = 255; }
+  }
+  x.putImageData(img, 0, 0);
+  discCache = { L: key, canvas: c };
+  return c;
+}
+function wheelXY(C, H, R, cx, cy){
+  const r = Math.sqrt(Math.min(C / WCMAX, 1)) * R, a = H * Math.PI / 180;
+  return [cx + Math.cos(a) * r, cy - Math.sin(a) * r];
+}
+function drawWheel(){
+  const S = wheel.width, cx = S / 2, cy = S / 2, R = S / 2 - 40;
+  const b = hexToOklch(state.base);
+  wctx.clearRect(0, 0, S, S);
+  wctx.imageSmoothingEnabled = true;
+  wctx.drawImage(discFor(b.L), cx - R, cy - R, R * 2, R * 2);
+  wctx.strokeStyle = '#1A1A1A'; wctx.lineWidth = 2;
+  wctx.beginPath(); wctx.arc(cx, cy, R, 0, Math.PI * 2); wctx.stroke();
+  wctx.fillStyle = '#1A1A1A'; wctx.font = '700 18px ' + getComputedStyle(document.body).fontFamily;
+  wctx.textAlign = 'center'; wctx.textBaseline = 'middle';
+  [[0, '0'], [90, '90'], [180, '180'], [270, '270']].forEach(([deg, t]) => {
+    const a = deg * Math.PI / 180; wctx.fillText(t, cx + Math.cos(a) * (R + 22), cy - Math.sin(a) * (R + 22));
+  });
+  const pts = state.swatches.filter(s => s.role !== 'paper' && s.role !== 'ink').map(s => ({ s, o: hexToOklch(s.hex) }));
+  wctx.strokeStyle = 'rgba(26,26,26,.6)'; wctx.lineWidth = 1.5;
+  for (const p of pts){
+    const [x, y] = wheelXY(p.o.C, p.o.H, R, cx, cy);
+    wctx.beginPath(); wctx.moveTo(cx, cy); wctx.lineTo(x, y); wctx.stroke();
+  }
+  for (const p of pts){
+    const isBase = p.s.slot === 'base' || p.s.hex === state.base;
+    const [x, y] = wheelXY(p.o.C, p.o.H, R, cx, cy);
+    const r = isBase ? 15 : 10;
+    wctx.beginPath(); wctx.arc(x, y, r, 0, Math.PI * 2);
+    wctx.fillStyle = p.s.hex; wctx.fill();
+    wctx.lineWidth = 4; wctx.strokeStyle = '#fff'; wctx.stroke();
+    wctx.lineWidth = 1.5; wctx.strokeStyle = '#1A1A1A';
+    wctx.beginPath(); wctx.arc(x, y, r + 2.5, 0, Math.PI * 2); wctx.stroke();
+  }
+  document.getElementById('wheelReadout').textContent =
+    `L ${b.L.toFixed(3)}   C ${b.C.toFixed(3)}   H ${b.H.toFixed(1)}°`;
+}
+
+let dragging = false, rafPending = null;
+function wheelPointer(e){
+  const rect = wheel.getBoundingClientRect();
+  const S = wheel.width, scale = S / rect.width, R = S / 2 - 40;
+  const x = (e.clientX - rect.left) * scale - S / 2, y = (e.clientY - rect.top) * scale - S / 2;
+  const H = normH(Math.atan2(-y, x) * 180 / Math.PI);
+  const C = Math.pow(Math.min(Math.hypot(x, y) / R, 1), 2) * WCMAX;
+  const L = hexToOklch(state.base).L;
+  rafPending = oklchToHex(L, C, H).hex;
+  requestAnimationFrame(() => { if (rafPending){ const h = rafPending; rafPending = null; setBase(h); } });
+}
+wheel.addEventListener('pointerdown', e => { dragging = true; wheel.setPointerCapture(e.pointerId); wheelPointer(e); });
+wheel.addEventListener('pointermove', e => { if (dragging) wheelPointer(e); });
+wheel.addEventListener('pointerup', () => { dragging = false; });
+wheel.addEventListener('pointercancel', () => { dragging = false; });
+
+/* ───────────── Logos: loading ───────────── */
+
+const SVGNS = 'http://www.w3.org/2000/svg';
+const MAP_ROLES = ['dominant','secondary','accent','support','support 2','paper','ink'];
+const TREATS = [
+  { k: 'colour',  label: 'Colour on paper',      bg: () => roleHex('paper') },
+  { k: 'reverse', label: 'Reversed on dominant', bg: () => roleHex('dominant'),  fg: () => roleHex('paper') },
+  { k: 'onsec',   label: 'Ink on secondary',     bg: () => roleHex('secondary'), fg: () => roleHex('ink') },
+  { k: 'onacc',   label: 'Ink on accent',        bg: () => roleHex('accent'),    fg: () => roleHex('ink') },
+  { k: 'black',   label: 'One colour black',     bg: () => '#FFFFFF',            fg: () => '#000000' },
+  { k: 'white',   label: 'One colour white',     bg: () => '#000000',            fg: () => '#FFFFFF' }
+];
+const TREAT = Object.fromEntries(TREATS.map(t => [t.k, t]));
+const SIZES = [16, 48, 128, 512];
+const logos = [];
+let logoSeq = 0, compareT = 'colour';
+
+function canvasOf(w, h, read){
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h));
+  if (read) c.getContext('2d', { willReadFrequently: true });
+  return c;
+}
+function cssToHex(v){
+  const m = /^rgba?\(([^)]+)\)$/.exec((v || '').trim()); if (!m) return null;
+  const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+  if (p.length >= 4 && p[3] === 0) return null;
+  return rgbToHex(p[0], p[1], p[2]);
+}
+
+// Isolated sandbox so a logo's own <style> rules never touch the app.
+const sandboxHost = document.createElement('div');
+sandboxHost.setAttribute('aria-hidden', 'true');
+sandboxHost.style.cssText = 'position:absolute;left:-20000px;top:0;width:1200px;height:1200px;visibility:hidden;pointer-events:none;overflow:hidden';
+document.body.appendChild(sandboxHost);
+const sandbox = sandboxHost.attachShadow({ mode: 'open' });
+
+function cleanCss(css){
+  return css.replace(/@import[^;]*;?/gi, '')
+            .replace(/url\(\s*(['"]?)(?!#)(?!data:image\/(?:png|jpe?g|gif|webp))[^)]*\)/gi, 'none')
+            .replace(/expression\s*\(/gi, '(');
+}
+// Strip scripts, event handlers and anything that points outside the file.
+function sanitiseSVG(text){
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.localName !== 'svg' || doc.getElementsByTagName('parsererror').length) throw new Error('not a valid SVG');
+  const DROP = new Set(['script','foreignObject','iframe','object','embed','audio','video','canvas','link','meta','handler','listener']);
+  for (const el of Array.from(root.getElementsByTagName('*'))) if (DROP.has(el.localName)) el.remove();
+  for (const el of [root, ...root.getElementsByTagName('*')]){
+    if (el.localName === 'set' || el.localName.startsWith('animate')){
+      const an = (el.getAttribute('attributeName') || '').toLowerCase();
+      if (an.includes('href') || an.startsWith('on')){ el.remove(); continue; }
+    }
+    for (const a of Array.from(el.attributes)){
+      const n = a.name.toLowerCase(), v = a.value.trim();
+      if (n.startsWith('on')) el.removeAttributeNode(a);
+      else if (n === 'href' || n.endsWith(':href')){ if (!(v.startsWith('#') || /^data:image\/(png|jpe?g|gif|webp);/i.test(v))) el.removeAttributeNode(a); }
+      else if (/url\s*\(|expression/i.test(v)) a.value = cleanCss(v);
+    }
+    if (el.localName === 'style') el.textContent = cleanCss(el.textContent);
+  }
+  return root;
+}
+function numAttr(el, n){ const v = el.getAttribute(n); if (!v || /%/.test(v)) return NaN; return parseFloat(v); }
+
+async function loadSVG(file){
+  const root = sanitiseSVG(await file.text());
+  const node = document.importNode(root, true);
+  sandbox.replaceChildren(node);
+  try {
+    // Size: viewBox first, then width/height, then the drawn bounds.
+    const vb = (node.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+    const hasVB = vb.length === 4 && vb.every(Number.isFinite) && vb[2] > 0 && vb[3] > 0;
+    let w = numAttr(node, 'width'), h = numAttr(node, 'height');
+    if (hasVB){
+      if (!(w > 0) && !(h > 0)){ w = vb[2]; h = vb[3]; }
+      else if (!(w > 0)) w = h * vb[2] / vb[3];
+      else if (!(h > 0)) h = w * vb[3] / vb[2];
+    } else {
+      if (!(w > 0) || !(h > 0)){
+        const bb = node.getBBox();
+        if (!(bb.width > 0 && bb.height > 0)) throw new Error('could not find its size');
+        node.setAttribute('viewBox', `${bb.x} ${bb.y} ${bb.width} ${bb.height}`); w = bb.width; h = bb.height;
+      } else node.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    }
+    node.setAttribute('width', w); node.setAttribute('height', h);
+
+    // Bake every computed paint (classes, inline styles, inheritance, default black) onto the element.
+    const colours = new Map();
+    const add = (hex, kind) => { let c = colours.get(hex); if (!c){ c = { hex, fill: 0, stroke: 0, stop: 0 }; colours.set(hex, c); } c[kind]++; };
+    const SHAPES = new Set(['path','rect','circle','ellipse','line','polyline','polygon','text','tspan','textPath','use']);
+    const within = (el, names) => { for (let p = el.parentNode; p && p !== sandbox; p = p.parentNode) if (names.includes(p.localName)) return true; return false; };
+    let hasText = false, hasImage = false;
+    for (const el of Array.from(node.getElementsByTagName('*'))){
+      const tag = el.localName;
+      if (tag === 'image') hasImage = true;
+      if (within(el, ['clipPath','mask'])) continue;
+      if (tag === 'stop'){
+        const c = cssToHex(getComputedStyle(el).stopColor);
+        if (c){ el.setAttribute('data-cl-stop', c); el.style.setProperty('stop-color', c, 'important'); add(c, 'stop'); }
+        continue;
+      }
+      if (!SHAPES.has(tag)) continue;
+      if (tag === 'text') hasText = true;
+      // Inside <defs>/<symbol>, unstyled shapes inherit from the <use> that draws them, so leave those alone.
+      if (within(el, ['defs','symbol']) && !el.hasAttribute('fill') && !el.hasAttribute('stroke') && !el.hasAttribute('class') && !el.getAttribute('style')) continue;
+      const cs = getComputedStyle(el);
+      const f = cssToHex(cs.fill);
+      if (f){ el.setAttribute('data-cl-f', f); el.style.setProperty('fill', f, 'important'); if (tag !== 'tspan' && tag !== 'textPath') add(f, 'fill'); }
+      const s = cssToHex(cs.stroke);
+      if (s && parseFloat(cs.strokeWidth) > 0){ el.setAttribute('data-cl-s', s); el.style.setProperty('stroke', s, 'important'); if (tag !== 'tspan' && tag !== 'textPath') add(s, 'stroke'); }
+    }
+    if (!colours.size) throw new Error('has no flat fills or strokes to map');
+    const template = new XMLSerializer().serializeToString(node);
+    const doc = new DOMParser().parseFromString(template, 'image/svg+xml');
+
+    // Default mapping: busiest colour leads; near-white knockouts go to paper.
+    const list = [...colours.values()].sort((a, b) => (b.fill + b.stroke + b.stop) - (a.fill + a.stroke + a.stop));
+    const map = {}; let i = 0;
+    const order = ['dominant','secondary','accent','support','support 2'];
+    for (const c of list){
+      const o = hexToOklch(c.hex);
+      map[c.hex] = list.length > 1 && o.L > .95 && o.C < .02 ? 'paper' : order[Math.min(i++, order.length - 1)];
+    }
+    return { id: ++logoSeq, name: file.name, kind: 'svg', doc, w, h, colours: list, map, hasText, hasImage, sel: 'colour', scale: 2, transparent: false };
+  } finally {
+    sandbox.replaceChildren();
+  }
+}
+
+async function loadRaster(file){
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const k = Math.min(1, 1100 / Math.max(W, H));
+  const prev = canvasOf(W * k, H * k, true);
+  const pctx = prev.getContext('2d', { willReadFrequently: true });
+  pctx.drawImage(img, 0, 0, prev.width, prev.height);
+  const d = pctx.getImageData(0, 0, prev.width, prev.height).data;
+  let hasAlpha = false;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 250){ hasAlpha = true; break; }
+  const L = {
+    id: ++logoSeq, name: file.name, kind: 'raster', img, url, w: W, h: H, prev, hasAlpha,
+    removeBg: !hasAlpha, bgHex: cornerColour(d, prev.width, prev.height), tol: 12, soft: 14,
+    keepOriginal: false, split: { on: false, pos: 50, dir: 'v' }, markRole: 'dominant', wordRole: 'secondary',
+    sel: 'colour', scale: 2, transparent: false
+  };
+  rebuildMask(L);
+  return L;
+}
+function cornerColour(d, w, h){
+  const at = (x, y) => { let r = 0, g = 0, b = 0, n = 0;
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++){ const p = ((clamp(y + j, 0, h - 1)) * w + clamp(x + i, 0, w - 1)) * 4; r += d[p]; g += d[p + 1]; b += d[p + 2]; n++; }
+    return [r / n, g / n, b / n]; };
+  const cs = [at(0, 0), at(w - 3, 0), at(0, h - 3), at(w - 3, h - 3)];
+  let best = cs[0], score = -1;
+  for (const c of cs){ const s = cs.filter(o => Math.hypot(o[0] - c[0], o[1] - c[1], o[2] - c[2]) < 24).length; if (s > score){ score = s; best = c; } }
+  return rgbToHex(...best);
+}
+// Alpha mask: original alpha × colour key, trimmed to the drawn area.
+function computeMask(L, src){
+  const w = src.width, h = src.height;
+  const ctx = src.getContext('2d', { willReadFrequently: true });
+  const id = ctx.getImageData(0, 0, w, h), d = id.data;
+  const [br, bgc, bb] = hexToRgb(L.bgHex), tol = L.tol / 100, soft = Math.max(.005, L.soft / 100);
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++){
+    const i = (y * w + x) * 4;
+    let a = d[i + 3];
+    if (L.removeBg && a){
+      const dist = Math.sqrt((d[i] - br) ** 2 + (d[i + 1] - bgc) ** 2 + (d[i + 2] - bb) ** 2) / 441.673;
+      a = a * clamp((dist - tol) / soft, 0, 1);
+    }
+    d[i + 3] = a;
+    if (a > 10){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  }
+  const empty = x1 < 0;
+  if (empty){ x0 = 0; y0 = 0; x1 = w - 1; y1 = h - 1; }
+  const tmp = canvasOf(w, h); tmp.getContext('2d').putImageData(id, 0, 0);
+  const out = canvasOf(x1 - x0 + 1, y1 - y0 + 1, true); out.getContext('2d').drawImage(tmp, -x0, -y0);
+  return { canvas: out, bbox: { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }, empty };
+}
+function rebuildMask(L){
+  const m = computeMask(L, L.prev);
+  L.mask = m.canvas; L.bbox = m.bbox; L.empty = m.empty;
+}
+function fullMask(L){
+  const src = canvasOf(L.w, L.h, true);
+  src.getContext('2d', { willReadFrequently: true }).drawImage(L.img, 0, 0);
+  return computeMask(L, src).canvas;
+}
+
+/* ───────────── Logos: drawing ───────────── */
+
+function svgColour(L, hex, t){
+  const role = L.map[hex] || 'dominant';
+  if (t.k === 'colour') return role === 'original' ? hex : roleHex(role);
+  return role === 'paper' ? t.bg() : t.fg();
+}
+function prefixIds(root, p){
+  const all = [root, ...root.getElementsByTagName('*')], ids = new Set(all.filter(el => el.getAttribute('id')).map(el => el.getAttribute('id')));
+  if (!ids.size) return;
+  const fix = v => v.replace(/url\(\s*(['"]?)#([^)'"\s]+)\1\s*\)/g, (m, q, id) => ids.has(id) ? `url(#${p}${id})` : m);
+  for (const el of all){
+    for (const a of Array.from(el.attributes)){
+      if (a.name === 'id'){ if (ids.has(a.value)) a.value = p + a.value; }
+      else if ((a.name === 'href' || a.name.endsWith(':href')) && a.value.startsWith('#') && ids.has(a.value.slice(1))) a.value = '#' + p + a.value.slice(1);
+      else if (a.value.includes('url(')) a.value = fix(a.value);
+    }
+    if (el.localName === 'style') el.textContent = fix(el.textContent).replace(/#([A-Za-z_][\w-]*)/g, (m, id) => ids.has(id) ? '#' + p + id : m);
+  }
+}
+function svgMarkup(L, t, { clean = false, bg = null, pad = 0, attrs = null, idPrefix = null } = {}){
+  const root = L.doc.documentElement.cloneNode(true);
+  const each = (attr, prop) => {
+    for (const el of Array.from(root.querySelectorAll('[' + attr + ']'))){
+      el.style.setProperty(prop, svgColour(L, el.getAttribute(attr), t), 'important');
+      if (clean) el.removeAttribute(attr);
+    }
+  };
+  each('data-cl-f', 'fill'); each('data-cl-s', 'stroke'); each('data-cl-stop', 'stop-color');
+  if (idPrefix) prefixIds(root, idPrefix);
+  if (attrs) for (const [k, v] of Object.entries(attrs)) root.setAttribute(k, v);
+  if (!bg) return new XMLSerializer().serializeToString(root);
+  const p = pad * Math.max(L.w, L.h), W = L.w + 2 * p, H = L.h + 2 * p;
+  root.setAttribute('x', p); root.setAttribute('y', p);
+  return `<svg xmlns="${SVGNS}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="${bg}"/>` +
+    new XMLSerializer().serializeToString(root) + '</svg>';
+}
+const svgURL = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+
+function tint(mask, col, w, h){
+  const c = canvasOf(w, h), x = c.getContext('2d');
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(mask, 0, 0, c.width, c.height);
+  x.globalCompositeOperation = 'source-in';
+  x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+  return c;
+}
+function drawRaster(ctx, L, mask, t, dx, dy, dw, dh){
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  if (t.k === 'colour' && L.keepOriginal){ ctx.drawImage(mask, dx, dy, dw, dh); return; }
+  const a = t.k === 'colour' ? roleHex(L.markRole) : t.fg();
+  const b = t.k === 'colour' ? roleHex(L.wordRole) : a;
+  if (!L.split.on || a === b){ ctx.drawImage(tint(mask, a, dw, dh), dx, dy, dw, dh); return; }
+  const p = L.split.pos / 100, v = L.split.dir === 'v';
+  const A = tint(mask, a, dw, dh), B = tint(mask, b, dw, dh);
+  ctx.save(); ctx.beginPath();
+  v ? ctx.rect(dx, dy, dw * p, dh) : ctx.rect(dx, dy, dw, dh * p);
+  ctx.clip(); ctx.drawImage(A, dx, dy, dw, dh); ctx.restore();
+  ctx.save(); ctx.beginPath();
+  v ? ctx.rect(dx + dw * p, dy, dw * (1 - p), dh) : ctx.rect(dx, dy + dh * p, dw, dh * (1 - p));
+  ctx.clip(); ctx.drawImage(B, dx, dy, dw, dh); ctx.restore();
+}
+function logoDims(L){ return L.kind === 'svg' ? [L.w, L.h] : [L.mask.width, L.mask.height]; }
+
+// One rendered logo element, long side = px CSS pixels.
+function logoNode(L, t, px, exact, cache){
+  const [w, h] = logoDims(L), k = px / Math.max(w, h);
+  if (L.kind === 'svg'){
+    const img = new Image();
+    img.alt = ''; img.decoding = 'sync';
+    img.src = cache[t.k] || (cache[t.k] = svgURL(svgMarkup(L, t)));
+    if (exact){ img.style.width = (w * k) + 'px'; img.style.height = (h * k) + 'px'; }
+    return img;
+  }
+  const dpr = window.devicePixelRatio || 1;
+  const c = canvasOf(w * k * dpr, h * k * dpr);
+  drawRaster(c.getContext('2d'), L, L.mask, t, 0, 0, c.width, c.height);
+  if (exact){ c.style.width = (w * k) + 'px'; c.style.height = (h * k) + 'px'; }
+  return c;
+}
+
+/* ───────────── Logos: UI ───────────── */
+
+const opt = (v, cur, label) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label || cap(v))}</option>`;
+const roleOpts = (cur, withOriginal) => MAP_ROLES.map(r => opt(r, cur)).join('') + (withOriginal ? opt('original', cur, 'Keep original') : '');
+
+function svgSide(L){
+  const counts = c => [c.fill && 'fill ' + c.fill, c.stroke && 'stroke ' + c.stroke, c.stop && 'gradient ' + c.stop].filter(Boolean).join(' · ');
+  return `<div class="ctl"><span class="label">Colours found · ${L.colours.length}</span>
+    <div class="maplist">${L.colours.map(c => `<div class="maprow">
+      <span class="dot" style="background:${c.hex}"></span>
+      <div><div class="maphex">${c.hex}</div><div class="mapcount">${counts(c)}</div></div>
+      <select class="mapsel" data-map="${c.hex}" aria-label="Role for ${c.hex}">${roleOpts(L.map[c.hex], true)}</select>
+      <span class="dot" data-mapchip="${c.hex}"></span>
+    </div>`).join('')}</div>
+    <div class="note">Every fill and stroke as the browser resolves it: classes, inline styles, inherited paint and default black.</div>
+    ${L.hasText ? '<div class="note">This file has live text. It previews in a system font, so outline the type for a true read.</div>' : ''}
+    ${L.hasImage ? '<div class="note">Embedded bitmaps inside the SVG keep their own colours.</div>' : ''}
+  </div>`;
+}
+function rasterSide(L){
+  const key = L.removeBg;
+  return `<div class="ctl"><span class="label">Source</span>
+      <canvas class="src${key ? ' pick' : ''}" data-act="pick" width="${L.prev.width}" height="${L.prev.height}"></canvas>
+      ${key ? '<div class="note">Click the image to pick the background colour.</div>' : ''}
+    </div>
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="removeBg"${key ? ' checked' : ''}> Remove background by colour</label>
+      ${!L.hasAlpha && !key ? '<div class="note">This image has no transparency, so recolouring needs the background removed.</div>' : ''}</div>
+    ${key ? `<div class="ctl"><span class="label">Background</span>
+        <div class="row"><span class="dot" style="background:${L.bgHex}"></span><input class="field hexfield" data-k="bgHex" value="${L.bgHex}" maxlength="7" spellcheck="false" aria-label="Background colour"></div></div>
+      <div class="ctl"><span class="label">Tolerance</span><div class="row"><input type="range" min="0" max="60" step="1" data-k="tol" value="${L.tol}" aria-label="Tolerance"><span class="rangeval">${L.tol}</span></div></div>
+      <div class="ctl"><span class="label">Edge softness</span><div class="row"><input type="range" min="1" max="40" step="1" data-k="soft" value="${L.soft}" aria-label="Edge softness"><span class="rangeval">${L.soft}</span></div></div>` : ''}
+    <div class="ctl"><span class="label">${L.split.on ? 'Mark' : 'Recolour to'}</span><select class="rolepick" data-k="markRole">${roleOpts(L.markRole)}</select></div>
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="split.on"${L.split.on ? ' checked' : ''}> Split mark and wordmark</label></div>
+    ${L.split.on ? `<div class="ctl"><span class="label">Split position</span><div class="row"><input type="range" min="2" max="98" step="0.5" data-k="split.pos" value="${L.split.pos}" aria-label="Split position"><span class="rangeval">${L.split.pos}%</span></div></div>
+      <div class="ctl"><div class="seg inline mini" role="group" aria-label="Split direction">
+        <button data-k="split.dir" data-v="v" aria-pressed="${L.split.dir === 'v'}">Left | right</button>
+        <button data-k="split.dir" data-v="h" aria-pressed="${L.split.dir === 'h'}">Top | bottom</button></div></div>
+      <div class="ctl"><span class="label">Wordmark</span><select class="rolepick" data-k="wordRole">${roleOpts(L.wordRole)}</select></div>` : ''}
+    <div class="ctl"><label class="check"><input type="checkbox" data-k="keepOriginal"${L.keepOriginal ? ' checked' : ''}> Keep original colours on paper</label></div>`;
+}
+function logoCard(L){
+  const kind = L.kind === 'svg' ? 'SVG' : (L.name.split('.').pop() || '').toUpperCase();
+  const meta = L.kind === 'svg' ? `${kind} · ${+L.w.toFixed(1)} × ${+L.h.toFixed(1)}` : `${kind} · ${L.w} × ${L.h} px · ${L.hasAlpha ? 'transparent' : 'flat'}`;
+  return `<article class="logo" data-id="${L.id}">
+    <header class="logohead"><div><h3 class="logoname">${esc(L.name)}</h3><div class="logometa">${meta}</div></div>
+      <button class="btn" data-act="remove">Remove</button></header>
+    <div class="logobody">
+      <div class="logoside">${L.kind === 'svg' ? svgSide(L) : rasterSide(L)}</div>
+      <div class="logomain">
+        ${L.kind === 'raster' && L.empty ? '<div class="note" style="margin-bottom:12px"><b>Nothing left after background removal.</b> Lower the tolerance.</div>' : ''}
+        <div class="tiles">${TREATS.map(t => `<button class="tile" data-t="${t.k}" aria-pressed="${L.sel === t.k}">
+          <span class="ground"></span><span class="tilelabel"><span>${t.label}</span><span data-hexes></span><span class="warn" data-warn></span></span></button>`).join('')}</div>
+        <div class="subhead"><span class="label">Size test · <span data-sellabel></span></span></div>
+        <div class="sizes"></div>
+        <div class="subhead"><span class="label">Export · <span data-sellabel></span></span></div>
+        <div class="exportbar">
+          <div class="seg inline mini" role="group" aria-label="Scale">${[1, 2, 4].map(s => `<button data-act="scale" data-v="${s}" aria-pressed="${L.scale === s}">${s}x</button>`).join('')}</div>
+          <label class="check"><input type="checkbox" data-k="transparent"${L.transparent ? ' checked' : ''}> Transparent background</label>
+          <button class="btn" data-act="png">Download PNG</button>
+          ${L.kind === 'svg' ? '<button class="btn" data-act="svg">Download SVG</button>' : ''}
+        </div>
+      </div>
+    </div>
+  </article>`;
+}
+
+function renderLogos(){
+  $('logos').innerHTML = logos.map(logoCard).join('');
+  $('cmpBar').innerHTML = '<span class="label" style="margin:0 6px 0 0">Compare</span>' +
+    TREATS.map(t => `<button class="pill" data-ct="${t.k}" aria-pressed="${compareT === t.k}">${t.label}</button>`).join('');
+  $('compareWrap').classList.toggle('hidden', logos.length < 2);
+  drawLogos();
+  if (typeof renderPatternControls === 'function') renderPatternControls();
+}
+function drawSource(L, card){
+  const c = card.querySelector('canvas.src'); if (!c) return;
+  const x = c.getContext('2d');
+  x.clearRect(0, 0, c.width, c.height); x.drawImage(L.prev, 0, 0);
+  if (L.split.on){
+    const b = L.bbox, p = L.split.pos / 100;
+    x.lineWidth = Math.max(2, c.width / 300);
+    const line = (col, dash) => { x.strokeStyle = col; x.setLineDash(dash); x.beginPath();
+      if (L.split.dir === 'v'){ const sx = b.x + b.w * p; x.moveTo(sx, b.y); x.lineTo(sx, b.y + b.h); }
+      else { const sy = b.y + b.h * p; x.moveTo(b.x, sy); x.lineTo(b.x + b.w, sy); }
+      x.stroke(); };
+    line('#FFFFFF', []); line('#1A1A1A', [8, 6]); x.setLineDash([]);
+  }
+}
+function drawLogo(L){
+  const card = document.querySelector(`.logo[data-id="${L.id}"]`); if (!card) return;
+  const cache = {};
+  for (const tile of card.querySelectorAll('.tile')){
+    const t = TREAT[tile.dataset.t], g = tile.querySelector('.ground');
+    g.style.background = t.bg();
+    g.replaceChildren(logoNode(L, t, Math.max(60, g.clientWidth * .64), false, cache));
+    const fg = t.k === 'colour' ? (L.kind === 'raster' ? (L.keepOriginal ? 'original' : roleHex(L.markRole) + (L.split.on ? ' + ' + roleHex(L.wordRole) : '')) : '') : t.fg();
+    tile.querySelector('[data-hexes]').textContent = fg ? fg + ' on ' + t.bg() : 'on ' + t.bg();
+    tile.querySelector('[data-warn]').textContent = warnText(L, t);
+  }
+  const t = TREAT[L.sel];
+  card.querySelectorAll('[data-sellabel]').forEach(n => { n.textContent = t.label; });
+  card.querySelector('.sizes').replaceChildren(...SIZES.map(S => {
+    const box = document.createElement('div'); box.className = 'sizebox';
+    const g = document.createElement('div'); g.className = 'sground'; g.style.background = t.bg();
+    g.appendChild(logoNode(L, t, S, true, cache));
+    const lab = document.createElement('span'); lab.className = 'readout'; lab.textContent = S + ' px';
+    box.append(g, lab); return box;
+  }));
+  card.querySelectorAll('[data-mapchip]').forEach(n => { n.style.background = svgColour(L, n.dataset.mapchip, TREAT.colour); });
+  if (L.kind === 'raster') drawSource(L, card);
+}
+function drawCompare(){
+  if (logos.length < 2) return;
+  const t = TREAT[compareT];
+  $('compare').replaceChildren(...logos.map(L => {
+    const wrap = document.createElement('div'); wrap.className = 'tile';
+    const g = document.createElement('div'); g.className = 'ground'; g.style.background = t.bg();
+    wrap.appendChild(g);
+    const lab = document.createElement('span'); lab.className = 'tilelabel';
+    const nm = document.createElement('span'); nm.textContent = L.name;
+    const wn = document.createElement('span'); wn.className = 'warn'; wn.textContent = warnText(L, t);
+    lab.append(nm, wn); wrap.appendChild(lab);
+    return wrap;
+  }));
+  // Fill after insertion so the grounds have a measured width.
+  Array.from($('compare').children).forEach((wrap, i) => {
+    const g = wrap.querySelector('.ground');
+    g.appendChild(logoNode(logos[i], t, Math.max(60, g.clientWidth * .64), false, {}));
+  });
+}
+let logoRaf = 0;
+function drawLogos(){
+  if (logoRaf) return;
+  logoRaf = requestAnimationFrame(() => { logoRaf = 0; logos.forEach(drawLogo); drawCompare(); });
+}
+
+async function addFiles(files){
+  let added = 0;
+  for (const f of Array.from(files)){
+    const ext = (f.name.split('.').pop() || '').toLowerCase();
+    try {
+      if (ext === 'json' || f.type === 'application/json'){ importJSON(await f.text()); continue; }
+      if (ext === 'svg' || f.type === 'image/svg+xml'){ logos.push(await loadSVG(f)); added++; }
+      else if (['png','jpg','jpeg','webp'].includes(ext) || /^image\/(png|jpeg|webp)$/.test(f.type)){ logos.push(await loadRaster(f)); added++; }
+      else toast(`Skipped ${f.name}: use SVG, PNG, JPG or WebP`);
+    } catch (e){ toast(`Couldn't read ${f.name}: ${e.message || 'unknown error'}`); }
+  }
+  if (added) renderLogos();
+}
+
+async function exportPNG(L){
+  const t = TREAT[L.sel];
+  let mask = null, [W, H] = logoDims(L);
+  if (L.kind === 'raster'){ mask = fullMask(L); W = mask.width; H = mask.height; }
+  const pad = L.transparent ? 0 : Math.round(Math.max(W, H) * .15);
+  let scale = L.scale;
+  const MAX = 8192, longSide = (Math.max(W, H) + 2 * pad) * scale;
+  if (longSide > MAX){ scale = scale * MAX / longSide; toast('Capped at 8192 px on the long side'); }
+  const c = canvasOf((W + 2 * pad) * scale, (H + 2 * pad) * scale), x = c.getContext('2d');
+  if (!L.transparent){ x.fillStyle = t.bg(); x.fillRect(0, 0, c.width, c.height); }
+  if (L.kind === 'svg'){
+    const img = new Image(); img.src = svgURL(svgMarkup(L, t)); await img.decode();
+    x.drawImage(img, pad * scale, pad * scale, W * scale, H * scale);
+  } else drawRaster(x, L, mask, t, pad * scale, pad * scale, W * scale, H * scale);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const base = L.name.replace(/\.[^.]+$/, '');
+  download(`${fileSafe(base)}-${t.k}${L.transparent ? '-transparent' : ''}@${L.scale}x.png`, blob, 'image/png');
+}
+function exportSVG(L){
+  const t = TREAT[L.sel];
+  const s = '<?xml version="1.0" encoding="UTF-8"?>\n' + svgMarkup(L, t, { clean: true, bg: L.transparent ? null : t.bg(), pad: .15 });
+  download(`${fileSafe(L.name.replace(/\.[^.]+$/, ''))}-${t.k}.svg`, s, 'image/svg+xml');
+}
+
+/* ───────────── Rendering ───────────── */
+
+const $ = id => document.getElementById(id);
+const LOCK_SVG = locked => locked
+  ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>'
+  : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
+// Solid black or white text, whichever reads better on the ground.
+function textOn(hex){
+  const lum = h => { const [r, g, b] = hexToRgb(h).map(v => toLin(v / 255)); return .2126 * r + .7152 * g + .0722 * b; };
+  const Y = lum(hex), cBlack = (Y + .05) / (lum('#1A1A1A') + .05), cWhite = 1.05 / (Y + .05);
+  return cBlack >= cWhite ? '#1A1A1A' : '#FFFFFF';
+}
+
+function renderControls(){
+  const bh = $('baseHex');
+  if (document.activeElement !== bh) bh.value = state.base;
+  $('basePick').value = state.base.toLowerCase();
+
+  $('harmonySeg').innerHTML = HKEYS.map(k =>
+    `<button data-h="${k}" aria-pressed="${state.harmony === k}">${HARMONIES[k].label}</button>`).join('');
+
+  const usesSpread = state.harmony !== 'saved' && HARMONIES[state.harmony].spread;
+  $('spread').value = state.spread; $('spread').disabled = !usesSpread;
+  $('spreadVal').textContent = state.spread + '°';
+  $('spreadNote').textContent = usesSpread ? 'Applies to analogous and split-complementary' : 'Used by analogous and split-complementary';
+
+  $('chromaSeg').innerHTML = Object.keys(CHROMA).map(k =>
+    `<button data-c="${k}" aria-pressed="${state.chroma === k}">${cap(k)}</button>`).join('');
+
+  const L = hexToOklch(state.base).L;
+  if (document.activeElement !== $('lightness')) $('lightness').value = L.toFixed(3);
+  $('lightVal').textContent = L.toFixed(2);
+  $('noHash').checked = state.noHash;
+}
+
+function renderPalette(){
+  const isSaved = state.harmony === 'saved';
+  $('palTitle').textContent = isSaved ? state.source : HARMONIES[state.harmony].label;
+  if (isSaved) $('palSub').textContent = 'Saved palette. Pick a harmony or move the wheel to regenerate from ' + state.base + '.';
+  else {
+    const H0 = hexToOklch(state.base).H;
+    const angles = state.harmony === 'monochromatic' ? `H ${H0.toFixed(1)}°`
+      : HARMONIES[state.harmony].offsets(state.spread).map(o => (o === 0 ? 'H' : (o > 0 ? 'H+' + o : 'H' + o)) + ' ' + normH(H0 + o).toFixed(1) + '°').join('  ·  ');
+    $('palSub').textContent = `From ${state.base}  ·  ${angles}  ·  ${cap(state.chroma)}`;
+  }
+
+  const roles = Array.from(new Set([...ROLE_ORDER.slice(0, 5), ...state.swatches.map(s => s.role), 'paper', 'ink']))
+    .sort((a, b) => roleRank(a) - roleRank(b));
+  $('swatches').innerHTML = state.swatches.map(s => {
+    const o = hexToOklch(s.hex), [r, g, b] = hexToRgb(s.hex), [c, m, y, k] = cmyk(s.hex), fg = textOn(s.hex);
+    const target = s.ref && s.offset !== null && s.offset !== undefined && !s.custom ? s.ref.H : null;
+    return `<div class="sw" data-slot="${s.slot}" data-role="${esc(s.role)}" data-hex="${s.hex}"${target !== null ? ` data-target-hue="${target.toFixed(3)}"` : ''}>
+      <button class="chip" style="background:${s.hex};color:${fg}" title="Copy ${fmtHex(s.hex)}" aria-label="Copy ${esc(s.role)} ${s.hex}">
+        <span class="copied">Copied</span>${s.locked ? `<span class="lockmark">${LOCK_SVG(true)}</span>` : ''}
+      </button>
+      <div class="meta">
+        <div class="rolerow">
+          <span class="handle" draggable="true" title="Drag onto another swatch to swap roles">⠿</span>
+          <select class="rolesel" aria-label="Role">${roles.map(rl => `<option value="${esc(rl)}"${rl === s.role ? ' selected' : ''}>${esc(cap(rl))}</option>`).join('')}</select>
+          <button class="lockbtn" aria-pressed="${!!s.locked}" title="${s.locked ? 'Unlock' : 'Lock'}" aria-label="${s.locked ? 'Unlock' : 'Lock'} swatch">${LOCK_SVG(s.locked)}</button>
+        </div>
+        <div class="swname">${esc(colourName(s.hex))}</div>
+        <input class="swhex" value="${s.hex}" spellcheck="false" maxlength="7" aria-label="Hex for ${esc(s.role)}">
+        <dl class="vals">
+          <dt>RGB</dt><dd>${r} ${g} ${b}</dd>
+          <dt title="Approximate. Press proofing needs an ICC conversion.">CMYK≈</dt><dd>${c} ${m} ${y} ${k}</dd>
+          <dt>OKLCH</dt><dd>${o.L.toFixed(2)} ${o.C.toFixed(3)} ${o.H.toFixed(1)}°</dd>
+        </dl>
+        ${s.clamped ? '<div class="flag">Chroma reduced to fit sRGB</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderOverview(){
+  $('overview').innerHTML = HKEYS.map(k => {
+    const sw = generate(state.base, k, state.spread, state.chroma);
+    const H0 = hexToOklch(state.base).H;
+    const angles = k === 'monochromatic' ? H0.toFixed(0) + '°' : HARMONIES[k].offsets(state.spread).map(o => normH(H0 + o).toFixed(0) + '°').join(' · ');
+    return `<button class="hcard" data-h="${k}" aria-pressed="${state.harmony === k}">
+      <div class="strip">${sortSw(sw).map(s => `<span style="background:${s.hex}"></span>`).join('')}</div>
+      <div><div class="hname">${HARMONIES[k].label}</div><div class="hangles">${angles}</div></div>
+    </button>`;
+  }).join('');
+}
+
+function renderSpecimen(){
+  const paper = roleHex('paper'), ink = roleHex('ink');
+  const dom = roleHex('dominant'), sec = roleHex('secondary'), acc = roleHex('accent');
+  $('specimen').innerHTML = `
+    <div class="spec-left" style="background:${paper};color:${ink}">
+      <div class="spec-big">Aa</div>
+      <div class="spec-copy">Ink on paper carries the words. The dominant colour holds the space, the secondary supports it, the accent is spent sparingly.</div>
+    </div>
+    <div class="spec-bars">
+      <div style="background:${dom};color:${textOn(dom)}">Dominant</div>
+      <div style="background:${sec};color:${textOn(sec)}">Secondary</div>
+      <div style="background:${acc};color:${textOn(acc)}">Accent</div>
+    </div>`;
+}
+
+function renderSaved(){
+  const item = (p, own, i) => `<div class="saved-item">
+      <button class="saved-load" data-${own ? 'own' : 'preset'}="${i}">
+        <span class="saved-name">${esc(p.name)}</span>
+        <span class="strip">${p.sw.map(([, h]) => `<span style="background:${h}"></span>`).join('')}</span>
+      </button>
+      ${own ? `<button class="btn ghost" data-del="${i}" aria-label="Delete ${esc(p.name)}" title="Delete">Delete</button>` : '<span></span>'}
+    </div>`;
+  $('savedList').innerHTML = PRESETS.map((p, i) => item(p, false, i)).join('') + state.own.map((p, i) => item(p, true, i)).join('');
+  $('storageNote').classList.toggle('hidden', storageOK);
+}
+
+function render(){
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved(); drawLogos(); drawPatterns(); renderAccess();
+}
+
+/* ───────────── Events: palette ───────────── */
+
+$('baseHex').addEventListener('input', e => { const h = parseHex(e.target.value); if (h) setBase(h); });
+$('baseHex').addEventListener('blur', e => { e.target.value = state.base; });
+$('baseHex').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('basePick').addEventListener('input', e => setBase(e.target.value));
+if ('EyeDropper' in window){
+  $('eyeBtn').classList.remove('hidden');
+  $('eyeBtn').addEventListener('click', async () => {
+    try { const r = await new window.EyeDropper().open(); setBase(r.sRGBHex); } catch (e){ /* cancelled */ }
+  });
+}
+$('harmonySeg').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) setHarmony(b.dataset.h); });
+$('overview').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) setHarmony(b.dataset.h); });
+$('chromaSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  state.chroma = b.dataset.c;
+  if (state.harmony === 'saved'){ state.harmony = state.lastHarmony; state.source = null; }
+  regenerate(); render();
+});
+$('spread').addEventListener('input', e => { state.spread = +e.target.value; regenerate(); render(); });
+$('lightness').addEventListener('input', e => {
+  const b = hexToOklch(state.base);
+  setBase(oklchToHex(+e.target.value, b.C, b.H).hex);
+});
+$('shuffleBtn').addEventListener('click', shuffle);
+$('resetBtn').addEventListener('click', reset);
+
+const sw = $('swatches');
+sw.addEventListener('click', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  const s = state.swatches.find(x => x.slot === card.dataset.slot); if (!s) return;
+  if (e.target.closest('.chip')){
+    const chip = e.target.closest('.chip');
+    copyText(fmtHex(s.hex), 'Copied ' + fmtHex(s.hex)).then(ok => {
+      if (ok){ chip.classList.add('flash'); setTimeout(() => chip.classList.remove('flash'), 1100); }
+    });
+  } else if (e.target.closest('.lockbtn')){
+    s.locked = !s.locked; syncLocks(); render();
+  }
+});
+sw.addEventListener('change', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  const s = state.swatches.find(x => x.slot === card.dataset.slot); if (!s) return;
+  if (e.target.classList.contains('rolesel')) swapRoles(s.slot, e.target.value);
+  if (e.target.classList.contains('swhex')){
+    const h = parseHex(e.target.value);
+    if (!h){ e.target.classList.add('bad'); return; }
+    Object.assign(s, { hex: h, locked: true, custom: true, clamped: false, ref: hexToOklch(h) });
+    if (s.slot === 'base' && state.harmony !== 'saved'){ s.locked = false; s.custom = false; state.base = h; regenerate(); }
+    syncLocks(); render();
+  }
+});
+sw.addEventListener('keydown', e => { if (e.target.classList.contains('swhex') && e.key === 'Enter') e.target.blur(); });
+sw.addEventListener('input', e => { if (e.target.classList.contains('swhex')) e.target.classList.toggle('bad', !parseHex(e.target.value)); });
+
+let dragSlot = null;
+sw.addEventListener('dragstart', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  dragSlot = card.dataset.slot;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', card.dataset.hex); e.dataTransfer.setDragImage(card.querySelector('.chip'), 20, 20); } catch (x){}
+});
+sw.addEventListener('dragover', e => {
+  const card = e.target.closest('.sw'); if (!card || !dragSlot) return;
+  e.preventDefault();
+  sw.querySelectorAll('.drop-target').forEach(n => n !== card && n.classList.remove('drop-target'));
+  if (card.dataset.slot !== dragSlot) card.classList.add('drop-target');
+});
+sw.addEventListener('dragleave', e => { const card = e.target.closest('.sw'); if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-target'); });
+sw.addEventListener('drop', e => {
+  const card = e.target.closest('.sw'); if (!card || !dragSlot) return;
+  e.preventDefault(); e.stopPropagation();
+  const from = dragSlot; dragSlot = null;
+  if (card.dataset.slot !== from) swapRoles(from, card.dataset.role);
+});
+sw.addEventListener('dragend', () => { dragSlot = null; sw.querySelectorAll('.drop-target').forEach(n => n.classList.remove('drop-target')); });
+
+$('noHash').addEventListener('change', e => { state.noHash = e.target.checked; writeStore(PREF_KEY, { noHash: state.noHash }); render(); });
+$('copyAllBtn').addEventListener('click', () => copyText(copyAllText(), 'Copied ' + state.swatches.length + ' colours'));
+$('copySvgBtn').addEventListener('click', () => copyText(svgSwatches(), 'Copied SVG swatches'));
+$('aseBtn').addEventListener('click', () => download(fileSafe(paletteName()) + '.ase', buildASE(paletteName(), state.swatches), 'application/octet-stream'));
+$('jsonBtn').addEventListener('click', () => download(fileSafe(paletteName()) + '.json', exportJSON(), 'application/json'));
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => importJSON(String(rd.result));
+  rd.readAsText(f); e.target.value = '';
+});
+$('fallbackClose').addEventListener('click', () => $('fallback').classList.remove('on'));
+
+$('savedList').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del){ state.own.splice(+del.dataset.del, 1); writeStore(STORE_KEY, state.own); renderSaved(); return; }
+  const pre = e.target.closest('[data-preset]'), own = e.target.closest('[data-own]');
+  const p = pre ? PRESETS[+pre.dataset.preset] : own ? state.own[+own.dataset.own] : null;
+  if (p) loadPalette(p.name, p.sw.map(([role, hex, locked]) => ({ role, hex, locked })));
+});
+$('saveBtn').addEventListener('click', () => {
+  const name = $('saveName').value.trim() || paletteName();
+  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex]) });
+  writeStore(STORE_KEY, state.own); $('saveName').value = ''; renderSaved(); toast('Saved ' + name);
+});
+$('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
+
+/* ───────────── Events: logos ───────────── */
+
+$('logoFile').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+const hasFiles = e => e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+document.addEventListener('dragover', e => { if (hasFiles(e)){ e.preventDefault(); $('drop').classList.add('over'); } });
+document.addEventListener('dragleave', e => { if (!e.relatedTarget) $('drop').classList.remove('over'); });
+document.addEventListener('drop', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault(); $('drop').classList.remove('over');
+  addFiles(e.dataTransfer.files);
+});
+$('cmpBar').addEventListener('click', e => {
+  const b = e.target.closest('[data-ct]'); if (!b) return;
+  compareT = b.dataset.ct;
+  $('cmpBar').querySelectorAll('[data-ct]').forEach(n => n.setAttribute('aria-pressed', n.dataset.ct === compareT));
+  drawCompare();
+});
+
+const logoOf = el => { const c = el.closest('.logo'); return c && logos.find(l => l.id === +c.dataset.id); };
+function setPath(obj, path, val){ const k = path.split('.'); let o = obj; while (k.length > 1) o = o[k.shift()]; o[k[0]] = val; }
+const MASK_KEYS = new Set(['removeBg','bgHex','tol','soft']);
+const STRUCT_KEYS = new Set(['removeBg','split.on','split.dir']);
+// Put the split in the widest empty gap across the trimmed logo (usually between mark and wordmark).
+function autoSplit(L){
+  const m = L.mask, w = m.width, h = m.height, v = L.split.dir === 'v';
+  const d = m.getContext('2d').getImageData(0, 0, w, h).data;
+  const n = v ? w : h, filled = new Uint8Array(n);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 10) filled[v ? x : y] = 1;
+  let best = null, start = -1;
+  for (let i = 0; i <= n; i++){
+    const empty = i < n && !filled[i];
+    if (empty && start < 0) start = i;
+    if (!empty && start >= 0){ if (start > 0 && i < n && (!best || i - start > best[1] - best[0])) best = [start, i]; start = -1; }
+  }
+  L.split.pos = best ? Math.round((best[0] + best[1]) / 2 / n * 200) / 2 : 50;
+}
+function afterChange(L, key){
+  if (MASK_KEYS.has(key)) rebuildMask(L);
+  if ((key === 'split.on' && L.split.on) || key === 'split.dir') autoSplit(L);
+  if (STRUCT_KEYS.has(key) || (key && MASK_KEYS.has(key) && L.empty !== L._wasEmpty)){ L._wasEmpty = L.empty; renderLogos(); }
+  else drawLogos();
+}
+
+const logosEl = $('logos');
+logosEl.addEventListener('click', e => {
+  const L = logoOf(e.target); if (!L) return;
+  const act = e.target.closest('[data-act]'), tile = e.target.closest('.tile'), segK = e.target.closest('button[data-k]');
+  if (tile){
+    L.sel = tile.dataset.t;
+    tile.parentNode.querySelectorAll('.tile').forEach(n => n.setAttribute('aria-pressed', n === tile));
+    drawLogos(); return;
+  }
+  if (segK){ setPath(L, segK.dataset.k, segK.dataset.v); afterChange(L, segK.dataset.k); return; }
+  if (!act) return;
+  const a = act.dataset.act;
+  if (a === 'remove'){
+    if (L.url) URL.revokeObjectURL(L.url);
+    logos.splice(logos.indexOf(L), 1); renderLogos();
+  } else if (a === 'scale'){
+    L.scale = +act.dataset.v;
+    act.parentNode.querySelectorAll('button').forEach(n => n.setAttribute('aria-pressed', n === act));
+  } else if (a === 'png'){
+    exportPNG(L).catch(err => toast('PNG export failed: ' + err.message));
+  } else if (a === 'svg'){
+    exportSVG(L);
+  } else if (a === 'pick' && L.kind === 'raster' && L.removeBg){
+    const r = act.getBoundingClientRect();
+    const x = Math.floor((e.clientX - r.left) / r.width * L.prev.width), y = Math.floor((e.clientY - r.top) / r.height * L.prev.height);
+    const d = L.prev.getContext('2d', { willReadFrequently: true }).getImageData(clamp(x, 0, L.prev.width - 1), clamp(y, 0, L.prev.height - 1), 1, 1).data;
+    L.bgHex = rgbToHex(d[0], d[1], d[2]);
+    rebuildMask(L); renderLogos();
+  }
+});
+logosEl.addEventListener('input', e => {
+  const L = logoOf(e.target); if (!L) return;
+  const k = e.target.dataset.k;
+  if (e.target.type === 'range' && k){
+    setPath(L, k, +e.target.value);
+    const v = e.target.parentNode.querySelector('.rangeval'); if (v) v.textContent = e.target.value + (k === 'split.pos' ? '%' : '');
+    afterChange(L, k);
+  }
+});
+logosEl.addEventListener('change', e => {
+  const L = logoOf(e.target); if (!L) return;
+  if (e.target.dataset.map){ L.map[e.target.dataset.map] = e.target.value; drawLogos(); return; }
+  const k = e.target.dataset.k; if (!k || e.target.type === 'range') return;
+  if (e.target.type === 'checkbox') setPath(L, k, e.target.checked);
+  else if (k === 'bgHex'){ const h = parseHex(e.target.value); if (!h){ e.target.value = L.bgHex; return; } L.bgHex = h; rebuildMask(L); renderLogos(); return; }
+  else setPath(L, k, e.target.value);
+  afterChange(L, k);
+});
+window.addEventListener('resize', () => drawLogos());
+
+/* ───────────── Patterns ───────────── */
+
+const PATTERNS = {
+  stripes: { label: 'Stripes',    uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'accent' },
+  grid:    { label: 'Grid',       uses: { spacing: 1, weight: 1 } },
+  checker: { label: 'Checker',    uses: { spacing: 1, motif2: 1 }, m2: 'none' },
+  dots:    { label: 'Dots',       uses: { spacing: 1 } },
+  arches:  { label: 'Arches',     uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'paper' },
+  scallop: { label: 'Scallop',    uses: { weight: 1 } },
+  wave:    { label: 'Wave',       uses: { spacing: 1, weight: 1, motif2: 1 }, m2: 'accent' },
+  logo:    { label: 'Logo motif', uses: { spacing: 1 } }
+};
+const LAYOUTS = { grid: 'Grid', halfdrop: 'Half-drop', brick: 'Brick' };
+const FULL_SIZES = { '1080x1080': '1080 × 1080', '2000x2000': '2000 × 2000', '3000x2000': '3000 × 2000', '2480x3508': 'A4 portrait at 300 dpi' };
+const pat = { type: 'stripes', scale: 1, spacing: 16, rotation: 0, weight: 2, ground: 'paper', motif: 'dominant', motif2: 'accent',
+  logoId: null, layout: 'halfdrop', logoMode: 'mono', fullSize: '2000x2000', mockLogo: 'auto' };
+const MOCK_SURFACE = '#E7E5E0';
+const n3 = v => +(+v).toFixed(3);
+const XL = 'xmlns:xlink="http://www.w3.org/1999/xlink"';
+const href = id => `href="#${id}" xlink:href="#${id}"`;
+
+function patLogo(){ return logos.find(l => l.id === pat.logoId) || logos[0] || null; }
+function patColours(){
+  return { ground: roleHex(pat.ground), m1: roleHex(pat.motif), m2: PATTERNS[pat.type].uses.motif2 && pat.motif2 !== 'none' ? roleHex(pat.motif2) : null };
+}
+
+// A logo as a standalone element: recoloured SVG, tinted bitmap, or a neutral placeholder mark.
+function logoElement(L, t, x, y, w, h, prefix, id){
+  const box = { x: n3(x), y: n3(y), width: n3(w), height: n3(h), preserveAspectRatio: 'xMidYMid meet' };
+  const idA = id ? ` id="${id}"` : '';
+  if (id) box.id = id;
+  if (!L){
+    const a = t.k === 'colour' ? roleHex('dominant') : t.fg(), b = t.k === 'colour' ? roleHex('ink') : t.fg();
+    return `<svg${idA} x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" viewBox="0 0 300 100" preserveAspectRatio="xMidYMid meet"><circle cx="50" cy="50" r="40" fill="${a}"/><rect x="110" y="30" width="170" height="16" fill="${b}"/><rect x="110" y="56" width="110" height="12" fill="${b}"/></svg>`;
+  }
+  if (L.kind === 'svg') return svgMarkup(L, t, { clean: true, idPrefix: prefix, attrs: box });
+  const [lw, lh] = logoDims(L), k = Math.min(w / lw, h / lh) * 2;
+  const c = canvasOf(lw * k, lh * k);
+  drawRaster(c.getContext('2d'), L, L.mask, t, 0, 0, c.width, c.height);
+  return `<image${idA} x="${box.x}" y="${box.y}" width="${box.width}" height="${box.height}" preserveAspectRatio="xMidYMid meet" href="${c.toDataURL('image/png')}" xlink:href="${c.toDataURL('image/png')}"/>`;
+}
+const monoT = (fg, bg) => ({ k: 'mono', fg: () => fg, bg: () => bg });
+
+// One lattice cell: w × h, the shapes in it (they may spill over the edges) and any defs they need.
+function tileOf(prefix){
+  const s = 32 * pat.scale, g = pat.spacing, sw = pat.weight, { ground, m1, m2 } = patColours();
+  switch (pat.type){
+    case 'stripes': {
+      const p = s + g;
+      let b = `<rect x="0" y="0" width="${n3(s)}" height="${n3(p)}" fill="${m1}"/>`;
+      if (m2 && g > sw) b += `<rect x="${n3(s + g / 2 - sw / 2)}" y="0" width="${n3(sw)}" height="${n3(p)}" fill="${m2}"/>`;
+      return { w: p, h: p, body: b };
+    }
+    case 'grid': {
+      const p = s + g;
+      return { w: p, h: p, body: `<rect x="0" y="${n3(-sw / 2)}" width="${n3(p)}" height="${n3(sw)}" fill="${m1}"/><rect x="${n3(-sw / 2)}" y="0" width="${n3(sw)}" height="${n3(p)}" fill="${m1}"/>` };
+    }
+    case 'checker': {
+      const p = s + g, o = g / 2;
+      let b = `<rect x="${n3(o)}" y="${n3(o)}" width="${n3(s)}" height="${n3(s)}" fill="${m1}"/><rect x="${n3(p + o)}" y="${n3(p + o)}" width="${n3(s)}" height="${n3(s)}" fill="${m1}"/>`;
+      if (m2) b += `<rect x="${n3(p + o)}" y="${n3(o)}" width="${n3(s)}" height="${n3(s)}" fill="${m2}"/><rect x="${n3(o)}" y="${n3(p + o)}" width="${n3(s)}" height="${n3(s)}" fill="${m2}"/>`;
+      return { w: 2 * p, h: 2 * p, body: b };
+    }
+    case 'dots': {
+      const p = s + g, r = s / 2;
+      return { w: p, h: 2 * p, body: `<circle cx="${n3(p / 2)}" cy="${n3(p / 2)}" r="${n3(r)}" fill="${m1}"/><circle cx="0" cy="${n3(1.5 * p)}" r="${n3(r)}" fill="${m1}"/>` };
+    }
+    case 'arches': {
+      const x0 = g / 2, top = g / 2, bot = top + 1.4 * s, r = s / 2, i = s * .2;
+      let b = `<path d="M${n3(x0)} ${n3(bot)}V${n3(top + r)}A${n3(r)} ${n3(r)} 0 0 1 ${n3(x0 + s)} ${n3(top + r)}V${n3(bot)}Z" fill="${m1}"/>`;
+      if (m2) b += `<path d="M${n3(x0 + i)} ${n3(bot)}V${n3(top + r)}A${n3(r - i)} ${n3(r - i)} 0 0 1 ${n3(x0 + s - i)} ${n3(top + r)}V${n3(bot)}" fill="none" stroke="${m2}" stroke-width="${n3(sw)}"/>`;
+      return { w: s + g, h: 1.4 * s + g, body: b };
+    }
+    case 'scallop': {
+      const r = s / 2, arc = (cx, cy) => `M${n3(cx - r)} ${n3(cy)}A${n3(r)} ${n3(r)} 0 0 0 ${n3(cx + r)} ${n3(cy)}`;
+      return { w: s, h: s, body: `<path d="${arc(0, 0)}${arc(r, r)}" fill="none" stroke="${m1}" stroke-width="${n3(sw)}"/>` };
+    }
+    case 'wave': {
+      const a = s * .3, row = 2 * a + g + sw, wave = (y, dx, col) =>
+        `<path d="M${n3(dx)} ${n3(y)}Q${n3(dx + s / 2)} ${n3(y - 2 * a)} ${n3(dx + s)} ${n3(y)}T${n3(dx + 2 * s)} ${n3(y)}" fill="none" stroke="${col}" stroke-width="${n3(sw)}" stroke-linecap="round"/>`;
+      if (!m2) return { w: 2 * s, h: row, body: wave(row / 2, 0, m1) };
+      return { w: 2 * s, h: 2 * row, body: wave(row / 2, 0, m1) + wave(row * 1.5, -s, m2) + wave(row * 1.5, s, m2) };
+    }
+    case 'logo': {
+      const L = patLogo();
+      const [lw0, lh0] = L ? logoDims(L) : [300, 100], k = 56 * pat.scale / Math.max(lw0, lh0), lw = lw0 * k, lh = lh0 * k;
+      const t = pat.logoMode === 'mapped' ? TREAT.colour : monoT(m1, ground);
+      const id = prefix + 'motif';
+      const def = logoElement(L, t, 0, 0, lw, lh, prefix + 'm-', id);
+      const cw = lw + g, ch = lh + g, use = (x, y) => `<use ${href(id)} x="${n3(x)}" y="${n3(y)}"/>`;
+      if (pat.layout === 'halfdrop') return { w: 2 * cw, h: ch, defs: def, body: use(g / 2, g / 2) + use(cw + g / 2, g / 2 + ch / 2) };
+      if (pat.layout === 'brick') return { w: cw, h: 2 * ch, defs: def, body: use(g / 2, g / 2) + use(g / 2 + cw / 2, ch + g / 2) };
+      return { w: cw, h: ch, defs: def, body: use(g / 2, g / 2) };
+    }
+  }
+}
+// The cell plus its eight neighbours, so shapes crossing an edge stay seamless once clipped.
+function wrapped(t){
+  let out = '';
+  for (const dy of [-t.h, 0, t.h]) for (const dx of [-t.w, 0, t.w])
+    out += dx || dy ? `<g transform="translate(${n3(dx)} ${n3(dy)})">${t.body}</g>` : t.body;
+  return out;
+}
+function patternDef(id, t, rot){
+  return (t.defs || '') + `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${n3(t.w)}" height="${n3(t.h)}"${rot ? ` patternTransform="rotate(${rot})"` : ''}>${wrapped(t)}</pattern>`;
+}
+function patternSVG(W, H){
+  const t = tileOf('cl-'), { ground } = patColours();
+  return `<svg xmlns="${SVGNS}" ${XL} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${patternDef('cl-pat', t, pat.rotation)}</defs>` +
+    `<rect width="${W}" height="${H}" fill="${ground}"/><rect width="${W}" height="${H}" fill="url(#cl-pat)"/></svg>`;
+}
+function tileSVG(){
+  const t = tileOf('cl-'), { ground } = patColours(), w = n3(t.w), h = n3(t.h);
+  return `<svg xmlns="${SVGNS}" ${XL} width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><defs>${t.defs || ''}<clipPath id="cl-tile"><rect width="${w}" height="${h}"/></clipPath></defs>` +
+    `<rect width="${w}" height="${h}" fill="${ground}"/><g clip-path="url(#cl-tile)">${wrapped(t)}</g></svg>`;
+}
+// Full pattern as plain shapes (no <pattern> fill), which Figma and Illustrator both import cleanly.
+function expandedSVG(W, H){
+  const t = tileOf('cl-'), { ground } = patColours(), r = pat.rotation * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+  const pts = [[0, 0], [W, 0], [0, H], [W, H]].map(([x, y]) => [x * c + y * s, -x * s + y * c]);
+  const us = pts.map(p => p[0]), vs = pts.map(p => p[1]);
+  const i0 = Math.floor(Math.min(...us) / t.w) - 1, i1 = Math.ceil(Math.max(...us) / t.w) + 1;
+  const j0 = Math.floor(Math.min(...vs) / t.h) - 1, j1 = Math.ceil(Math.max(...vs) / t.h) + 1;
+  if ((i1 - i0) * (j1 - j0) > 20000) return null;
+  let tiles = '';
+  for (let j = j0; j < j1; j++) for (let i = i0; i < i1; i++) tiles += `<g transform="translate(${n3(i * t.w)} ${n3(j * t.h)})">${t.body}</g>`;
+  return `<svg xmlns="${SVGNS}" ${XL} width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><defs>${t.defs || ''}<clipPath id="cl-clip"><rect width="${W}" height="${H}"/></clipPath></defs>` +
+    `<rect width="${W}" height="${H}" fill="${ground}"/><g clip-path="url(#cl-clip)"><g${pat.rotation ? ` transform="rotate(${pat.rotation})"` : ''}>${tiles}</g></g></svg>`;
+}
+
+/* ───────────── Mock-ups ───────────── */
+
+function mockLogo(){
+  if (pat.mockLogo === 'ph') return null;
+  return logos.find(l => String(l.id) === String(pat.mockLogo)) || logos[0] || null;
+}
+function patArea(x, y, w, h, rx, id){
+  // Translate so the repeat starts on a whole motif at the area's top-left corner.
+  return `<g transform="translate(${x} ${y})"><clipPath id="${id}"><rect width="${w}" height="${h}" rx="${rx}"/></clipPath>` +
+    `<g clip-path="url(#${id})"><rect width="${w}" height="${h}" fill="${patColours().ground}"/><rect width="${w}" height="${h}" fill="url(#pt)"/></g></g>`;
+}
+const lines = (x, y, ws, col, gap = 22, hgt = 9) => ws.map((w, i) => `<rect x="${x}" y="${y + i * gap}" width="${w}" height="${hgt}" rx="${hgt / 2}" fill="${col}"/>`).join('');
+const MOCKS = [
+  { k: 'card', label: 'Business card', W: 1200, H: 760, draw: L => {
+    const paper = roleHex('paper'), ink = roleHex('ink');
+    return patArea(90, 140, 480, 300, 14, 'c1') +
+      `<rect x="630" y="320" width="480" height="300" rx="14" fill="${paper}"/>` +
+      logoElement(L, TREAT.colour, 670, 360, 230, 80, 'a-') +
+      lines(670, 540, [170, 120], ink);
+  } },
+  { k: 'poster', label: 'Poster', W: 900, H: 1200, draw: L => {
+    const paper = roleHex('paper'), ink = roleHex('ink');
+    return `<rect x="150" y="100" width="600" height="848" fill="${paper}"/>` + patArea(150, 100, 600, 520, 0, 'c1') +
+      logoElement(L, TREAT.colour, 190, 660, 260, 90, 'a-') +
+      lines(190, 800, [320, 260, 290], ink) + `<rect x="190" y="896" width="64" height="6" fill="${roleHex('accent')}"/>`;
+  } },
+  { k: 'social', label: 'Social square', W: 1080, H: 1080, draw: L =>
+    patArea(0, 0, 1080, 1080, 0, 'c1') + `<rect x="280" y="280" width="520" height="520" rx="24" fill="${roleHex('paper')}"/>` +
+    logoElement(L, TREAT.colour, 340, 440, 400, 200, 'a-') },
+  { k: 'tote', label: 'Tote', W: 1000, H: 1100, draw: L => {
+    const bag = roleHex('paper'), ink = roleHex('ink');
+    return `<path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${ink}" stroke-width="24"/><path d="M380 330C380 140 620 140 620 330" fill="none" stroke="${bag}" stroke-width="19"/>` +
+      `<rect x="250" y="320" width="500" height="600" rx="10" fill="${bag}" stroke="${ink}" stroke-width="2.5"/>` +
+      patArea(330, 400, 340, 340, 6, 'c1') + logoElement(L, TREAT.colour, 330, 780, 340, 90, 'a-');
+  } },
+  { k: 'sign', label: 'Signage panel', W: 1400, H: 800, draw: L => {
+    const dom = roleHex('dominant'), paper = roleHex('paper');
+    return `<clipPath id="panel"><rect x="100" y="200" width="1200" height="400" rx="16"/></clipPath>` +
+      `<g clip-path="url(#panel)"><rect x="100" y="200" width="1200" height="400" fill="${dom}"/>` + patArea(840, 200, 460, 400, 0, 'c1') + `</g>` +
+      logoElement(L, monoT(paper, dom), 170, 320, 500, 160, 'a-') +
+      [[130, 230], [130, 570], [1270, 230], [1270, 570]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="${paper}" stroke="${roleHex('ink')}" stroke-width="2"/>`).join('');
+  } }
+];
+function mockSVG(m){
+  const t = tileOf('pm-');
+  return `<svg xmlns="${SVGNS}" ${XL} width="${m.W}" height="${m.H}" viewBox="0 0 ${m.W} ${m.H}"><defs>${patternDef('pt', t, pat.rotation)}</defs>` +
+    `<rect width="${m.W}" height="${m.H}" fill="${MOCK_SURFACE}"/>${m.draw(mockLogo())}</svg>`;
+}
+
+/* ───────────── Patterns: UI ───────────── */
+
+const roleSel = (k, cur, none) => `<select class="rolepick" data-pk="${k}">${(none ? ['none'] : []).concat(MAP_ROLES).map(r => opt(r, cur, r === 'none' ? 'None' : cap(r))).join('')}</select>`;
+function rangeCtl(k, label, min, max, step, unit, used){
+  return `<div class="ctl"><span class="label">${label}${used ? '' : ' · not used here'}</span><div class="row">
+    <input type="range" min="${min}" max="${max}" step="${step}" data-pk="${k}" value="${pat[k]}"${used ? '' : ' disabled'} aria-label="${label}"><span class="rangeval">${pat[k]}${unit}</span></div></div>`;
+}
+function renderPatternControls(){
+  const P = PATTERNS[pat.type], u = P.uses;
+  const svgOrRaster = logos;
+  let h = `<div class="ctl"><span class="label">Repeat</span><div class="seg" role="group" aria-label="Repeat">${Object.entries(PATTERNS).map(([k, p]) =>
+    `<button data-pt="${k}" aria-pressed="${pat.type === k}">${p.label}</button>`).join('')}</div></div>`;
+  if (pat.type === 'logo'){
+    if (!svgOrRaster.length) h += '<div class="ctl note"><b>Upload a logo above</b> to use it as the motif.</div>';
+    else h += `<div class="ctl"><span class="label">Motif</span><select class="rolepick" data-pk="logoId" style="max-width:100%">${logos.map(l => opt(String(l.id), String((patLogo() || {}).id), l.name)).join('')}</select></div>`;
+    h += `<div class="ctl"><span class="label">Layout</span><div class="seg inline mini" role="group">${Object.entries(LAYOUTS).map(([k, v]) => `<button data-pl="${k}" aria-pressed="${pat.layout === k}">${v}</button>`).join('')}</div></div>
+      <div class="ctl"><span class="label">Logo colour</span><div class="seg inline mini" role="group"><button data-pm="mono" aria-pressed="${pat.logoMode === 'mono'}">Motif role</button><button data-pm="mapped" aria-pressed="${pat.logoMode === 'mapped'}">Logo mapping</button></div></div>`;
+  }
+  h += rangeCtl('scale', 'Scale', .25, 4, .05, '×', true) +
+       rangeCtl('spacing', 'Spacing', 0, 120, 1, ' px', !!u.spacing) +
+       rangeCtl('rotation', 'Rotation', 0, 180, 1, '°', true) +
+       rangeCtl('weight', 'Stroke weight', .5, 16, .5, ' px', !!u.weight);
+  h += `<div class="ctl"><span class="label">Layers</span><div class="maplist">
+      <div class="maprow"><span class="dot" data-pchip="ground"></span><span>Ground</span>${roleSel('ground', pat.ground)}<span></span></div>
+      <div class="maprow"><span class="dot" data-pchip="motif"></span><span>Motif</span>${roleSel('motif', pat.motif)}<span></span></div>
+      ${u.motif2 ? `<div class="maprow"><span class="dot" data-pchip="motif2"></span><span>Motif 2</span>${roleSel('motif2', pat.motif2, true)}<span></span></div>` : ''}
+    </div>${pat.type === 'logo' && pat.logoMode === 'mapped' ? '<div class="note">Logo mapping uses the colours set on the logo card, so the motif role is ignored.</div>' : ''}</div>`;
+  $('patCtl').innerHTML = h;
+  $('mockLogo').innerHTML = opt('auto', pat.mockLogo, logos.length ? 'First logo' : 'Placeholder mark') + opt('ph', pat.mockLogo, 'Placeholder mark') +
+    logos.map(l => opt(String(l.id), String(pat.mockLogo), l.name)).join('');
+  $('fullSize').innerHTML = Object.entries(FULL_SIZES).map(([k, v]) => opt(k, pat.fullSize, v)).join('');
+  drawPatterns();
+}
+let patRaf = 0;
+function drawPatterns(){
+  if (patRaf) return;
+  patRaf = requestAnimationFrame(() => {
+    patRaf = 0;
+    $('patImg').src = svgURL(patternSVG(1200, 640));
+    const t = tileOf('cl-');
+    $('tileImg').src = svgURL(tileSVG());
+    $('tileInfo').textContent = `Tile · ${n3(t.w)} × ${n3(t.h)} px${pat.rotation ? ' · unrotated' : ''}`;
+    document.querySelectorAll('[data-pchip]').forEach(n => {
+      const r = pat[n.dataset.pchip]; n.style.background = r === 'none' ? 'transparent' : roleHex(r);
+    });
+    $('mockups').querySelectorAll('.mock').forEach(el => { el.querySelector('img').src = svgURL(mockSVG(MOCKS.find(m => m.k === el.dataset.m))); });
+    const L = patLogo(), rasterMotif = pat.type === 'logo' && L && L.kind === 'raster';
+    $('patSvgBtn').disabled = $('tileSvgBtn').disabled = !!rasterMotif;
+    $('patNote').textContent = rasterMotif ? 'A bitmap motif exports as PNG only. Upload the SVG for vector output.' : 'SVG exports are plain shapes, ready to edit in Figma or Illustrator.';
+  });
+}
+
+async function svgToPNG(svg, W, H, name){
+  const img = new Image(); img.src = svgURL(svg); await img.decode();
+  const c = canvasOf(W, H); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  download(name, blob, 'image/png');
+}
+const patName = () => 'pattern-' + (pat.type === 'logo' ? 'motif-' + pat.layout : pat.type);
+const XMLHEAD = '<?xml version="1.0" encoding="UTF-8"?>\n';
+
+$('patCtl').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.pt){ pat.type = b.dataset.pt; const m2 = PATTERNS[pat.type].m2; if (m2) pat.motif2 = m2; }
+  else if (b.dataset.pl) pat.layout = b.dataset.pl;
+  else if (b.dataset.pm) pat.logoMode = b.dataset.pm;
+  else return;
+  renderPatternControls();
+});
+$('patCtl').addEventListener('input', e => {
+  const k = e.target.dataset.pk; if (!k || e.target.type !== 'range') return;
+  pat[k] = +e.target.value;
+  e.target.parentNode.querySelector('.rangeval').textContent = e.target.value + ({ scale: '×', spacing: ' px', rotation: '°', weight: ' px' })[k];
+  drawPatterns();
+});
+$('patCtl').addEventListener('change', e => {
+  const k = e.target.dataset.pk; if (!k || e.target.type === 'range') return;
+  pat[k] = k === 'logoId' ? +e.target.value : e.target.value;
+  drawPatterns();
+});
+$('mockLogo').addEventListener('change', e => { pat.mockLogo = e.target.value; drawPatterns(); });
+$('fullSize').addEventListener('change', e => { pat.fullSize = e.target.value; });
+$('tileSvgBtn').addEventListener('click', () => download(patName() + '-tile.svg', XMLHEAD + tileSVG(), 'image/svg+xml'));
+$('tilePngBtn').addEventListener('click', () => { const t = tileOf('cl-'); svgToPNG(tileSVG(), t.w * 2, t.h * 2, patName() + '-tile@2x.png'); });
+$('patSvgBtn').addEventListener('click', () => {
+  const [W, H] = pat.fullSize.split('x').map(Number);
+  let s = expandedSVG(W, H);
+  if (!s){ s = patternSVG(W, H); toast('Very dense pattern, so this SVG uses a pattern fill'); }
+  download(`${patName()}-${W}x${H}.svg`, XMLHEAD + s, 'image/svg+xml');
+});
+$('patPngBtn').addEventListener('click', () => {
+  const [W, H] = pat.fullSize.split('x').map(Number);
+  svgToPNG(patternSVG(W, H), W, H, `${patName()}-${W}x${H}.png`).catch(err => toast('PNG export failed: ' + err.message));
+});
+$('mockups').innerHTML = MOCKS.map(m => `<div class="mock" data-m="${m.k}"><img alt="${m.label} mock-up"><div class="mockhead"><span>${m.label}</span><button class="btn ghost" data-mpng="${m.k}">PNG</button></div></div>`).join('');
+$('mockups').addEventListener('click', e => {
+  const b = e.target.closest('[data-mpng]'); if (!b) return;
+  const m = MOCKS.find(x => x.k === b.dataset.mpng);
+  svgToPNG(mockSVG(m), m.W * 2, m.H * 2, `mockup-${m.k}@2x.png`).catch(err => toast('PNG export failed: ' + err.message));
+});
+
+/* ───────────── Accessibility ───────────── */
+
+// Machado, Oliveira & Fernandes (2009), severity 1.0, applied in linear RGB.
+const VISION = {
+  normal:  { label: 'Normal',       short: 'Normal', m: null },
+  protan:  { label: 'Protanopia',   short: 'Protan', m: [[0.152286, 1.052583, -0.204868], [0.114503, 0.786281, 0.099216], [-0.003882, -0.048116, 1.051998]] },
+  deutan:  { label: 'Deuteranopia', short: 'Deutan', m: [[0.367322, 0.860646, -0.227968], [0.280085, 0.672501, 0.047413], [-0.011820, 0.042940, 0.968881]] },
+  tritan:  { label: 'Tritanopia',   short: 'Tritan', m: [[1.255528, -0.076749, -0.178779], [-0.078411, 0.930809, 0.147602], [0.004733, 0.691367, 0.303900]] },
+  grey:    { label: 'Greyscale',    short: 'Grey',   m: [[0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722], [0.2126, 0.7152, 0.0722]] }
+};
+let vision = 'normal';
+
+function relLum(hex){ const [r, g, b] = hexToRgb(hex).map(v => toLin(v / 255)); return .2126 * r + .7152 * g + .0722 * b; }
+function contrast(a, b){ const x = relLum(a), y = relLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+function grade(r){ return r >= 4.5 ? 'AA' : r >= 3 ? 'AA large' : 'Fail'; }
+function simulate(hex, mode){
+  const m = VISION[mode].m; if (!m) return hex;
+  const v = hexToRgb(hex).map(c => toLin(c / 255));
+  return rgbToHex(...m.map(row => toGam(clamp(row[0] * v[0] + row[1] * v[1] + row[2] * v[2], 0, 1)) * 255));
+}
+function labDist(a, b){
+  const lab = h => linToOklab(...hexToRgb(h).map(c => toLin(c / 255)));
+  const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
+}
+const CLOSE = 0.05;   // OKLab distance under which two colours read as the same at a glance
+
+// Lowest contrast between a logo's visible colours and the ground in one treatment.
+function logoContrast(L, t){
+  const bg = t.bg(); let cols;
+  if (L.kind === 'svg'){
+    cols = t.k === 'colour'
+      ? L.colours.filter(c => L.map[c.hex] !== 'paper').map(c => svgColour(L, c.hex, t))
+      : L.colours.some(c => L.map[c.hex] !== 'paper') ? [t.fg()] : [];
+  } else {
+    if (t.k === 'colour' && L.keepOriginal) return null;
+    cols = t.k === 'colour' ? [roleHex(L.markRole)].concat(L.split.on ? [roleHex(L.wordRole)] : []) : [t.fg()];
+  }
+  if (!cols.length) return null;
+  let min = Infinity, worst = null;
+  for (const c of cols){ const r = contrast(c, bg); if (r < min){ min = r; worst = c; } }
+  return { ratio: min, colour: worst };
+}
+const fmtRatio = r => (Math.floor(r * 10) / 10).toFixed(1) + ':1';
+function warnText(L, t){
+  const c = logoContrast(L, t);
+  return c && c.ratio < 3 ? `Below 3:1 · ${c.colour} at ${fmtRatio(c.ratio)}` : '';
+}
+
+function renderAccess(){
+  const sw = state.swatches;
+  // Contrast grid: rows are foreground, columns are background.
+  let g = `<div class="cg" style="grid-template-columns:136px repeat(${sw.length},minmax(92px,1fr))"><div class="cgcorner"><span class="label" style="margin:0">Text ↓ on →</span></div>`;
+  g += sw.map(s => `<div class="cghead"><span class="dot" style="background:${s.hex}"></span><span>${esc(cap(s.role))}</span></div>`).join('');
+  for (const f of sw){
+    g += `<div class="cgrow"><span class="dot" style="background:${f.hex}"></span><span>${esc(cap(f.role))}</span></div>`;
+    for (const b of sw){
+      if (f === b){ g += '<div class="cgcell same"></div>'; continue; }
+      const r = contrast(f.hex, b.hex), gr = grade(r);
+      g += `<div class="cgcell" title="${esc(cap(f.role))} ${f.hex} on ${esc(cap(b.role))} ${b.hex}: ${r.toFixed(2)}:1">
+        <div class="cgsample" style="background:${b.hex};color:${f.hex}">Aa</div>
+        <div class="cgval"><span>${fmtRatio(r)}</span><span class="badge ${gr === 'AA' ? 'pass' : gr === 'Fail' ? 'fail' : 'large'}">${gr}</span></div></div>`;
+    }
+  }
+  $('contrast').innerHTML = g + '</div>';
+
+  // Colour vision: the palette under each condition, with pairs that collapse together.
+  $('vision').innerHTML = Object.entries(VISION).map(([k, v]) => {
+    const close = [];
+    for (let i = 0; i < sw.length; i++) for (let j = i + 1; j < sw.length; j++){
+      const a = sw[i], b = sw[j], d = labDist(simulate(a.hex, k), simulate(b.hex, k));
+      if (d < CLOSE && (k === 'normal' || labDist(a.hex, b.hex) >= CLOSE)) close.push(`${cap(a.role)} and ${cap(b.role)}`);
+    }
+    return `<div class="vrow"><div class="vname">${v.label}</div>
+      <div class="vstrip">${sw.map(s => `<span style="background:${simulate(s.hex, k)}" title="${esc(cap(s.role))}"></span>`).join('')}</div>
+      <div class="vnote">${close.length ? '<b>Hard to tell apart:</b> ' + close.join(', ') : 'All roles stay distinct'}</div></div>`;
+  }).join('');
+}
+
+function setVision(k){
+  vision = k;
+  const f = VISION[k].m ? `url(#cv-${k})` : '';
+  // Everything visual takes the filter except the colour vision rows, which are already simulated.
+  document.querySelectorAll('.palette, .canvas > .section, .cgwrap').forEach(el => {
+    el.style.filter = el.contains($('vision')) ? '' : f;
+  });
+  wheel.style.filter = f;
+  $('visionSeg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === k));
+  $('visionNote').textContent = k === 'normal' ? 'Simulates colour vision across the workspace. Exports are unaffected.' : `Showing ${VISION[k].label.toLowerCase()}. Exports are unaffected.`;
+}
+$('visionSeg').innerHTML = Object.entries(VISION).map(([k, v]) => `<button data-v="${k}" title="${v.label}" aria-pressed="${k === vision}">${v.short}</button>`).join('');
+$('visionSeg').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (b) setVision(b.dataset.v); });
+// Build the SVG filters from the same matrices the JS simulation uses.
+$('cvFilters').innerHTML = Object.entries(VISION).filter(([, v]) => v.m).map(([k, v]) =>
+  `<filter id="cv-${k}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${v.m.map(r => r.join(' ') + ' 0 0').join(' ')} 0 0 0 1 0"/></filter>`).join('');
+setVision('normal');
+
+// Read-only hooks for testing in the console
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision };
+
+regenerate(); renderPatternControls(); render();
+</script>
+</body>
+</html>
