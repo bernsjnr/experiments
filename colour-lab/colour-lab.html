@@ -225,6 +225,68 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 .kbd{font:700 10px/1 var(--text);letter-spacing:.12em;text-transform:uppercase;border:1px solid currentColor;border-radius:6px;padding:4px 6px}
 #visionSeg button{padding:0 2px;font-size:12px}
 
+/* Logo on passing pairs */
+.passgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.passtile{margin:0;display:grid;gap:7px}
+.passtile img{display:block;width:100%;height:auto;border-radius:var(--r);outline:1px solid var(--edge);outline-offset:-1px}
+.passtile figcaption{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px}
+
+/* PDF report: printed on A4, always light, whatever the screen theme */
+#report{display:none;--fg:#1A1A1A;--bg:#FFFFFF;--line:#1A1A1A;--panel:#F3F1EC;--edge:rgba(26,26,26,.14);color:#1A1A1A;background:#FFFFFF}
+@media print{
+  @page{size:A4;margin:0}
+  html,body{background:#FFFFFF !important}
+  body > *:not(#report){display:none !important}
+  #report{display:block}
+  #report *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+}
+.rp{width:210mm;height:297mm;padding:18mm 18mm 0;position:relative;overflow:hidden;background:#FFFFFF;break-after:page;page-break-after:always}
+.rp:last-child{break-after:auto;page-break-after:auto}
+.rp-cover{background:#080CDF;color:#FFFFFF;padding:18mm}
+.rp-cover .wm{font-size:12pt}
+.rp-cover h1{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;text-transform:uppercase;font-size:60pt;line-height:.92;margin:78mm 0 10mm}
+.rp-cname{font:700 20pt/1.2 var(--display)}
+.rp-meta{position:absolute;left:18mm;bottom:18mm;font:700 8pt/1.9 var(--text);letter-spacing:.16em;text-transform:uppercase}
+.rp-h{font-family:var(--title);font-weight:700;font-variation-settings:"wdth" 130,"wght" 700;text-transform:uppercase;font-size:22pt;line-height:1;margin:0 0 3mm}
+.rp-sub{font-size:9pt;line-height:1.5;margin:0 0 8mm;max-width:150mm}
+.rp-foot{position:absolute;left:18mm;right:18mm;bottom:10mm;display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #1A1A1A;padding-top:3mm;font:700 7pt/1 var(--text);letter-spacing:.16em;text-transform:uppercase}
+.rp-foot .wm{font-size:8pt;letter-spacing:0}
+.rp-sw{display:grid;grid-template-columns:repeat(3,1fr);gap:7mm 6mm}
+.rp-chip{height:32mm;border-radius:3mm;box-shadow:inset 0 0 0 .3mm rgba(26,26,26,.18)}
+.rp-role{font:700 7pt/1 var(--text);letter-spacing:.16em;text-transform:uppercase;margin:3mm 0 1.5mm}
+.rp-name{font:700 11pt/1.2 var(--display)}
+.rp-hex{font:700 13pt/1.2 var(--text);letter-spacing:.02em;margin:1mm 0 1.5mm}
+.rp-vals{display:grid;grid-template-columns:auto 1fr;gap:0 3mm;font-size:8pt;line-height:1.55}
+.rp-prop{display:flex;height:12mm;border-radius:3mm;overflow:hidden;margin-top:9mm}
+.rp-note{font-size:8pt;line-height:1.5;margin:6mm 0 0}
+.rp-pairs{display:grid;grid-template-columns:1fr 1fr;gap:4mm 8mm}
+.rp-pair{display:grid;grid-template-columns:36mm 1fr;gap:4mm;align-items:center}
+.rp-sample{height:17mm;border-radius:2.5mm;display:flex;align-items:center;padding:0 4mm;font:700 13pt/1 var(--display);box-shadow:inset 0 0 0 .3mm rgba(26,26,26,.18)}
+.rp-pname{font:700 10pt/1.25 var(--display)}
+.rp-small{font-size:8pt;line-height:1.5}
+.rp-badge{display:inline-block;font:700 6.5pt/1 var(--text);letter-spacing:.12em;text-transform:uppercase;padding:1mm 1.5mm;border:.3mm solid #1A1A1A;border-radius:1.5mm;margin-left:1mm}
+.rp-badge.pass{background:#1A1A1A;color:#FFFFFF}
+.rp-grid{border-collapse:collapse;width:100%;table-layout:fixed;font-size:8.5pt}
+.rp-grid th{font:700 7pt/1.2 var(--text);letter-spacing:.1em;text-transform:uppercase;text-align:left;padding:1.5mm;vertical-align:middle}
+.rp-grid td{padding:2mm;vertical-align:top;border:.2mm solid #D6D2C8}
+.rp-grid td.rp-same{background:#F3F1EC}
+.rp-dot{display:inline-block;width:3mm;height:3mm;border-radius:.8mm;margin-right:1.5mm;vertical-align:-.5mm;box-shadow:inset 0 0 0 .2mm rgba(26,26,26,.25)}
+.rp-cell{height:17mm;border-radius:2mm;display:grid;place-items:center;font:700 14pt/1 var(--display);margin-bottom:1.5mm;box-shadow:inset 0 0 0 .2mm rgba(26,26,26,.15)}
+.rp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm 5mm}
+.rp-tile{margin:0}
+.rp-tile img{display:block;width:100%;height:auto;border-radius:3mm;outline:.3mm solid rgba(26,26,26,.15);outline-offset:-.3mm}
+.rp-cap{display:flex;justify-content:space-between;gap:2mm;font-size:7.5pt;line-height:1.4;margin-top:1.5mm}
+.rp-vision{border-top:1px solid #1A1A1A}
+.rp-vrow{display:grid;grid-template-columns:32mm 1fr;gap:2mm 6mm;padding:5mm 0;border-bottom:1px solid #1A1A1A;align-items:center}
+.rp-vrow .rp-small{grid-column:2}
+.rp-vstrip{display:flex;height:12mm;border-radius:2mm;overflow:hidden}
+.rp-vstrip span{flex:1}
+.rp-pattern{display:block;width:100%;height:auto;border-radius:3mm}
+.rp-mocks{display:grid;grid-template-columns:repeat(3,1fr);gap:6mm 5mm;margin-top:8mm}
+.rp-mocks figure{margin:0}
+.rp-mockbox{height:48mm;border-radius:3mm;background:#E7E5E0;display:grid;place-items:center;overflow:hidden}
+.rp-mockbox img{max-width:100%;max-height:100%;display:block}
+
 /* Toast and fallback */
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 16px;border-radius:var(--r);font-size:13px;opacity:0;pointer-events:none;transition:opacity var(--ease);z-index:20}
 .toast.on{opacity:1}
@@ -376,6 +438,8 @@ input[type=range]{width:100%;accent-color:var(--fg)}
           <button id="copySvgBtn" class="btn">Copy SVG swatches</button>
           <button id="aseBtn" class="btn">.ase</button>
           <button id="jsonBtn" class="btn">.json</button>
+          <button id="savePalBtn" class="btn">Save</button>
+          <button id="pdfBtn" class="btn">Export PDF</button>
           <button id="importBtn" class="btn ghost">Import .json</button>
           <input id="importFile" type="file" accept=".json,application/json" class="hidden">
         </div>
@@ -458,6 +522,11 @@ input[type=range]{width:100%;accent-color:var(--fg)}
           <span class="secnote">WCAG contrast: AA needs 4.5:1, AA large and logos need 3:1.</span>
         </div>
         <div class="cgwrap"><div id="contrast"></div></div>
+        <div class="subhead"><span class="label">Logo on passing pairs</span>
+          <div class="row" style="flex-wrap:wrap"><select id="passLogo" class="rolepick" style="max-width:200px" aria-label="Logo"></select>
+          <div id="passSeg" class="seg inline mini" role="group" aria-label="Minimum contrast"></div></div></div>
+        <div id="passNote" class="note" style="margin:0 0 12px"></div>
+        <div id="passGrid" class="passgrid"></div>
         <div class="subhead"><span class="label">Colour vision</span></div>
         <div id="vision" class="vision"></div>
         <div class="note" style="margin-top:14px">CMYK values in this tool are approximate conversions from RGB. Press proofing needs a proper ICC conversion for the stock and press.</div>
@@ -467,6 +536,7 @@ input[type=range]{width:100%;accent-color:var(--fg)}
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs id="cvFilters"></defs></svg>
+<div id="report" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="fallback" class="fallback" role="dialog" aria-label="Copy manually">
   <p>Clipboard access is blocked here. The text is selected: press <b>⌘C</b> or <b>Ctrl+C</b>.</p>
@@ -1667,11 +1737,7 @@ $('savedList').addEventListener('click', e => {
   const p = pre ? PRESETS[+pre.dataset.preset] : own ? state.own[+own.dataset.own] : null;
   if (p) loadPalette(p.name, p.sw.map(([role, hex, locked]) => ({ role, hex, locked })));
 });
-$('saveBtn').addEventListener('click', () => {
-  const name = $('saveName').value.trim() || paletteName();
-  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex]) });
-  writeStore(STORE_KEY, state.own); $('saveName').value = ''; renderSaved(); toast('Saved ' + name);
-});
+$('saveBtn').addEventListener('click', () => { saveCurrent($('saveName').value); $('saveName').value = ''; });
 $('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
 
 /* ───────────── Events: logos ───────────── */
@@ -1977,6 +2043,7 @@ function renderPatternControls(){
   $('mockLogo').innerHTML = opt('auto', pat.mockLogo, logos.length ? 'First logo' : 'Placeholder mark') + opt('ph', pat.mockLogo, 'Placeholder mark') +
     logos.map(l => opt(String(l.id), String(pat.mockLogo), l.name)).join('');
   $('fullSize').innerHTML = Object.entries(FULL_SIZES).map(([k, v]) => opt(k, pat.fullSize, v)).join('');
+  if (typeof renderPassControls === 'function') renderPassControls();
   drawPatterns();
 }
 let patRaf = 0;
@@ -2061,7 +2128,7 @@ let vision = 'normal';
 
 function relLum(hex){ const [r, g, b] = hexToRgb(hex).map(v => toLin(v / 255)); return .2126 * r + .7152 * g + .0722 * b; }
 function contrast(a, b){ const x = relLum(a), y = relLum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
-function grade(r){ return r >= 4.5 ? 'AA' : r >= 3 ? 'AA large' : 'Fail'; }
+function grade(r){ return r >= 7 ? 'AAA' : r >= 4.5 ? 'AA' : r >= 3 ? 'AA large' : 'Fail'; }
 function simulate(hex, mode){
   const m = VISION[mode].m; if (!m) return hex;
   const v = hexToRgb(hex).map(c => toLin(c / 255));
@@ -2107,7 +2174,7 @@ function renderAccess(){
       const r = contrast(f.hex, b.hex), gr = grade(r);
       g += `<div class="cgcell" title="${esc(cap(f.role))} ${f.hex} on ${esc(cap(b.role))} ${b.hex}: ${r.toFixed(2)}:1">
         <div class="cgsample" style="background:${b.hex};color:${f.hex}">Aa</div>
-        <div class="cgval"><span>${fmtRatio(r)}</span><span class="badge ${gr === 'AA' ? 'pass' : gr === 'Fail' ? 'fail' : 'large'}">${gr}</span></div></div>`;
+        <div class="cgval"><span>${fmtRatio(r)}</span><span class="badge ${gr === 'AA' || gr === 'AAA' ? 'pass' : gr === 'Fail' ? 'fail' : 'large'}">${gr}</span></div></div>`;
     }
   }
   $('contrast').innerHTML = g + '</div>';
@@ -2123,6 +2190,7 @@ function renderAccess(){
       <div class="vstrip">${sw.map(s => `<span style="background:${simulate(s.hex, k)}" title="${esc(cap(s.role))}"></span>`).join('')}</div>
       <div class="vnote">${close.length ? '<b>Hard to tell apart:</b> ' + close.join(', ') : 'All roles stay distinct'}</div></div>`;
   }).join('');
+  drawPass();
 }
 
 function setVision(k){
@@ -2143,8 +2211,162 @@ $('cvFilters').innerHTML = Object.entries(VISION).filter(([, v]) => v.m).map(([k
   `<filter id="cv-${k}" color-interpolation-filters="linearRGB"><feColorMatrix type="matrix" values="${v.m.map(r => r.join(' ') + ' 0 0').join(' ')} 0 0 0 1 0"/></filter>`).join('');
 setVision('normal');
 
+/* ───────────── Logo on passing pairs ───────────── */
+
+const PASS_LEVELS = { 7: 'AAA only', 4.5: 'AA and above', 3: '3:1 graphics' };
+let passMin = 4.5, passLogo = 'auto';
+
+// Every ordered foreground/background pair from the palette at or above a contrast ratio, best first.
+function passingPairs(min){
+  const out = [], sw = state.swatches;
+  for (const f of sw) for (const b of sw){
+    if (f === b || f.hex === b.hex) continue;
+    const r = contrast(f.hex, b.hex);
+    if (r >= min) out.push({ f, b, ratio: r, grade: grade(r) });
+  }
+  return out.sort((x, y) => y.ratio - x.ratio);
+}
+function chosenPassLogo(){
+  if (passLogo === 'ph') return null;
+  return logos.find(l => String(l.id) === String(passLogo)) || logos[0] || null;
+}
+// A logo set in one colour on one ground, as a standalone SVG.
+function pairSVG(L, fg, bg){
+  return `<svg xmlns="${SVGNS}" ${XL} width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="${bg}"/>` +
+    logoElement(L, monoT(fg, bg), 45, 45, 210, 110, 'pp-') + '</svg>';
+}
+function renderPassControls(){
+  $('passLogo').innerHTML = opt('auto', passLogo, logos.length ? 'First logo' : 'Placeholder mark') + opt('ph', passLogo, 'Placeholder mark') +
+    logos.map(l => opt(String(l.id), String(passLogo), l.name)).join('');
+  $('passSeg').innerHTML = Object.entries(PASS_LEVELS).map(([k, v]) => `<button data-pass="${k}" aria-pressed="${+k === passMin}">${v}</button>`).join('');
+  drawPass();
+}
+let passRaf = 0;
+function drawPass(){
+  if (passRaf) return;
+  passRaf = requestAnimationFrame(() => {
+    passRaf = 0;
+    const L = chosenPassLogo(), pairs = passingPairs(passMin);
+    const total = state.swatches.length * (state.swatches.length - 1);
+    $('passNote').textContent = `${pairs.length} of ${total} pairings reach ${passMin}:1.` + (L ? '' : ' Upload a logo above to see your own mark here.');
+    $('passGrid').innerHTML = pairs.map(p => `<figure class="passtile"><img alt="${esc(cap(p.f.role))} on ${esc(cap(p.b.role))}" src="${svgURL(pairSVG(L, p.f.hex, p.b.hex))}">
+      <figcaption><span>${esc(cap(p.f.role))} on ${esc(cap(p.b.role))}</span><span>${fmtRatio(p.ratio)} <span class="badge pass">${p.grade}</span></span></figcaption></figure>`).join('') ||
+      '<div class="note">No pairings in this palette reach that level. Try a lighter paper or a darker ink.</div>';
+  });
+}
+$('passSeg').addEventListener('click', e => { const b = e.target.closest('[data-pass]'); if (!b){ return; } passMin = +b.dataset.pass; renderPassControls(); drawPass(); });
+$('passLogo').addEventListener('change', e => { passLogo = e.target.value; drawPass(); });
+
+/* ───────────── Save and PDF report ───────────── */
+
+function saveCurrent(name){
+  name = (name || '').trim() || paletteName();
+  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex]) });
+  writeStore(STORE_KEY, state.own); renderSaved(); toast('Saved ' + name);
+}
+
+const chunk = (list, n) => { const out = []; for (let i = 0; i < list.length; i += n) out.push(list.slice(i, i + n)); return out; };
+function reportFoot(name, n){
+  return `<div class="rp-foot"><span class="wm"><span class="b">Berns</span><span class="s">Studios</span></span><span>Colour Lab · ${esc(name)}</span><span>${String(n).padStart(2, '0')}</span></div>`;
+}
+function buildReport(){
+  const name = paletteName(), sw = state.swatches, pages = [];
+  const date = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const isSaved = state.harmony === 'saved';
+  const hLabel = isSaved ? 'Saved palette' : HARMONIES[state.harmony].label;
+  const H0 = hexToOklch(state.base).H;
+  const angles = isSaved ? '' : state.harmony === 'monochromatic' ? `H ${H0.toFixed(1)}°` :
+    HARMONIES[state.harmony].offsets(state.spread).map(o => normH(H0 + o).toFixed(1) + '°').join(' · ');
+  const page = (title, sub, body) => ({ title, sub, body });
+
+  // Palette
+  pages.push(page('Palette', `${hLabel}${angles ? ' · ' + angles : ''} · ${cap(state.chroma)} chroma · base ${state.base}`,
+    `<div class="rp-sw">${sw.map(s => { const o = hexToOklch(s.hex), [r, g, b] = hexToRgb(s.hex), [c, m, y, k] = cmyk(s.hex);
+      return `<div><div class="rp-chip" style="background:${s.hex}"></div><div class="rp-role">${esc(cap(s.role))}${s.locked ? ' · locked' : ''}</div>
+        <div class="rp-name">${esc(colourName(s.hex))}</div><div class="rp-hex">${s.hex}</div>
+        <div class="rp-vals"><b>RGB</b><span>${r} ${g} ${b}</span><b>CMYK≈</b><span>${c} ${m} ${y} ${k}</span><b>OKLCH</b><span>${o.L.toFixed(2)} ${o.C.toFixed(3)} ${o.H.toFixed(1)}°</span></div></div>`; }).join('')}</div>
+     ${sw.length <= 6 ? `<div class="rp-prop"><span style="flex:6;background:${roleHex('dominant')}"></span><span style="flex:3;background:${roleHex('secondary')}"></span><span style="flex:1;background:${roleHex('accent')}"></span></div><div class="rp-cap"><span>Proportion: dominant 60, secondary 30, accent 10</span></div>` : ''}
+     <p class="rp-note">CMYK values are approximate conversions from RGB. Press proofing needs a proper ICC conversion for the stock and press.</p>`));
+
+  // Accessible pairs
+  const pairs = passingPairs(3);
+  const pairRow = p => `<div class="rp-pair"><div class="rp-sample" style="background:${p.b.hex};color:${p.f.hex}">Aa Sample</div>
+      <div><div class="rp-pname">${esc(cap(p.f.role))} on ${esc(cap(p.b.role))}</div><div class="rp-small">${p.f.hex} on ${p.b.hex}</div>
+      <div class="rp-small"><b>${fmtRatio(p.ratio)}</b> <span class="rp-badge${p.ratio >= 4.5 ? ' pass' : ''}">${p.grade}</span></div></div></div>`;
+  const pairPages = chunk(pairs, 20);
+  if (!pairPages.length) pages.push(page('Accessible pairs', 'No pairings reach 3:1.', ''));
+  pairPages.forEach((list, i) => pages.push(page(i ? 'Accessible pairs, continued' : 'Accessible pairs',
+    `${pairs.filter(p => p.ratio >= 7).length} AAA, ${pairs.filter(p => p.ratio >= 4.5 && p.ratio < 7).length} AA, ${pairs.filter(p => p.ratio < 4.5).length} AA large or graphics only. AAA is 7:1, AA is 4.5:1, AA large and logos 3:1.`,
+    `<div class="rp-pairs">${list.map(pairRow).join('')}</div>`)));
+
+  // Contrast grid
+  pages.push(page('Contrast grid', 'Text colour down the side, background across the top. Ratios rounded down.',
+    `<table class="rp-grid"><tr><th></th>${sw.map(s => `<th><span class="rp-dot" style="background:${s.hex}"></span>${esc(cap(s.role))}</th>`).join('')}</tr>
+      ${sw.map(f => `<tr><th><span class="rp-dot" style="background:${f.hex}"></span>${esc(cap(f.role))}</th>${sw.map(b => {
+        if (f === b) return '<td class="rp-same"></td>';
+        const r = contrast(f.hex, b.hex);
+        return `<td><div class="rp-cell" style="background:${b.hex};color:${f.hex}">Aa</div><div class="rp-small">${fmtRatio(r)} ${grade(r)}</div></td>`; }).join('')}</tr>`).join('')}</table>`));
+
+  // Logos
+  const tile = (src, a, b) => `<figure class="rp-tile"><img src="${src}" alt=""><figcaption class="rp-cap"><span>${a}</span><span>${b}</span></figcaption></figure>`;
+  const logoList = logos.length ? logos : [null];
+  for (const L of logoList){
+    const lname = L ? L.name : 'Placeholder mark';
+    if (L){
+      const treat = TREATS.map(t => {
+        const c = logoContrast(L, t), svg = `<svg xmlns="${SVGNS}" ${XL} width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="${t.bg()}"/>` +
+          logoElement(L, t.k === 'colour' ? TREAT.colour : monoT(t.fg(), t.bg()), 45, 45, 210, 110, 'rt-') + '</svg>';
+        return tile(svgURL(svg), esc(t.label), c ? (c.ratio < 3 ? `<b>Below 3:1 · ${fmtRatio(c.ratio)}</b>` : fmtRatio(c.ratio)) : '');
+      });
+      pages.push(page('Logo · ' + lname, 'The six standard treatments. Logos need at least 3:1 against their ground.', `<div class="rp-tiles">${treat.join('')}</div>`));
+    }
+    const ok = passingPairs(4.5);
+    const okPages = chunk(ok, 12);
+    if (!okPages.length) pages.push(page('Logo on AA pairs · ' + lname, 'No pairings in this palette reach 4.5:1.', ''));
+    okPages.forEach((list, i) => pages.push(page(`Logo on AA pairs${i ? ', continued' : ''} · ${lname}`,
+      `Every pairing at 4.5:1 or above (${ok.length} in total), set in one colour.`,
+      `<div class="rp-tiles">${list.map(p => tile(svgURL(pairSVG(L, p.f.hex, p.b.hex)), `${esc(cap(p.f.role))} on ${esc(cap(p.b.role))}`, `${fmtRatio(p.ratio)} ${p.grade}`)).join('')}</div>`)));
+  }
+
+  // Colour vision
+  pages.push(page('Colour vision', 'Simulated with the Machado (2009) colour-blindness matrices. Pairs that read as the same colour are named.',
+    `<div class="rp-vision">${Object.entries(VISION).map(([k, v]) => {
+      const close = [];
+      for (let i = 0; i < sw.length; i++) for (let j = i + 1; j < sw.length; j++){
+        const a = sw[i], b = sw[j];
+        if (labDist(simulate(a.hex, k), simulate(b.hex, k)) < CLOSE && (k === 'normal' || labDist(a.hex, b.hex) >= CLOSE)) close.push(`${cap(a.role)} and ${cap(b.role)}`);
+      }
+      return `<div class="rp-vrow"><div class="rp-pname">${v.label}</div><div class="rp-vstrip">${sw.map(s => `<span style="background:${simulate(s.hex, k)}"></span>`).join('')}</div>
+        <div class="rp-small">${close.length ? '<b>Hard to tell apart:</b> ' + esc(close.join(', ')) : 'All roles stay distinct'}</div></div>`; }).join('')}</div>`));
+
+  // Applications
+  pages.push(page('Applications', `${PATTERNS[pat.type].label} pattern${pat.type === 'logo' ? ', ' + LAYOUTS[pat.layout].toLowerCase() : ''} and mock-ups from this palette.`,
+    `<img class="rp-pattern" src="${svgURL(patternSVG(1200, 560))}" alt="">
+     <div class="rp-mocks">${MOCKS.map(m => `<figure><div class="rp-mockbox"><img src="${svgURL(mockSVG(m))}" alt=""></div><figcaption class="rp-cap"><span>${m.label}</span></figcaption></figure>`).join('')}</div>`));
+
+  const cover = `<section class="rp rp-cover"><span class="wm"><span class="b">Berns</span><span class="s">Studios</span></span>
+    <h1>Colour<br>report</h1><div class="rp-cname">${esc(name)}</div>
+    <div class="rp-meta">${esc(hLabel)} · ${sw.length} colours<br>${esc(date)}</div></section>`;
+  return cover + pages.map((p, i) => `<section class="rp"><h2 class="rp-h">${esc(p.title)}</h2><p class="rp-sub">${esc(p.sub)}</p>${p.body}${reportFoot(name, i + 2)}</section>`).join('');
+}
+async function exportReport(){
+  toast('Preparing report');
+  const r = $('report');
+  r.innerHTML = buildReport();
+  await Promise.all(Array.from(r.querySelectorAll('img')).map(i => i.decode().catch(() => {})));
+  try { await document.fonts.ready; } catch (e){}
+  const old = document.title;
+  document.title = 'Colour report ' + paletteName().replace(/#/g, '');
+  const restore = () => { document.title = old; window.removeEventListener('afterprint', restore); };
+  window.addEventListener('afterprint', restore);
+  window.print();
+}
+$('pdfBtn').addEventListener('click', () => exportReport().catch(err => toast('Report failed: ' + err.message)));
+$('savePalBtn').addEventListener('click', () => saveCurrent($('saveName').value));
+renderPassControls();
+
 // Read-only hooks for testing in the console
-window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision };
+window.ColourLab = { state, logos, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON, svgMarkup, TREAT, roleHex, pat, tileSVG, patternSVG, expandedSVG, mockSVG, MOCKS, renderPatternControls, contrast, simulate, logoContrast, setVision, passingPairs, buildReport, exportReport };
 
 regenerate(); renderPatternControls(); render();
 setTheme(['light', 'dark'].includes(readStore(PREF_KEY, {}).theme) ? readStore(PREF_KEY, {}).theme : 'auto');
