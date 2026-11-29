@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Colour Lab</title>
+<style>
+:root{
+  --ui-bg:#ffffff;
+  --ui-ink:#141414;
+  --ui-mute:#8a8a8a;
+  --ui-line:#e8e8e8;
+  --ui-soft:#f5f5f5;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ui-bg);color:var(--ui-ink)}
+body{font:13px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-weight:400;margin:0}
+
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+.side{border-right:1px solid var(--ui-line);padding:32px 28px 48px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{min-width:0}
+
+.brand{font-family:var(--serif);font-size:22px;letter-spacing:.01em;margin-bottom:4px}
+.sub{color:var(--ui-mute);font-size:12px;margin-bottom:32px}
+
+.label{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-mute);margin:0 0 10px}
+.group{margin-bottom:28px}
+.row{display:flex;gap:8px;align-items:center}
+
+.field{border:1px solid var(--ui-line);background:#fff;height:34px;padding:0 10px;border-radius:0;outline:none;min-width:0}
+.field:focus{border-color:var(--ui-ink)}
+.hexfield{font-family:var(--mono);text-transform:uppercase;flex:1}
+.colorpick{width:34px;height:34px;padding:0;border:1px solid var(--ui-line);background:none}
+.colorpick::-webkit-color-swatch-wrapper{padding:3px}
+.colorpick::-webkit-color-swatch{border:none}
+
+.btn{height:34px;padding:0 12px;border:1px solid var(--ui-line);background:#fff;border-radius:0;white-space:nowrap}
+.btn:hover{border-color:var(--ui-ink)}
+.btn.ghost{border-color:transparent;padding:0 6px;color:var(--ui-mute)}
+.btn.ghost:hover{color:var(--ui-ink);border-color:transparent}
+.btn.solid{background:var(--ui-ink);color:#fff;border-color:var(--ui-ink)}
+.btn:disabled{opacity:.35;cursor:default}
+.iconbtn{width:34px;padding:0;display:inline-grid;place-items:center}
+
+.seg{display:grid;border:1px solid var(--ui-line)}
+.seg button{border:0;background:#fff;height:32px;text-align:left;padding:0 12px;border-bottom:1px solid var(--ui-line)}
+.seg button:last-child{border-bottom:0}
+.seg button:hover{background:var(--ui-soft)}
+.seg button[aria-pressed="true"]{background:var(--ui-ink);color:#fff}
+.seg.inline{grid-auto-flow:column;grid-auto-columns:1fr}
+.seg.inline button{border-bottom:0;border-right:1px solid var(--ui-line);text-align:center;padding:0}
+.seg.inline button:last-child{border-right:0}
+
+input[type=range]{width:100%;accent-color:var(--ui-ink)}
+.rangeval{font-family:var(--mono);font-size:12px;color:var(--ui-mute);min-width:40px;text-align:right}
+
+.wheelwrap{position:relative;width:244px;height:244px;margin:4px 0 8px;touch-action:none}
+.wheelwrap canvas{width:244px;height:244px;display:block;cursor:crosshair}
+.readout{font-family:var(--mono);font-size:11.5px;color:var(--ui-mute)}
+
+.saved-list{display:grid;gap:2px;margin-bottom:12px}
+.saved-item{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+.saved-load{display:grid;gap:5px;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--ui-line)}
+.saved-load:hover .saved-name{text-decoration:underline;text-underline-offset:3px}
+.saved-name{font-size:12.5px}
+.strip{display:flex;height:10px}
+.strip span{flex:1}
+
+/* Palette */
+.palette{padding:32px 40px 28px;border-bottom:1px solid var(--ui-line)}
+.palhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:22px}
+.paltitle{font-family:var(--serif);font-size:26px}
+.palsub{color:var(--ui-mute);font-size:12px;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.check{display:inline-flex;gap:6px;align-items:center;color:var(--ui-mute);font-size:12px;margin-right:8px;cursor:pointer}
+.check input{accent-color:var(--ui-ink);margin:0}
+
+.swatches{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px}
+.sw{min-width:0}
+.sw.drop-target .chip{outline:1px solid var(--ui-ink);outline-offset:3px}
+.chip{position:relative;display:block;width:100%;height:168px;border:0;padding:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.chip .copied{position:absolute;left:12px;bottom:10px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:0;transition:opacity .2s}
+.chip.flash .copied{opacity:1}
+.chip .lockmark{position:absolute;right:10px;top:10px;opacity:.9}
+.meta{padding-top:10px}
+.rolerow{display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.handle{cursor:grab;color:var(--ui-mute);padding:2px 2px 2px 0;user-select:none;font-size:13px;line-height:1}
+.handle:active{cursor:grabbing}
+.rolesel{border:0;background:none;padding:0;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ui-mute);flex:1;min-width:0;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rolesel:hover,.rolesel:focus{color:var(--ui-ink);outline:none}
+.lockbtn{border:0;background:none;padding:2px;color:var(--ui-mute);display:inline-grid;place-items:center}
+.lockbtn:hover,.lockbtn[aria-pressed="true"]{color:var(--ui-ink)}
+.swname{font-family:var(--serif);font-size:16px;margin:2px 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swhex{font-family:var(--mono);font-size:13px;text-transform:uppercase;border:0;border-bottom:1px solid var(--ui-line);padding:3px 0;width:100%;outline:none;background:none;margin-bottom:6px}
+.swhex:focus{border-bottom-color:var(--ui-ink)}
+.swhex.bad{border-bottom-color:#c0392b}
+.vals{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-family:var(--mono);font-size:11px;color:var(--ui-mute);margin:0}
+.vals dt{letter-spacing:.06em}
+.vals dd{margin:0;color:var(--ui-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flag{font-family:var(--sans);font-size:10.5px;color:var(--ui-mute);margin-top:4px}
+
+/* Canvas */
+.canvas{padding:36px 40px 64px}
+.section{margin-bottom:48px}
+.sechead{display:flex;align-items:baseline;justify-content:space-between;gap:16px;margin-bottom:16px}
+.sectitle{font-family:var(--serif);font-size:19px}
+.secnote{color:var(--ui-mute);font-size:12px}
+
+.overview{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.hcard{border:1px solid var(--ui-line);background:#fff;padding:14px;text-align:left;display:grid;gap:10px}
+.hcard:hover{border-color:var(--ui-ink)}
+.hcard[aria-pressed="true"]{border-color:var(--ui-ink);box-shadow:inset 0 0 0 1px var(--ui-ink)}
+.hcard .strip{height:56px}
+.hname{font-size:13px}
+.hangles{font-family:var(--mono);font-size:11px;color:var(--ui-mute)}
+
+.specimen{display:grid;grid-template-columns:1.2fr 1fr;min-height:320px;border:1px solid var(--ui-line)}
+.spec-left{padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.spec-big{font-family:var(--serif);font-size:64px;line-height:1}
+.spec-copy{max-width:34ch;font-size:14px;line-height:1.6}
+.spec-bars{display:grid;grid-template-rows:6fr 3fr 1fr}
+.spec-bars div{display:flex;align-items:flex-end;padding:12px 14px;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+
+.placeholder{border:1px dashed var(--ui-line);padding:28px;color:var(--ui-mute)}
+
+/* Toast and fallback */
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--ui-ink);color:#fff;padding:8px 14px;font-size:12px;letter-spacing:.04em;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+.fallback{position:fixed;inset:auto 24px 24px auto;width:min(440px,calc(100vw - 48px));background:#fff;border:1px solid var(--ui-ink);padding:16px;display:none;z-index:10}
+.fallback.on{display:block}
+.fallback textarea{width:100%;height:150px;font-family:var(--mono);font-size:12px;border:1px solid var(--ui-line);padding:8px;resize:vertical}
+.fallback p{margin:0 0 8px;font-size:12px}
+.hidden{display:none !important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--ui-line);padding:24px 16px}
+  .palette,.canvas{padding-left:16px;padding-right:16px}
+  .specimen{grid-template-columns:1fr}
+  .spec-bars{min-height:200px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-label="Controls">
+    <div class="brand">Colour Lab</div>
+    <div class="sub">Harmonies for logo concepts</div>
+
+    <div class="group">
+      <label class="label" for="baseHex">Base colour</label>
+      <div class="row">
+        <input id="baseHex" class="field hexfield" spellcheck="false" autocomplete="off" maxlength="7">
+        <input id="basePick" class="colorpick" type="color" aria-label="Colour picker">
+        <button id="eyeBtn" class="btn iconbtn hidden" title="Pick from screen" aria-label="Eyedropper">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M10.5 2.5l3 3-1.5 1.5-3-3zM9 4l3 3-6.5 6.5H2.5v-3z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Harmony</span>
+      <div id="harmonySeg" class="seg" role="group" aria-label="Harmony type"></div>
+    </div>
+
+    <div class="group">
+      <label class="label" for="spread">Wheel spread</label>
+      <div class="row"><input id="spread" type="range" min="15" max="45" step="1"><span id="spreadVal" class="rangeval"></span></div>
+      <div id="spreadNote" class="readout" style="margin-top:4px"></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Chroma</span>
+      <div id="chromaSeg" class="seg inline" role="group" aria-label="Chroma"></div>
+    </div>
+
+    <div class="group row">
+      <button id="shuffleBtn" class="btn" style="flex:1">Shuffle</button>
+      <button id="resetBtn" class="btn" style="flex:1">Reset</button>
+    </div>
+
+    <div class="group">
+      <span class="label">Wheel</span>
+      <div class="wheelwrap"><canvas id="wheel" width="488" height="488" aria-label="Colour wheel. Drag to move the base colour."></canvas></div>
+      <div id="wheelReadout" class="readout"></div>
+      <label class="label" for="lightness" style="margin-top:14px">Base lightness</label>
+      <div class="row"><input id="lightness" type="range" min="0.15" max="0.97" step="0.005"><span id="lightVal" class="rangeval"></span></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Saved palettes</span>
+      <div id="savedList" class="saved-list"></div>
+      <div class="row">
+        <input id="saveName" class="field" placeholder="Name this palette" style="flex:1">
+        <button id="saveBtn" class="btn">Save</button>
+      </div>
+      <div id="storageNote" class="readout hidden" style="margin-top:6px">Browser storage is unavailable here, so saved palettes last until you close the tab.</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <section class="palette" aria-label="Palette">
+      <div class="palhead">
+        <div>
+          <h1 id="palTitle" class="paltitle"></h1>
+          <div id="palSub" class="palsub"></div>
+        </div>
+        <div class="actions">
+          <label class="check"><input id="noHash" type="checkbox"> Copy without #</label>
+          <button id="copyAllBtn" class="btn">Copy all</button>
+          <button id="copySvgBtn" class="btn">Copy SVG swatches</button>
+          <button id="aseBtn" class="btn">.ase</button>
+          <button id="jsonBtn" class="btn">.json</button>
+          <button id="importBtn" class="btn ghost">Import .json</button>
+          <input id="importFile" type="file" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+      <div id="swatches" class="swatches"></div>
+    </section>
+
+    <section class="canvas" aria-label="Canvas">
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">All six harmonies</h2>
+          <span class="secnote">From the current base. Click one to open it.</span>
+        </div>
+        <div id="overview" class="overview"></div>
+      </div>
+
+      <div class="section">
+        <div class="sechead">
+          <h2 class="sectitle">Proportion</h2>
+          <span class="secnote">Paper and ink, dominant 60 · secondary 30 · accent 10</span>
+        </div>
+        <div id="specimen" class="specimen"></div>
+      </div>
+
+      <div class="section">
+        <div class="placeholder">Logo upload, recolouring and patterns arrive in the next build steps.</div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="fallback" class="fallback" role="dialog" aria-label="Copy manually">
+  <p>Clipboard access is blocked here. The text is selected: press <b>⌘C</b> or <b>Ctrl+C</b>.</p>
+  <textarea id="fallbackText" spellcheck="false"></textarea>
+  <div class="row" style="justify-content:flex-end;margin-top:8px"><button id="fallbackClose" class="btn">Done</button></div>
+</div>
+
+<script>
+'use strict';
+
+/* ───────────── Colour maths: sRGB ⇄ OKLab ⇄ OKLCH ───────────── */
+
+const toLin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+const toGam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(c, 1 / 2.4) - 0.055;
+const normH = h => ((h % 360) + 360) % 360;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+function parseHex(s){
+  if (typeof s !== 'string') return null;
+  let h = s.trim().replace(/^#/, '');
+  if (/^[0-9a-f]{3}$/i.test(h)) h = h.split('').map(c => c + c).join('');
+  if (!/^[0-9a-f]{6}$/i.test(h)) return null;
+  return '#' + h.toUpperCase();
+}
+function hexToRgb(hex){
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function rgbToHex(r, g, b){
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+function linToOklab(r, g, b){
+  const l = Math.cbrt(0.4122214708*r + 0.5363325363*g + 0.0514459929*b);
+  const m = Math.cbrt(0.2119034982*r + 0.6806995451*g + 0.1073969566*b);
+  const s = Math.cbrt(0.0883024619*r + 0.2817188376*g + 0.6299787005*b);
+  return [
+    0.2104542553*l + 0.7936177850*m - 0.0040720468*s,
+    1.9779984951*l - 2.4285922050*m + 0.4505937099*s,
+    0.0259040371*l + 0.7827717662*m - 0.8086757660*s
+  ];
+}
+function oklabToLin(L, a, b){
+  const l = Math.pow(L + 0.3963377774*a + 0.2158037573*b, 3);
+  const m = Math.pow(L - 0.1055613458*a - 0.0638541728*b, 3);
+  const s = Math.pow(L - 0.0894841775*a - 1.2914855480*b, 3);
+  return [
+     4.0767416621*l - 3.3077115913*m + 0.2309699292*s,
+    -1.2684380046*l + 2.6097574011*m - 0.3413193965*s,
+    -0.0041960863*l - 0.7034186147*m + 1.7076147010*s
+  ];
+}
+function hexToOklch(hex){
+  const [r, g, b] = hexToRgb(hex).map(v => toLin(v / 255));
+  const [L, A, B] = linToOklab(r, g, b);
+  const C = Math.hypot(A, B);
+  return { L, C, H: C < 1e-4 ? 0 : normH(Math.atan2(B, A) * 180 / Math.PI) };
+}
+function oklchToLin(L, C, H){
+  const r = H * Math.PI / 180;
+  return oklabToLin(L, C * Math.cos(r), C * Math.sin(r));
+}
+function inGamut(L, C, H){
+  const e = 1e-5;
+  return oklchToLin(L, C, H).every(v => v >= -e && v <= 1 + e);
+}
+// Reduce chroma until in gamut; hue and lightness are held.
+function fitGamut(L, C, H){
+  L = clamp(L, 0, 1);
+  if (inGamut(L, C, H)) return { L, C, H, clamped: false };
+  let lo = 0, hi = C;
+  for (let i = 0; i < 24; i++){ const mid = (lo + hi) / 2; if (inGamut(L, mid, H)) lo = mid; else hi = mid; }
+  return { L, C: lo, H, clamped: true };
+}
+function oklchToHex(L, C, H){
+  const f = fitGamut(L, C, H);
+  const rgb = oklchToLin(f.L, f.C, f.H).map(v => toGam(clamp(v, 0, 1)) * 255);
+  return { hex: rgbToHex(...rgb), clamped: f.clamped };
+}
+function cmyk(hex){
+  const [r, g, b] = hexToRgb(hex).map(v => v / 255);
+  const k = 1 - Math.max(r, g, b);
+  if (k >= 1) return [0, 0, 0, 100];
+  return [(1 - r - k) / (1 - k), (1 - g - k) / (1 - k), (1 - b - k) / (1 - k), k].map(v => Math.round(v * 100));
+}
+
+/* ───────────── Colour names ───────────── */
+
+const HUES = [[5,'rose'],[28,'red'],[42,'terracotta'],[58,'orange'],[74,'amber'],[90,'ochre'],[106,'yellow'],[118,'olive'],[130,'chartreuse'],[145,'green'],[165,'jade'],[185,'teal'],[205,'cyan'],[228,'azure'],[258,'blue'],[278,'indigo'],[300,'violet'],[320,'plum'],[336,'magenta'],[350,'raspberry']];
+function colourName(hex){
+  const { L, C, H } = hexToOklch(hex);
+  let words = [];
+  if (C < 0.035){
+    const warm = H >= 20 && H <= 115;
+    const n = warm
+      ? (L > .9 ? 'linen' : L > .78 ? 'sand' : L > .6 ? 'stone' : L > .42 ? 'taupe' : L > .3 ? 'umber' : 'espresso')
+      : (L > .9 ? 'mist' : L > .78 ? 'pearl' : L > .6 ? 'silver' : L > .42 ? 'slate' : L > .3 ? 'charcoal' : 'ink');
+    words = [n];
+  } else {
+    let best = HUES[0], d = 999;
+    for (const h of HUES){ const dd = Math.min(Math.abs(H - h[0]), 360 - Math.abs(H - h[0])); if (dd < d){ d = dd; best = h; } }
+    if (L > .88) words.push('pale'); else if (L > .74) words.push('light'); else if (L < .3) words.push('dark'); else if (L < .42) words.push('deep');
+    if (C < .06) words.push('muted'); else if (C > .17) words.push('vivid');
+    words.push(best[1]);
+  }
+  const s = words.join(' ');
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/* ───────────── Harmony engine ───────────── */
+
+const ROLE_ORDER = ['dominant','secondary','accent','support','support 2','support 3','support 4','paper','ink'];
+const roleRank = r => { const i = ROLE_ORDER.indexOf(r); return i < 0 ? 99 : i; };
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+const HARMONIES = {
+  monochromatic: { label: 'Monochromatic' },
+  analogous:     { label: 'Analogous', spread: true, offsets: s => [0, -s, s], roles: ['dominant','secondary','accent'] },
+  complementary: { label: 'Complementary', offsets: () => [0, 180], roles: ['dominant','accent'] },
+  split:         { label: 'Split-complementary', spread: true, offsets: s => [0, 180 - s, 180 + s], roles: ['dominant','secondary','accent'] },
+  triadic:       { label: 'Triadic', offsets: () => [0, 120, 240], roles: ['dominant','secondary','accent'] },
+  tetradic:      { label: 'Tetradic', offsets: () => [0, 60, 180, 240], roles: ['dominant','secondary','accent','support'] }
+};
+const HKEYS = Object.keys(HARMONIES);
+
+const CHROMA = {
+  muted:    { k: .75, min: .03, max: .09, paper: .010, ink: .018 },
+  balanced: { k: 1.0, min: .05, max: .14, paper: .014, ink: .024 },
+  vivid:    { k: 1.35, min: .10, max: .26, paper: .020, ink: .032 }
+};
+
+function mk(slot, role, L, C, H, offset){
+  const o = oklchToHex(L, C, H);
+  return { slot, role, hex: o.hex, clamped: o.clamped, ref: { L, C, H }, offset };
+}
+
+// Pure: base + settings → slots. The base slot keeps the exact base hex.
+function generate(baseHex, harmony, spread, chroma){
+  const b = hexToOklch(baseHex);
+  const H0 = b.H, L0 = b.L, C0 = b.C;
+  const cm = CHROMA[chroma];
+  const Cd = clamp(C0 * cm.k, cm.min, cm.max);
+  const out = [];
+  const baseSlot = role => ({ slot: 'base', role, hex: baseHex, clamped: false, ref: { L: L0, C: C0, H: H0 }, offset: 0 });
+
+  if (harmony === 'monochromatic'){
+    const top = Math.max(L0, .965), bot = Math.min(L0, .16);
+    out.push(mk('tint2', 'support',  L0 + (top - L0) * .72, Cd * .45, H0, 0));
+    out.push(mk('tint1', 'accent',   L0 + (top - L0) * .40, Cd * .8,  H0, 0));
+    out.push(baseSlot('dominant'));
+    out.push(mk('tone',  'support 2', L0 + (top - L0) * .12, Cd * .55, H0, 0));
+    out.push(mk('shade', 'secondary', L0 - (L0 - bot) * .5,  Cd * .9,  H0, 0));
+  } else {
+    const h = HARMONIES[harmony];
+    h.offsets(spread).forEach((off, i) => {
+      if (i === 0) out.push(baseSlot(h.roles[0]));
+      else out.push(mk('h' + i, h.roles[i], L0, Cd, normH(H0 + off), off));
+    });
+  }
+  out.push(mk('paper', 'paper', .965, cm.paper, H0, 0));
+  out.push(mk('ink', 'ink', .23, cm.ink, H0, 0));
+  return out;
+}
+
+/* ───────────── Saved palettes ───────────── */
+
+const PRESETS = [
+  { id: 'A', name: 'A · Warm welcome',    sw: [['paper','#F4EEE2'],['secondary','#B98A5A'],['dominant','#2F6F6A'],['accent','#A9CDD6'],['ink','#2E2621']] },
+  { id: 'B', name: 'B · Fresh and open',  sw: [['paper','#F6F1E7'],['secondary','#C29A6B'],['dominant','#3F8C8C'],['accent','#BFDCE5'],['ink','#1F3A3D']] },
+  { id: 'C', name: 'C · Rooted',          sw: [['paper','#F3EBDD'],['secondary','#A9774D'],['dominant','#6E2F2A'],['accent','#8FBBB3'],['ink','#33241C']] },
+  { id: 'D', name: 'D · Racing green',    sw: [['dominant','#004225'],['accent','#C6A366'],['paper','#F8F7E6'],['ink','#1D1D1D']] },
+  { id: 'E', name: 'E · Botanic green',   sw: [['dominant','#00382B'],['secondary','#AEBBA4'],['paper','#FDFCE8']] },
+  { id: 'F', name: 'F · Maroon and kale', sw: [['dominant','#741B19'],['paper','#DDCEB1'],['secondary','#253D27'],['ink','#33231E'],['accent','#CE6734'],['support','#EB9C35']] },
+  { id: 'K', name: "Children's accents",  sw: [['accent','#8A6A8F'],['support','#D9B45B']] }
+];
+const STORE_KEY = 'colourLab.saved.v1', PREF_KEY = 'colourLab.prefs.v1';
+let storageOK = true;
+function readStore(key, fallback){
+  try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch (e){ storageOK = false; return fallback; }
+}
+function writeStore(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch (e){ storageOK = false; }
+}
+
+/* ───────────── State ───────────── */
+
+const DEFAULTS = { base: '#2F6F6A', harmony: 'analogous', spread: 30, chroma: 'muted' };
+const state = {
+  ...DEFAULTS,
+  lastHarmony: 'analogous',
+  swatches: [],
+  roleMap: {},          // slot → role, for the current harmony
+  locks: {},            // role → hex, survives regeneration
+  source: null,         // name when a saved or imported palette is open
+  noHash: false,
+  own: readStore(STORE_KEY, [])
+};
+state.noHash = !!readStore(PREF_KEY, {}).noHash;
+
+function sortSw(list){ return list.sort((a, b) => roleRank(a.role) - roleRank(b.role)); }
+
+function regenerate(){
+  if (state.harmony === 'saved') return;
+  let sw = generate(state.base, state.harmony, state.spread, state.chroma)
+    .map(s => ({ ...s, role: state.roleMap[s.slot] || s.role, locked: false }));
+  for (const [role, hex] of Object.entries(state.locks)){
+    const t = sw.find(s => s.role === role);
+    if (t){ Object.assign(t, { hex, locked: true, clamped: false, ref: hexToOklch(hex), custom: true }); }
+    else sw.push({ slot: 'lock-' + role, role, hex, locked: true, ref: hexToOklch(hex), offset: null, custom: true });
+  }
+  state.swatches = sortSw(sw);
+}
+function syncLocks(){
+  state.locks = {};
+  for (const s of state.swatches) if (s.locked) state.locks[s.role] = s.hex;
+}
+
+function setBase(hex, { keepSource = false } = {}){
+  const h = parseHex(hex); if (!h) return;
+  state.base = h;
+  if (state.harmony === 'saved' && !keepSource){ state.harmony = state.lastHarmony; state.source = null; }
+  regenerate(); render();
+}
+function setHarmony(k){
+  if (k !== state.harmony) state.roleMap = {};
+  state.harmony = k; state.lastHarmony = k; state.source = null;
+  regenerate(); render();
+}
+
+function shuffle(){
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  state.swatches = state.swatches.map(s => {
+    if (s.locked || s.slot === 'base' || !s.ref) return s;
+    const neutral = s.role === 'paper' || s.role === 'ink';
+    const L = neutral ? clamp(s.ref.L + rnd(-.03, .03), .12, .985) : clamp(s.ref.L + rnd(-.16, .16), .22, .92);
+    const C = neutral ? s.ref.C * rnd(.5, 1.6) : s.ref.C * rnd(.6, 1.45);
+    const o = oklchToHex(L, C, s.ref.H);
+    return { ...s, hex: o.hex, clamped: o.clamped };
+  });
+  render();
+}
+
+function reset(){
+  Object.assign(state, DEFAULTS, { lastHarmony: DEFAULTS.harmony, roleMap: {}, locks: {}, source: null });
+  regenerate(); render();
+}
+
+function swapRoles(slotA, roleB){
+  const a = state.swatches.find(s => s.slot === slotA);
+  if (!a || a.role === roleB) return;
+  const b = state.swatches.find(s => s.role === roleB);
+  const roleA = a.role;
+  a.role = roleB; state.roleMap[a.slot] = roleB;
+  if (b){ b.role = roleA; state.roleMap[b.slot] = roleA; }
+  syncLocks(); sortSw(state.swatches); render();
+}
+
+function loadPalette(name, list, opts = {}){
+  const sw = list.map((x, i) => ({ slot: 'p' + i, role: x.role, hex: x.hex, locked: !!x.locked, ref: hexToOklch(x.hex), offset: null }));
+  const dom = sw.find(s => s.role === 'dominant') || sw.find(s => s.role !== 'paper' && s.role !== 'ink') || sw[0];
+  state.base = dom.hex;
+  if (opts.harmony && HARMONIES[opts.harmony]){ state.lastHarmony = opts.harmony; }
+  if (opts.spread) state.spread = clamp(+opts.spread || 30, 15, 45);
+  if (opts.chroma && CHROMA[opts.chroma]) state.chroma = opts.chroma;
+  state.harmony = 'saved'; state.source = name; state.roleMap = {};
+  state.swatches = sortSw(sw); syncLocks();
+  render();
+}
+
+/* ───────────── Copy and export ───────────── */
+
+const fmtHex = hex => state.noHash ? hex.slice(1) : hex;
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('on'), 1300);
+}
+function showFallback(text){
+  const f = document.getElementById('fallback'), ta = document.getElementById('fallbackText');
+  ta.value = text; f.classList.add('on'); ta.focus(); ta.select();
+}
+async function copyText(text, msg){
+  let ok = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText){ await navigator.clipboard.writeText(text); ok = true; }
+  } catch (e){ ok = false; }
+  if (!ok){
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e){ ok = false; }
+  }
+  if (ok) toast(msg || 'Copied'); else showFallback(text);
+  return ok;
+}
+
+function paletteName(){
+  if (state.source) return state.source;
+  return HARMONIES[state.harmony].label + ' ' + state.base;
+}
+function copyAllText(){
+  return state.swatches.map(s => cap(s.role) + ' ' + fmtHex(s.hex)).join('\n');
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[c]); }
+function svgSwatches(){
+  const w = 120, gap = 16, top = 120, n = state.swatches.length;
+  const W = n * w + (n - 1) * gap, Hh = top + 44;
+  const parts = state.swatches.map((s, i) => {
+    const x = i * (w + gap), id = s.role.replace(/\s+/g, '-');
+    return `<g id="${id}"><rect x="${x}" y="0" width="${w}" height="${top}" fill="${s.hex}"/>` +
+      `<text x="${x}" y="${top + 18}" font-family="Helvetica, Arial, sans-serif" font-size="11" fill="#141414">${esc(cap(s.role))}</text>` +
+      `<text x="${x}" y="${top + 34}" font-family="Menlo, Consolas, monospace" font-size="11" fill="#141414">${s.hex}</text></g>`;
+  });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Hh}" viewBox="0 0 ${W} ${Hh}">\n${parts.join('\n')}\n</svg>`;
+}
+
+// Adobe Swatch Exchange (big-endian). One group holding RGB process swatches.
+function buildASE(groupName, swatches){
+  const bytes = [];
+  const u16 = (arr, v) => arr.push((v >> 8) & 255, v & 255);
+  const u32 = (arr, v) => { u16(arr, (v >>> 16) & 65535); u16(arr, v & 65535); };
+  const f32 = (arr, v) => { const d = new DataView(new ArrayBuffer(4)); d.setFloat32(0, v, false); for (let i = 0; i < 4; i++) arr.push(d.getUint8(i)); };
+  const str = (arr, s) => { u16(arr, s.length + 1); for (let i = 0; i < s.length; i++) u16(arr, s.charCodeAt(i)); u16(arr, 0); };
+  const ascii = (arr, s) => { for (const c of s) arr.push(c.charCodeAt(0)); };
+  const block = (type, body) => { u16(bytes, type); u32(bytes, body.length); for (const b of body) bytes.push(b); };
+
+  ascii(bytes, 'ASEF'); u16(bytes, 1); u16(bytes, 0); u32(bytes, swatches.length + 2);
+  const g = []; str(g, groupName); block(0xC001, g);
+  for (const s of swatches){
+    const b = []; str(b, cap(s.role) + ' ' + s.hex); ascii(b, 'RGB ');
+    hexToRgb(s.hex).forEach(v => f32(b, v / 255));
+    u16(b, 2); // normal (process) colour
+    block(0x0001, b);
+  }
+  block(0xC002, []);
+  return new Uint8Array(bytes);
+}
+function download(name, data, type){
+  const url = URL.createObjectURL(new Blob([data], { type }));
+  const a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+const fileSafe = s => s.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'palette';
+
+function exportJSON(){
+  return JSON.stringify({
+    app: 'colour-lab', version: 1, name: paletteName(),
+    base: state.base, harmony: state.harmony === 'saved' ? state.lastHarmony : state.harmony,
+    spread: state.spread, chroma: state.chroma,
+    swatches: state.swatches.map(s => ({ role: s.role, hex: s.hex, name: colourName(s.hex), locked: !!s.locked }))
+  }, null, 2);
+}
+function importJSON(text){
+  let d;
+  try { d = JSON.parse(text); } catch (e){ toast('That file is not valid JSON'); return; }
+  const list = Array.isArray(d && d.swatches) ? d.swatches.map(s => ({ role: String(s.role || '').toLowerCase(), hex: parseHex(s.hex), locked: !!s.locked })).filter(s => s.hex) : [];
+  if (!list.length){ toast('No swatches found in that file'); return; }
+  const used = new Set();
+  list.forEach(s => { if (!s.role || used.has(s.role)) s.role = ROLE_ORDER.find(r => !used.has(r)) || 'support 4'; used.add(s.role); });
+  loadPalette(String(d.name || 'Imported palette'), list, d);
+  toast('Imported');
+}
+
+/* ───────────── Wheel ───────────── */
+
+const wheel = document.getElementById('wheel');
+const wctx = wheel.getContext('2d');
+const WCMAX = 0.26;
+let discCache = { L: null, canvas: null };
+
+function discFor(L){
+  const key = Math.round(L * 200);
+  if (discCache.L === key) return discCache.canvas;
+  const N = 200, c = document.createElement('canvas'); c.width = c.height = N;
+  const x = c.getContext('2d'), img = x.createImageData(N, N), d = img.data;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++){
+    const dx = (i + .5) / N * 2 - 1, dy = (j + .5) / N * 2 - 1, r = Math.hypot(dx, dy), p = (j * N + i) * 4;
+    if (r > 1){ d[p + 3] = 0; continue; }
+    const H = normH(Math.atan2(-dy, dx) * 180 / Math.PI), C = r * r * WCMAX;
+    const lin = oklchToLin(L, C, H);
+    if (lin.every(v => v >= -1e-4 && v <= 1.0001)){
+      d[p] = toGam(clamp(lin[0], 0, 1)) * 255; d[p + 1] = toGam(clamp(lin[1], 0, 1)) * 255; d[p + 2] = toGam(clamp(lin[2], 0, 1)) * 255; d[p + 3] = 255;
+    } else { d[p] = d[p + 1] = d[p + 2] = 244; d[p + 3] = 255; }
+  }
+  x.putImageData(img, 0, 0);
+  discCache = { L: key, canvas: c };
+  return c;
+}
+function wheelXY(C, H, R, cx, cy){
+  const r = Math.sqrt(Math.min(C / WCMAX, 1)) * R, a = H * Math.PI / 180;
+  return [cx + Math.cos(a) * r, cy - Math.sin(a) * r];
+}
+function drawWheel(){
+  const S = wheel.width, cx = S / 2, cy = S / 2, R = S / 2 - 40;
+  const b = hexToOklch(state.base);
+  wctx.clearRect(0, 0, S, S);
+  wctx.imageSmoothingEnabled = true;
+  wctx.drawImage(discFor(b.L), cx - R, cy - R, R * 2, R * 2);
+  wctx.strokeStyle = '#e2e2e2'; wctx.lineWidth = 1;
+  wctx.beginPath(); wctx.arc(cx, cy, R, 0, Math.PI * 2); wctx.stroke();
+  // degree ticks
+  wctx.fillStyle = '#9a9a9a'; wctx.font = '18px ' + getComputedStyle(document.body).fontFamily;
+  wctx.textAlign = 'center'; wctx.textBaseline = 'middle';
+  [[0, '0'], [90, '90'], [180, '180'], [270, '270']].forEach(([deg, t]) => {
+    const a = deg * Math.PI / 180; wctx.fillText(t, cx + Math.cos(a) * (R + 22), cy - Math.sin(a) * (R + 22));
+  });
+  const pts = state.swatches.filter(s => s.role !== 'paper' && s.role !== 'ink').map(s => ({ s, o: hexToOklch(s.hex) }));
+  wctx.strokeStyle = 'rgba(20,20,20,.55)'; wctx.lineWidth = 1.5;
+  for (const p of pts){
+    const [x, y] = wheelXY(p.o.C, p.o.H, R, cx, cy);
+    wctx.beginPath(); wctx.moveTo(cx, cy); wctx.lineTo(x, y); wctx.stroke();
+  }
+  for (const p of pts){
+    const isBase = p.s.slot === 'base' || p.s.hex === state.base;
+    const [x, y] = wheelXY(p.o.C, p.o.H, R, cx, cy);
+    const r = isBase ? 15 : 10;
+    wctx.beginPath(); wctx.arc(x, y, r, 0, Math.PI * 2);
+    wctx.fillStyle = p.s.hex; wctx.fill();
+    wctx.lineWidth = 4; wctx.strokeStyle = '#fff'; wctx.stroke();
+    wctx.lineWidth = 1.5; wctx.strokeStyle = '#141414';
+    wctx.beginPath(); wctx.arc(x, y, r + 2.5, 0, Math.PI * 2); wctx.stroke();
+  }
+  document.getElementById('wheelReadout').textContent =
+    `L ${b.L.toFixed(3)}   C ${b.C.toFixed(3)}   H ${b.H.toFixed(1)}°`;
+}
+
+let dragging = false, rafPending = null;
+function wheelPointer(e){
+  const rect = wheel.getBoundingClientRect();
+  const S = wheel.width, scale = S / rect.width, R = S / 2 - 40;
+  const x = (e.clientX - rect.left) * scale - S / 2, y = (e.clientY - rect.top) * scale - S / 2;
+  const H = normH(Math.atan2(-y, x) * 180 / Math.PI);
+  const C = Math.pow(Math.min(Math.hypot(x, y) / R, 1), 2) * WCMAX;
+  const L = hexToOklch(state.base).L;
+  rafPending = oklchToHex(L, C, H).hex;
+  requestAnimationFrame(() => { if (rafPending){ const h = rafPending; rafPending = null; setBase(h); } });
+}
+wheel.addEventListener('pointerdown', e => { dragging = true; wheel.setPointerCapture(e.pointerId); wheelPointer(e); });
+wheel.addEventListener('pointermove', e => { if (dragging) wheelPointer(e); });
+wheel.addEventListener('pointerup', () => { dragging = false; });
+wheel.addEventListener('pointercancel', () => { dragging = false; });
+
+/* ───────────── Rendering ───────────── */
+
+const $ = id => document.getElementById(id);
+const LOCK_SVG = locked => locked
+  ? '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>'
+  : '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="3" y="7" width="10" height="7"/><path d="M5 7V5a3 3 0 0 1 5.8-1"/></svg>';
+const textOn = hex => hexToOklch(hex).L > .62 ? '#141414' : '#ffffff';
+
+function renderControls(){
+  const bh = $('baseHex');
+  if (document.activeElement !== bh) bh.value = state.base;
+  $('basePick').value = state.base.toLowerCase();
+
+  $('harmonySeg').innerHTML = HKEYS.map(k =>
+    `<button data-h="${k}" aria-pressed="${state.harmony === k}">${HARMONIES[k].label}</button>`).join('');
+
+  const usesSpread = state.harmony !== 'saved' && HARMONIES[state.harmony].spread;
+  $('spread').value = state.spread; $('spread').disabled = !usesSpread;
+  $('spreadVal').textContent = state.spread + '°';
+  $('spreadNote').textContent = usesSpread ? 'Applies to analogous and split-complementary' : 'Used by analogous and split-complementary';
+
+  $('chromaSeg').innerHTML = Object.keys(CHROMA).map(k =>
+    `<button data-c="${k}" aria-pressed="${state.chroma === k}">${cap(k)}</button>`).join('');
+
+  const L = hexToOklch(state.base).L;
+  if (document.activeElement !== $('lightness')) $('lightness').value = L.toFixed(3);
+  $('lightVal').textContent = L.toFixed(2);
+  $('noHash').checked = state.noHash;
+}
+
+function renderPalette(){
+  const isSaved = state.harmony === 'saved';
+  $('palTitle').textContent = isSaved ? state.source : HARMONIES[state.harmony].label;
+  if (isSaved) $('palSub').textContent = 'Saved palette. Pick a harmony or move the wheel to regenerate from ' + state.base + '.';
+  else {
+    const hues = state.swatches.filter(s => s.offset !== null && s.offset !== undefined && s.role !== 'paper' && s.role !== 'ink' && !s.custom);
+    const H0 = hexToOklch(state.base).H;
+    const angles = state.harmony === 'monochromatic' ? `H ${H0.toFixed(1)}°`
+      : HARMONIES[state.harmony].offsets(state.spread).map(o => (o === 0 ? 'H' : (o > 0 ? 'H+' + o : 'H' + o)) + ' ' + normH(H0 + o).toFixed(1) + '°').join('  ·  ');
+    $('palSub').textContent = `From ${state.base}  ·  ${angles}  ·  ${cap(state.chroma)}`;
+  }
+
+  const roles = Array.from(new Set([...ROLE_ORDER.slice(0, 5), ...state.swatches.map(s => s.role), 'paper', 'ink']))
+    .sort((a, b) => roleRank(a) - roleRank(b));
+  $('swatches').innerHTML = state.swatches.map(s => {
+    const o = hexToOklch(s.hex), [r, g, b] = hexToRgb(s.hex), [c, m, y, k] = cmyk(s.hex), fg = textOn(s.hex);
+    const target = s.ref && s.offset !== null && s.offset !== undefined && !s.custom ? s.ref.H : null;
+    return `<div class="sw" data-slot="${s.slot}" data-role="${esc(s.role)}" data-hex="${s.hex}"${target !== null ? ` data-target-hue="${target.toFixed(3)}"` : ''}>
+      <button class="chip" style="background:${s.hex};color:${fg}" title="Copy ${fmtHex(s.hex)}" aria-label="Copy ${esc(s.role)} ${s.hex}">
+        <span class="copied">Copied</span>${s.locked ? `<span class="lockmark">${LOCK_SVG(true)}</span>` : ''}
+      </button>
+      <div class="meta">
+        <div class="rolerow">
+          <span class="handle" draggable="true" title="Drag onto another swatch to swap roles">⠿</span>
+          <select class="rolesel" aria-label="Role">${roles.map(rl => `<option value="${esc(rl)}"${rl === s.role ? ' selected' : ''}>${esc(cap(rl))}</option>`).join('')}</select>
+          <button class="lockbtn" aria-pressed="${!!s.locked}" title="${s.locked ? 'Unlock' : 'Lock'}" aria-label="${s.locked ? 'Unlock' : 'Lock'} swatch">${LOCK_SVG(s.locked)}</button>
+        </div>
+        <div class="swname">${esc(colourName(s.hex))}</div>
+        <input class="swhex" value="${s.hex}" spellcheck="false" maxlength="7" aria-label="Hex for ${esc(s.role)}">
+        <dl class="vals">
+          <dt>RGB</dt><dd>${r} ${g} ${b}</dd>
+          <dt>CMYK≈</dt><dd>${c} ${m} ${y} ${k}</dd>
+          <dt>OKLCH</dt><dd>${o.L.toFixed(2)} ${o.C.toFixed(3)} ${o.H.toFixed(1)}°</dd>
+        </dl>
+        ${s.clamped ? '<div class="flag">Chroma reduced to fit sRGB</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderOverview(){
+  $('overview').innerHTML = HKEYS.map(k => {
+    const sw = generate(state.base, k, state.spread, state.chroma);
+    const H0 = hexToOklch(state.base).H;
+    const angles = k === 'monochromatic' ? H0.toFixed(0) + '°' : HARMONIES[k].offsets(state.spread).map(o => normH(H0 + o).toFixed(0) + '°').join(' · ');
+    return `<button class="hcard" data-h="${k}" aria-pressed="${state.harmony === k}">
+      <div class="strip">${sortSw(sw).map(s => `<span style="background:${s.hex}"></span>`).join('')}</div>
+      <div><div class="hname">${HARMONIES[k].label}</div><div class="hangles">${angles}</div></div>
+    </button>`;
+  }).join('');
+}
+
+function renderSpecimen(){
+  const get = r => (state.swatches.find(s => s.role === r) || {}).hex;
+  const paper = get('paper') || '#FFFFFF', ink = get('ink') || '#141414';
+  const dom = get('dominant') || state.base, sec = get('secondary') || get('support') || dom, acc = get('accent') || sec;
+  $('specimen').innerHTML = `
+    <div class="spec-left" style="background:${paper};color:${ink}">
+      <div class="spec-big">Aa</div>
+      <div class="spec-copy">Ink on paper carries the words. The dominant colour holds the space, the secondary supports it, the accent is spent sparingly.</div>
+    </div>
+    <div class="spec-bars">
+      <div style="background:${dom};color:${textOn(dom)}">Dominant</div>
+      <div style="background:${sec};color:${textOn(sec)}">Secondary</div>
+      <div style="background:${acc};color:${textOn(acc)}">Accent</div>
+    </div>`;
+}
+
+function renderSaved(){
+  const item = (p, own, i) => `<div class="saved-item">
+      <button class="saved-load" data-${own ? 'own' : 'preset'}="${i}">
+        <span class="saved-name">${esc(p.name)}</span>
+        <span class="strip">${p.sw.map(([, h]) => `<span style="background:${h}"></span>`).join('')}</span>
+      </button>
+      ${own ? `<button class="btn ghost" data-del="${i}" aria-label="Delete ${esc(p.name)}" title="Delete">×</button>` : '<span></span>'}
+    </div>`;
+  $('savedList').innerHTML = PRESETS.map((p, i) => item(p, false, i)).join('') + state.own.map((p, i) => item(p, true, i)).join('');
+  $('storageNote').classList.toggle('hidden', storageOK);
+}
+
+function render(){
+  renderControls(); renderPalette(); drawWheel(); renderOverview(); renderSpecimen(); renderSaved();
+}
+
+/* ───────────── Events ───────────── */
+
+$('baseHex').addEventListener('input', e => { const h = parseHex(e.target.value); if (h) setBase(h); });
+$('baseHex').addEventListener('blur', e => { e.target.value = state.base; });
+$('baseHex').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('basePick').addEventListener('input', e => setBase(e.target.value));
+if ('EyeDropper' in window){
+  $('eyeBtn').classList.remove('hidden');
+  $('eyeBtn').addEventListener('click', async () => {
+    try { const r = await new window.EyeDropper().open(); setBase(r.sRGBHex); } catch (e){ /* cancelled */ }
+  });
+}
+$('harmonySeg').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) setHarmony(b.dataset.h); });
+$('overview').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) setHarmony(b.dataset.h); });
+$('chromaSeg').addEventListener('click', e => {
+  const b = e.target.closest('[data-c]'); if (!b) return;
+  state.chroma = b.dataset.c;
+  if (state.harmony === 'saved'){ state.harmony = state.lastHarmony; state.source = null; }
+  regenerate(); render();
+});
+$('spread').addEventListener('input', e => { state.spread = +e.target.value; regenerate(); render(); });
+$('lightness').addEventListener('input', e => {
+  const b = hexToOklch(state.base);
+  setBase(oklchToHex(+e.target.value, b.C, b.H).hex);
+});
+$('shuffleBtn').addEventListener('click', shuffle);
+$('resetBtn').addEventListener('click', reset);
+
+// Swatches: copy, lock, edit, role
+const sw = $('swatches');
+sw.addEventListener('click', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  const s = state.swatches.find(x => x.slot === card.dataset.slot); if (!s) return;
+  if (e.target.closest('.chip')){
+    const chip = e.target.closest('.chip');
+    copyText(fmtHex(s.hex), 'Copied ' + fmtHex(s.hex)).then(ok => {
+      if (ok){ chip.classList.add('flash'); setTimeout(() => chip.classList.remove('flash'), 1100); }
+    });
+  } else if (e.target.closest('.lockbtn')){
+    s.locked = !s.locked; syncLocks(); render();
+  }
+});
+sw.addEventListener('change', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  const s = state.swatches.find(x => x.slot === card.dataset.slot); if (!s) return;
+  if (e.target.classList.contains('rolesel')) swapRoles(s.slot, e.target.value);
+  if (e.target.classList.contains('swhex')){
+    const h = parseHex(e.target.value);
+    if (!h){ e.target.classList.add('bad'); return; }
+    Object.assign(s, { hex: h, locked: true, custom: true, clamped: false, ref: hexToOklch(h) });
+    if (s.slot === 'base' && state.harmony !== 'saved'){ s.locked = false; s.custom = false; state.base = h; regenerate(); }
+    syncLocks(); render();
+  }
+});
+sw.addEventListener('keydown', e => { if (e.target.classList.contains('swhex') && e.key === 'Enter') e.target.blur(); });
+sw.addEventListener('input', e => { if (e.target.classList.contains('swhex')) e.target.classList.toggle('bad', !parseHex(e.target.value)); });
+
+// Drag to swap roles
+let dragSlot = null;
+sw.addEventListener('dragstart', e => {
+  const card = e.target.closest('.sw'); if (!card) return;
+  dragSlot = card.dataset.slot;
+  e.dataTransfer.effectAllowed = 'move';
+  try { e.dataTransfer.setData('text/plain', card.dataset.hex); e.dataTransfer.setDragImage(card.querySelector('.chip'), 20, 20); } catch (x){}
+});
+sw.addEventListener('dragover', e => {
+  const card = e.target.closest('.sw'); if (!card || !dragSlot) return;
+  e.preventDefault();
+  sw.querySelectorAll('.drop-target').forEach(n => n !== card && n.classList.remove('drop-target'));
+  if (card.dataset.slot !== dragSlot) card.classList.add('drop-target');
+});
+sw.addEventListener('dragleave', e => { const card = e.target.closest('.sw'); if (card && !card.contains(e.relatedTarget)) card.classList.remove('drop-target'); });
+sw.addEventListener('drop', e => {
+  const card = e.target.closest('.sw'); if (!card || !dragSlot) return;
+  e.preventDefault();
+  const from = dragSlot; dragSlot = null;
+  if (card.dataset.slot !== from) swapRoles(from, card.dataset.role);
+});
+sw.addEventListener('dragend', () => { dragSlot = null; sw.querySelectorAll('.drop-target').forEach(n => n.classList.remove('drop-target')); });
+
+// Export
+$('noHash').addEventListener('change', e => { state.noHash = e.target.checked; writeStore(PREF_KEY, { noHash: state.noHash }); render(); });
+$('copyAllBtn').addEventListener('click', () => copyText(copyAllText(), 'Copied ' + state.swatches.length + ' colours'));
+$('copySvgBtn').addEventListener('click', () => copyText(svgSwatches(), 'Copied SVG swatches'));
+$('aseBtn').addEventListener('click', () => download(fileSafe(paletteName()) + '.ase', buildASE(paletteName(), state.swatches), 'application/octet-stream'));
+$('jsonBtn').addEventListener('click', () => download(fileSafe(paletteName()) + '.json', exportJSON(), 'application/json'));
+$('importBtn').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', e => {
+  const f = e.target.files && e.target.files[0]; if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => importJSON(String(rd.result));
+  rd.readAsText(f); e.target.value = '';
+});
+$('fallbackClose').addEventListener('click', () => $('fallback').classList.remove('on'));
+
+// Saved palettes
+$('savedList').addEventListener('click', e => {
+  const del = e.target.closest('[data-del]');
+  if (del){ state.own.splice(+del.dataset.del, 1); writeStore(STORE_KEY, state.own); renderSaved(); return; }
+  const pre = e.target.closest('[data-preset]'), own = e.target.closest('[data-own]');
+  const p = pre ? PRESETS[+pre.dataset.preset] : own ? state.own[+own.dataset.own] : null;
+  if (p) loadPalette(p.name, p.sw.map(([role, hex, locked]) => ({ role, hex, locked })));
+});
+$('saveBtn').addEventListener('click', () => {
+  const name = $('saveName').value.trim() || paletteName();
+  state.own.push({ name, sw: state.swatches.map(s => [s.role, s.hex]) });
+  writeStore(STORE_KEY, state.own); $('saveName').value = ''; renderSaved(); toast('Saved ' + name);
+});
+$('saveName').addEventListener('keydown', e => { if (e.key === 'Enter') $('saveBtn').click(); });
+
+// Read-only hooks for testing in the console
+window.ColourLab = { state, generate, hexToOklch, oklchToHex, buildASE, svgSwatches, copyAllText, exportJSON };
+
+regenerate(); render();
+</script>
+</body>
+</html>
