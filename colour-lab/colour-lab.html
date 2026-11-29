@@ -624,25 +624,74 @@ function cmyk(hex){
 
 /* ───────────── Colour names ───────────── */
 
-const HUES = [[5,'rose'],[28,'red'],[42,'terracotta'],[58,'orange'],[74,'amber'],[90,'ochre'],[106,'yellow'],[118,'olive'],[130,'chartreuse'],[145,'green'],[165,'jade'],[185,'teal'],[205,'cyan'],[228,'azure'],[258,'blue'],[278,'indigo'],[300,'violet'],[320,'plum'],[336,'magenta'],[350,'raspberry']];
+// Curated reference names. Each name sits on a hex chosen to read as that name;
+// a colour takes the perceptually nearest one (OKLab distance), with a qualifier
+// when it sits noticeably lighter, darker or greyer than the reference.
+const NAMED = [
+  // whites, creams and warm neutrals
+  ['White','#FFFFFF'],['Chalk','#F6F5F0'],['Ivory','#FBF8EA'],['Cream','#F7EFD9'],['Vanilla','#F3E5B5'],['Linen','#F2EBDF'],
+  ['Bone','#E9E2D0'],['Oat','#DCCDB0'],['Sand','#D6C3A0'],['Biscuit','#D8B98C'],['Stone','#C8C0B2'],['Greige','#B6AEA2'],
+  ['Putty','#BDB09A'],['Ecru','#C2B280'],['Fawn','#CBA785'],['Mushroom','#A89A88'],['Taupe','#8B7D6E'],['Khaki','#B4A57E'],
+  // cool neutrals and darks
+  ['Mist','#E8F3F1'],['Pearl','#E8E8E3'],['Silver','#C3C6C8'],['Dove grey','#A8A9AB'],['Grey','#808080'],['Pewter','#8E8F8C'],
+  ['Slate','#5F6B73'],['Graphite','#4A4C4F'],['Charcoal','#36393B'],['Gunmetal','#2C3539'],['Jet','#1C1C1C'],['Black','#0A0A0A'],
+  ['Ink','#1B2230'],['Espresso','#2E2621'],['Dark chocolate','#3B2A21'],
+  // browns
+  ['Chocolate','#5A3A29'],['Coffee','#6F4E37'],['Mocha','#8A6E5E'],['Walnut','#5D4332'],['Umber','#635147'],['Chestnut','#8B4A2F'],['Russet','#7F3B2C'],
+  ['Mahogany','#6B2E1F'],['Cinnamon','#A0562C'],['Rust','#A5462A'],['Sienna','#A0522D'],['Burnt sienna','#C06A45'],['Tan','#C49A6C'],
+  ['Camel','#C19A6B'],['Caramel','#B9844E'],['Toffee','#9A6B3F'],['Bronze','#9C6B30'],['Hazelnut','#A68A64'],['Olive drab','#6B6B3A'],
+  // reds
+  ['Scarlet','#E0301E'],['Red','#D42A20'],['Cherry','#B11226'],['Crimson','#A6192E'],['Brick','#A44331'],['Terracotta','#C46A4C'],
+  ['Clay','#B66A50'],['Oxblood','#5E1F1E'],['Burgundy','#6D1F2F'],['Maroon','#741B19'],['Wine','#722F37'],['Claret','#7F1734'],
+  // pinks
+  ['Blush','#E8C4BC'],['Plaster pink','#E7C9BE'],['Dusty rose','#C4918E'],['Old rose','#B5767A'],['Rose','#D46A7E'],['Pink','#F2A8B8'],
+  ['Salmon','#E9967A'],['Coral','#F27E63'],['Peach','#F6C3A0'],['Apricot','#F3A86B'],['Raspberry','#B3245A'],['Cerise','#D0306B'],
+  ['Hot pink','#E8508E'],['Fuchsia','#C42C8E'],['Magenta','#B8257A'],
+  // oranges and yellows
+  ['Burnt orange','#C4622D'],['Orange','#EB7A1E'],['Tangerine','#F28C28'],['Marigold','#EBA032'],['Saffron','#F2B233'],['Amber','#E8A317'],
+  ['Honey','#D9A441'],['Mustard','#D1A530'],['Ochre','#C08A2E'],['Gold','#D6B25A'],['Brass','#B5A642'],['Antique gold','#C6A366'],
+  ['Butter','#F3E2A0'],['Straw','#E3CF8C'],['Lemon','#F4E04D'],['Yellow','#F2D21C'],
+  // greens
+  ['Chartreuse','#B8C93A'],['Lime','#9CC63B'],['Pistachio','#A8C28A'],['Pea green','#8EAB5A'],['Sage','#A9B89F'],['Laurel','#6F8B67'],
+  ['Eucalyptus','#6E8F7E'],['Celadon','#ACC8A9'],['Eau de nil','#C5DCC3'],['Mint','#B4E0C8'],['Seafoam','#8FCBB4'],['Jade','#3E9B7A'],
+  ['Emerald','#1F8A5B'],['Green','#3A8A3F'],['Kelly green','#3B9B3A'],['Fern','#4F7A43'],['Moss','#6A7B3F'],['Olive','#7A7633'],
+  ['Hunter green','#355E3B'],['Forest','#2E4D32'],['Kale','#253D27'],['Bottle green','#1F4433'],['Racing green','#004225'],
+  ['Pine','#2A4B3E'],['Juniper','#4A6B58'],['Thyme','#5C7A63'],['Spruce','#2F5047'],
+  // teals and cyans
+  ['Duck egg','#BFDDD8'],['Aqua','#74CFCB'],['Turquoise','#34B2B0'],['Verdigris','#4B9A8D'],['Lagoon','#3D8C93'],['Teal','#2F716B'],
+  ['Deep teal','#1F5552'],['Peacock','#0E6880'],['Petrol','#1F4E5A'],['Storm blue','#436B79'],['Dark petrol','#1E3A3E'],['Cyan','#2BB5C9'],
+  // blues
+  ['Ice blue','#DDEBF2'],['Baby blue','#C9E0EE'],['Powder blue','#B5D3E0'],['Sky','#8EC3E3'],['Periwinkle','#9AA6E0'],['Cornflower','#6F8FD8'],
+  ['Cerulean','#2A7AB5'],['Azure','#3A86C8'],['Blue','#2F5FD0'],['Royal blue','#2B4FCB'],['Cobalt','#1F4FB0'],['Ultramarine','#2E3AAF'],
+  ['Klein blue','#080CDF'],['Denim','#4A6E95'],['Steel blue','#4F7393'],['Slate blue','#5A7287'],['Prussian','#1C3449'],['Navy','#1E2A4A'],['Navy blue','#10206E'],
+  ['Midnight','#16203A'],['Indigo','#2E2D6E'],
+  // purples
+  ['Thistle','#D3BED6'],['Lavender','#C3B6DE'],['Lilac','#C9A9D6'],['Wisteria','#A99AD0'],['Orchid','#C67CC0'],['Heather','#9C8AA6'],
+  ['Mauve','#8A6A8F'],['Amethyst','#8E5FB0'],['Violet','#7A4FB0'],['Purple','#6E2F8A'],['Grape','#5B2C6F'],['Plum','#6B3557'],
+  ['Damson','#4E2A43'],['Aubergine','#3F2235']
+];
+const oklabOf = hex => linToOklab(...hexToRgb(hex).map(c => toLin(c / 255)));
+const NAMED_LAB = NAMED.map(([n, h]) => [n, oklabOf(h)]);
+const nameCache = new Map();
 function colourName(hex){
-  const { L, C, H } = hexToOklch(hex);
-  let words = [];
-  if (C < 0.035){
-    const warm = H >= 20 && H <= 115;
-    const n = warm
-      ? (L > .9 ? 'linen' : L > .78 ? 'sand' : L > .6 ? 'stone' : L > .42 ? 'taupe' : L > .3 ? 'umber' : 'espresso')
-      : (L > .9 ? 'mist' : L > .78 ? 'pearl' : L > .6 ? 'silver' : L > .42 ? 'slate' : L > .3 ? 'charcoal' : 'ink');
-    words = [n];
-  } else {
-    let best = HUES[0], d = 999;
-    for (const h of HUES){ const dd = Math.min(Math.abs(H - h[0]), 360 - Math.abs(H - h[0])); if (dd < d){ d = dd; best = h; } }
-    if (L > .88) words.push('pale'); else if (L > .74) words.push('light'); else if (L < .3) words.push('dark'); else if (L < .42) words.push('deep');
-    if (C < .06) words.push('muted'); else if (C > .17) words.push('vivid');
-    words.push(best[1]);
+  if (nameCache.has(hex)) return nameCache.get(hex);
+  const [L, a, b] = oklabOf(hex);
+  let best = null, d = Infinity;
+  for (const [n, [L2, a2, b2]] of NAMED_LAB){
+    const dd = Math.hypot((L - L2) * 1.2, a - a2, b - b2);   // lightness counts a little more, as the eye reads it
+    if (dd < d){ d = dd; best = [n, L2, Math.hypot(a2, b2)]; }
   }
-  const s = words.join(' ');
-  return s.charAt(0).toUpperCase() + s.slice(1);
+  let name = best[0];
+  if (d > .045){
+    const dL = L - best[1], dC = Math.hypot(a, b) - best[2];
+    const lower = name.charAt(0).toLowerCase() + name.slice(1);
+    if (dL > .06) name = (L > .88 ? 'Pale ' : 'Light ') + lower;
+    else if (dL < -.06) name = (L < .3 ? 'Dark ' : 'Deep ') + lower;
+    else if (dC < -.035) name = 'Muted ' + lower;
+    else if (dC > .035) name = 'Bright ' + lower;
+  }
+  nameCache.set(hex, name);
+  return name;
 }
 
 /* ───────────── Harmony engine ───────────── */
