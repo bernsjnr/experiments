@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Twi voice test</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Twi voice test</h1>
+
+  <section aria-labelledby="hear">
+    <h2 id="hear">Who hears you better?</h2>
+    <p class="note">Say something in Twi, then tap again to stop.</p>
+    <button id="record" type="button" aria-pressed="false"><span id="record-label">Record</span></button>
+    <p id="status" class="note" role="status"></p>
+    <div id="takes"></div>
+  </section>
+
+  <section aria-labelledby="speak">
+    <h2 id="speak">Who sounds right?</h2>
+    <p class="note">Same sentence, both voices. These samples are unchecked by a native speaker.</p>
+    <div id="samples" class="samples"></div>
+    <label class="sr" for="text">Twi sentence</label>
+    <textarea id="text" rows="2" maxlength="300" lang="ak" spellcheck="false" autocapitalize="sentences"></textarea>
+    <div class="keys">
+      <button type="button" data-char="ɛ" aria-label="Insert ɛ">ɛ</button>
+      <button type="button" data-char="ɔ" aria-label="Insert ɔ">ɔ</button>
+      <button id="generate" type="button" class="primary">Generate both</button>
+    </div>
+    <div class="pair">
+      <div class="side" data-voice="khaya">
+        <h3>Khaya</h3>
+        <select aria-label="Khaya voice">
+          <option value="female">Female</option>
+          <option value="female_high">Female, high</option>
+          <option value="male_low">Male, low</option>
+          <option value="male_high">Male, high</option>
+        </select>
+        <div class="out" aria-live="polite"></div>
+      </div>
+      <div class="side" data-voice="gemini">
+        <h3>Gemini Live</h3>
+        <select aria-label="Gemini voice">
+          <option>Kore</option><option>Zephyr</option><option>Puck</option><option>Charon</option>
+        </select>
+        <div class="out" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
