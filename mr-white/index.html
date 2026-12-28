@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mr White</title>
+<meta name="claude:search" content="Mr White, a pass-the-phone party word game for 3 to 20 players, also known as Undercover. Players pick hidden cards, describe their secret word, vote each other out, and Mr White tries to bluff and guess the word. Red, black and white poster look with a faceless man in a bowler hat. Keeps score between games.">
+<meta name="theme-color" content="#C92A16">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mr White">
+<link rel="stylesheet" crossorigin href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Figtree:wght@400;600&display=swap">
+<script>
+// Installable when served as its own site. Skipped from disk and inside a frame.
+if (/^https?:$/.test(location.protocol) && self === top) {
+  [['manifest', 'manifest.webmanifest'], ['icon', 'icon.svg'], ['apple-touch-icon', 'icon-192.png']].forEach(function (x) {
+    var l = document.createElement('link'); l.rel = x[0]; l.href = x[1]; document.head.appendChild(l);
+  });
+  if ('serviceWorker' in navigator) addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+<style>
+:root{color-scheme:light;--red:#C92A16;--deep:#A31E0E;--ink:#170F0E;--white:#fff;--shade:#EADFDA;--line:#D9CCC6;
+--title:"Bodoni Moda",Didot,"Bodoni MT",Georgia,serif;--body:Figtree,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--red);color:var(--white);font:16px/1.5 var(--body);overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2,h3,p{margin:0}
+h1,h2{font:500 clamp(38px,9vw,52px)/1.05 var(--title);letter-spacing:-.01em;overflow-wrap:anywhere;text-wrap:balance}
+h1:focus,h2:focus{outline:none}
+h3{font:600 16px/1.3 var(--body)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:999px;padding:0 22px;font-weight:600;cursor:pointer;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+.ink{background:var(--ink);color:var(--white)}
+.wht{background:var(--white);color:var(--ink)}
+.line{box-shadow:inset 0 0 0 1.5px currentColor}
+.link{padding:0 6px;text-decoration:underline;text-underline-offset:4px}
+.wide{width:100%}
+svg{display:block}
+
+/* Home */
+.home{min-height:100%;display:grid;grid-template-rows:auto 1fr}
+.hero{position:relative;height:clamp(290px,44vh,420px);overflow:hidden;padding:18px 20px}
+.hero h1{font-size:clamp(52px,16vw,84px);line-height:.92;position:relative;z-index:1;pointer-events:none}
+.hero svg{position:absolute;right:-4%;bottom:0;height:88%}
+.hero .link{position:absolute;left:14px;bottom:14px;z-index:2}
+.panel{background:var(--white);color:var(--ink);padding:26px 20px calc(26px + env(safe-area-inset-bottom,0px))}
+.panel>*{max-width:560px;margin-inline:auto}
+section+section{margin-top:28px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+form{display:flex;gap:8px}form button{flex:none}
+input,textarea{width:100%;min-height:48px;border:1.5px solid var(--ink);border-radius:12px;background:var(--white);color:var(--ink);padding:10px 14px}
+input::placeholder,textarea::placeholder{color:#6d5f5b}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:0;list-style:none}
+.names button,.packs button{min-height:44px;padding:0 16px;box-shadow:inset 0 0 0 1.5px var(--line);overflow-wrap:anywhere}
+.names button span{margin-left:8px;font-weight:400}
+.packs{display:flex;flex-wrap:wrap;gap:8px}
+.packs [aria-pressed=true]{background:var(--ink);color:var(--white);box-shadow:none}
+.step{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.step div{display:flex;align-items:center;gap:4px}
+.step button{width:48px;padding:0;font-size:24px;font-weight:400}
+.step b{width:28px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}
+.note{margin-top:8px}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.go{margin-top:28px}.go button{min-height:58px;font-size:18px}
+
+/* Game screens */
+.stage{min-height:100%;display:flex;flex-direction:column;gap:20px;max-width:640px;margin:auto;padding:22px 20px calc(22px + env(safe-area-inset-bottom,0px))}
+.push{margin-top:auto;display:grid;gap:10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:12px}
+.card{aspect-ratio:5/7;min-height:0;border-radius:12px;padding:0;background:var(--white);display:grid;place-items:end center;overflow:hidden;transition:transform .18s ease-out}
+.card svg{width:88%}
+@media(hover:hover){.card:not(:disabled):hover{transform:translateY(-6px)}}
+.card:disabled{background:var(--deep);opacity:1}
+.secret{flex:1;min-height:340px;border-radius:20px;background:var(--white);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:28px 20px}
+.secret h2{font-size:clamp(42px,13vw,72px)}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:12px;min-height:60px;border-top:1px solid #ffffff66}
+.list li:last-child{border-bottom:1px solid #ffffff66}
+.list .n{flex:1;font-weight:600;font-size:18px;overflow-wrap:anywhere}
+.list .out .n{text-decoration:line-through;font-weight:400}
+.list button{min-height:44px;padding:0 16px}
+.fig{height:min(40vh,340px);margin-inline:auto}
+.mid{text-align:center}
+.words{display:grid;grid-template-columns:1fr 1fr;background:var(--white);color:var(--ink);border-radius:16px;overflow:hidden}
+.words div{padding:16px 18px}.words div+div{background:var(--ink);color:var(--white)}
+.words b{display:block;font:500 clamp(22px,6vw,30px)/1.15 var(--title);overflow-wrap:anywhere}
+.board{list-style:none;margin:0;padding:0}
+.board li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
+.board b{font-variant-numeric:tabular-nums}
+dialog{border:0;border-radius:20px;padding:26px 22px;width:min(560px,calc(100% - 32px));max-height:86%;color:var(--ink);background:var(--white)}
+dialog::backdrop{background:#170f0ecc}
+dialog h2{font-size:36px;margin-bottom:14px}
+dialog h3{margin-top:18px}
+dialog .push{margin-top:22px}
+@media(min-width:900px){
+.home{grid-template:1fr/1fr 1fr;height:100%}
+.hero{height:100%;padding:36px 40px}.hero h1{font-size:clamp(84px,9vw,132px)}.hero svg{height:74%;right:0;left:0;margin:auto;max-width:100%}
+.hero .link{left:auto;right:32px;bottom:auto;top:30px}
+.panel{overflow-y:auto;padding:44px 40px}
+.cards{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app" style="height:100%"></main>
+<dialog id="dlg"></dialog>
+<script>
+{
+/* Words. Each pair is two close cousins; the game picks at random which side the civilians get. */
+const PACKS = {
+'Everyday': 'Pillow/Blanket|Toothbrush/Comb|Umbrella/Raincoat|Mirror/Window|Candle/Torch|Key/Password|Watch/Clock|Backpack/Suitcase|Shampoo/Soap|Sofa/Bed|Pen/Pencil|Book/Magazine|Glasses/Contact lenses|Lift/Escalator|Taxi/Bus|Bicycle/Scooter|Car/Van|Phone/Tablet|Laptop/Television|Wallet/Handbag|Ring/Necklace|Trainers/Boots|Socks/Gloves|Scarf/Tie|Hat/Wig|Lipstick/Nail polish|Perfume/Deodorant|Fridge/Freezer|Oven/Microwave|Fork/Spoon|Broom/Hoover|Bath/Shower|Alarm/Doorbell|Birthday/Anniversary|Passport/Driving licence|Email/Letter|Painting/Photograph|Guitar/Violin|Drums/Piano|Dream/Nightmare',
+'Food and drink': 'Coffee/Tea|Pizza/Lasagne|Burger/Hot dog|Chips/Crisps|Butter/Cheese|Honey/Jam|Lemon/Lime|Orange/Mandarin|Apple/Pear|Strawberry/Raspberry|Mango/Papaya|Ketchup/Mayonnaise|Salt/Sugar|Ice cream/Yoghurt|Pancake/Waffle|Cake/Muffin|Biscuit/Cracker|Chocolate/Caramel|Popcorn/Nachos|Rice/Pasta|Sushi/Sashimi|Tacos/Burrito|Bacon/Sausage|Chicken/Turkey|Prawn/Lobster|Onion/Garlic|Carrot/Sweet potato|Peanut/Almond|Milk/Cream|Wine/Champagne|Beer/Cider|Lemonade/Cola|Smoothie/Milkshake|Croissant/Doughnut|Soup/Stew|Toast/Bagel|Olive/Grape|Curry/Chilli|Porridge/Cereal|Water/Ice',
+'Places and nature': 'Beach/Desert|Lake/River|Mountain/Volcano|Forest/Jungle|Island/Peninsula|Sun/Moon|Star/Planet|Rain/Snow|Thunder/Lightning|Lion/Tiger|Dog/Wolf|Cat/Rabbit|Horse/Donkey|Frog/Toad|Crocodile/Lizard|Shark/Dolphin|Eagle/Owl|Bee/Wasp|Butterfly/Moth|Crab/Scorpion|Penguin/Seagull|Rose/Tulip|Hotel/Hostel|Airport/Train station|Cinema/Theatre|Museum/Gallery|Library/Bookshop|School/University|Hospital/Pharmacy|Restaurant/Café|Gym/Swimming pool|Supermarket/Market|Castle/Palace|Bridge/Tunnel|London/Paris|New York/Los Angeles|Spain/Italy|Ghana/Nigeria|Zoo/Farm|Park/Garden',
+'People and culture': 'Batman/Spider-Man|Superman/Thor|Harry Potter/Gandalf|Star Wars/Star Trek|Shrek/The Hulk|Cinderella/Snow White|Elsa/Ariel|Simba/Mufasa|Sherlock Holmes/James Bond|Titanic/Avatar|Friends/The Office|Netflix/YouTube|Instagram/TikTok|WhatsApp/iMessage|Beyoncé/Rihanna|Drake/Kendrick Lamar|Michael Jackson/Prince|Adele/Amy Winehouse|Messi/Ronaldo|Serena Williams/Naomi Osaka|Football/Rugby|Tennis/Badminton|Marathon/Triathlon|Boxing/Wrestling|Chess/Draughts|Monopoly/Cluedo|Doctor/Nurse|Teacher/Coach|Police officer/Security guard|Chef/Waiter|Actor/Comedian|Singer/Rapper|King/President|Lawyer/Judge|Pilot/Astronaut|Vampire/Zombie|Ghost/Angel|Pirate/Ninja|Wedding/Prom|Christmas/Easter',
+'Bible': 'Moses/Joshua|David/Solomon|Peter/Paul|Mary/Martha|Noah/Jonah|Adam/Abraham|Eve/Sarah|Ruth/Esther|Samson/Goliath|Elijah/Elisha|Isaac/Jacob|Joseph/Daniel|Matthew/Mark|Luke/John|Judas/Peter|Pharaoh/Herod|Psalms/Proverbs|Genesis/Exodus|Revelation/Daniel|Jerusalem/Bethlehem|Egypt/Babylon|Red Sea/River Jordan|Ark of the Covenant/Noah\'s ark|Manna/Quail|Bread/Wine|Altar/Temple|Baptism/Communion|Pharisee/Sadducee|Prophet/Priest|Disciple/Apostle|Angel/Demon|Cross/Crown of thorns|Shepherd/Fisherman|Sermon/Parable|Faith/Hope|Grace/Mercy|Sling/Staff|Frankincense/Myrrh|Garden of Eden/Gethsemane|Sinai/Calvary',
+'West African': 'Jollof/Fried rice|Waakye/Rice and beans|Fufu/Banku|Kenkey/Banku|Egusi soup/Groundnut soup|Okra stew/Palava sauce|Plantain/Yam|Kelewele/Dodo|Suya/Chichinga|Puff puff/Chin chin|Meat pie/Sausage roll|Shito/Pepper sauce|Sobolo/Palm wine|Supermalt/Vitamilk|Kente/Ankara|Kaftan/Agbada|Gele/Duku|Accra/Lagos|Kumasi/Abuja|Cape Coast/Elmina|Trotro/Danfo|Okada/Keke|Afrobeats/Highlife|Burna Boy/Wizkid|Sarkodie/Stonebwoy|Tems/Ayra Starr|Black Stars/Super Eagles|Azonto/Shaku shaku|Cedi/Naira|Twi/Yoruba|Ampe/Ludo|Oware/Draughts|Harmattan/Rainy season|Naming ceremony/Engagement|Auntie/Grandma|Hall party/Wedding|Djembe/Talking drum|Cocoa/Palm oil|Shea butter/Black soap|Nollywood/Bollywood'
+};
+const ROLE = {c:'a civilian', u:'an undercover', w:'Mr White'}, SHORT = {c:'Civilian', u:'Undercover', w:'Mr White'}, POINTS = {c:2, u:10, w:6};
+const KEY = 'mrwhite.v1', $ = s => document.querySelector(s), app = $('#app'), dlg = $('#dlg');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const maxBad = n => Math.max(1, Math.floor((n - 1) / 2));
+
+let S = {screen:'home', names:[], u:0, w:1, auto:true, packs:['Everyday', 'Food and drink', 'Places and nature', 'People and culture'], custom:'', scores:{}, used:[], g:null};
+let shown = false; // a secret is on screen; never saved, so a reload always hides it
+
+/* The cast, one drawing in three costumes */
+function bust(r) {
+  const [a, b, x] = r === 'w' ? ['#fff', '#EADFDA', '#170F0E'] : r === 'u' ? ['#170F0E', '#3A2A27', '#fff'] : ['#F6B49F', '#E2957E', '#170F0E'];
+  const face = r === 'u' ? ['#F6B49F', '#E2957E'] : [a, b];
+  return `<svg viewBox="0 0 400 440" aria-hidden="true">
+<path d="M14 440C20 352 74 322 152 300h96c78 22 132 52 138 140z" fill="${a}"/><path d="M248 300c78 22 132 52 138 140H214z" fill="${b}"/>
+<path d="M152 296l48 128 48-128z" fill="${x}"/><path d="M188 318h24l-5 20 10 62-17 24-17-24 10-62z" fill="${r === 'c' ? '#fff' : a}"/>
+<path d="M172 240h56v58l-28 24-28-24z" fill="${face[1]}"/>
+<path d="M138 150h124v58c0 48-28 78-62 78s-62-30-62-78z" fill="${face[0]}"/><path d="M212 150h50v58c0 46-26 76-58 78 20-34 20-90 8-136z" fill="${face[1]}"/>
+<path d="M152 296l-22 20 44 62 26-52zM248 296l22 20-44 62-26-52z" fill="${a}"/>
+${r === 'c' ? '<path d="M130 178c-10-62 22-98 72-98s80 34 68 98c-14-10-20-26-22-40-34 12-72 10-96-2-4 16-10 32-22 42z" fill="#170F0E"/>' :
+`<path d="M138 158h124v14c-40 12-84 12-124 0z" fill="${r === 'w' ? x : b}"/><path d="M130 146C126 72 156 40 200 40s74 32 70 106z" fill="${a}"/><path d="M216 42c38 6 58 40 54 104h-40c8-40 4-76-14-104z" fill="${b}"/>
+<path d="M130 122c44 12 96 12 140 0v26H130z" fill="${x}"/><path d="M84 142c12 6 30 6 46 4 46 8 94 8 140 0 16 2 34 2 46-4 2 18-36 30-116 30S82 160 84 142z" fill="${a}"/>`}
+${r === 'u' ? '<path d="M142 188h116v8c-2 22-14 30-28 30-16 0-24-12-26-26h-8c-2 14-10 26-26 26-14 0-26-8-28-30z" fill="#170F0E"/>' : ''}</svg>`;
+}
+const back = `<svg viewBox="60 20 280 260" aria-hidden="true"><path d="M138 158h124v50c0 48-28 78-62 78s-62-30-62-78z" fill="#C92A16"/><path d="M130 146C126 72 156 40 200 40s74 32 70 106z" fill="#170F0E"/><path d="M84 142c12 6 30 6 46 4 46 8 94 8 140 0 16 2 34 2 46-4 2 18-36 30-116 30S82 160 84 142z" fill="#170F0E"/><path d="M131 120c44 12 94 12 138 0v12c-44 12-94 12-138 0z" fill="#fff"/></svg>`;
+
+const custom = () => S.custom.split('\n').map(l => l.split(/[,/]/).map(x => x.trim()).filter(Boolean)).filter(p => p.length === 2 && norm(p[0]) !== norm(p[1]));
+const pool = () => S.packs.flatMap(p => (PACKS[p] || '').split('|').filter(Boolean).map(x => x.split('/'))).concat(custom());
+const norm = s => { const t = String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/^\s*(the|a|an)\s+/, '').replace(/[^\p{L}\p{N}]/gu, ''); return t.length > 3 ? t.replace(/s$/, '') : t; };
+function balance() {
+  const n = S.names.length, m = maxBad(n);
+  if (S.auto) { S.w = n >= 11 ? 2 : 1; S.u = m - S.w; }
+  while (S.u + S.w > m) S.u ? S.u-- : S.w--;
+  if (S.u + S.w < 1) S.w = 1;
+}
+
+function deal() {
+  let all = pool(); if (!all.length || S.names.length < 3) return;
+  let fresh = all.filter(p => !S.used.includes(p.join('/')));
+  if (!fresh.length) { const keys = all.map(p => p.join('/')); S.used = S.used.filter(k => !keys.includes(k)); fresh = all; }
+  const pick = fresh[rnd(fresh.length)]; S.used.push(pick.join('/'));
+  const pair = shuffle([...pick]), n = S.names.length;
+  const cards = shuffle([...Array(n)].map((_, i) => i < S.w ? 'w' : i < S.w + S.u ? 'u' : 'c')).map(r => ({r, by:null}));
+  // Pick order rotates so the same person is not always first to choose
+  const s = rnd(n);
+  S.g = {pair, cards, players:[...S.names.slice(s), ...S.names.slice(0, s)].map(name => ({name, r:null, out:0})), turn:0, open:null, order:[], round:1, last:null, guess:'', win:null};
+  S.screen = 'pick';
+}
+const alive = () => S.g.order.filter(i => !S.g.players[i].out);
+function speakers() { // Mr White never speaks first
+  const a = alive(), k = a.findIndex(i => S.g.players[i].r !== 'w');
+  return [...a.slice(k), ...a.slice(0, k)];
+}
+function verdict() {
+  const left = alive().map(i => S.g.players[i].r), good = left.filter(r => r === 'c').length;
+  if (good === left.length) return finish('c');
+  if (good <= 1) return finish('i');
+  S.g.round++; S.screen = 'play';
+}
+function finish(win) {
+  const g = S.g; g.win = win;
+  g.players.forEach((p, i) => {
+    const won = win === 'c' ? p.r === 'c' : win === 'i' ? p.r !== 'c' : i === g.last;
+    p.got = won ? POINTS[p.r] : 0; S.scores[p.name] = (S.scores[p.name] || 0) + p.got;
+  });
+  S.screen = 'end';
+}
+const wordOf = p => p.r === 'c' ? S.g.pair[0] : S.g.pair[1];
+// Every card looks alike from across the table, so the screen never gives Mr White away
+const secret = p => p.r === 'w' ? `<div class="secret"><p>${esc(p.name)}, you have no word</p><h2 tabindex="-1">You are Mr White</h2></div>`
+  : `<div class="secret"><p>${esc(p.name)}, your secret word is</p><h2 tabindex="-1">${esc(wordOf(p))}</h2></div>`;
+const board = () => {
+  const r = Object.entries(S.scores).filter(([n]) => S.names.includes(n)).sort((a, b) => b[1] - a[1]);
+  return r.some(x => x[1]) ? `<ol class="board">${r.map(([n, s]) => `<li><span>${esc(n)}</span><b>${s}</b></li>`).join('')}</ol>` : '';
+};
+
+const VIEW = {
+home() {
+  const n = S.names.length, m = maxBad(n), words = pool().length, b = board();
+  const step = (k, label) => `<div class="step"><span>${label}</span><div><button data-a="dec" data-v="${k}" aria-label="Fewer: ${label}" ${S[k] < 1 || S.u + S.w <= 1 ? 'disabled' : ''}>−</button><b>${S[k]}</b><button data-a="inc" data-v="${k}" aria-label="More: ${label}" ${n < 3 || (S.u + S.w >= m && !S[k === 'u' ? 'w' : 'u']) || S[k] >= m ? 'disabled' : ''}>+</button></div></div>`;
+  return `<div class="home"><header class="hero"><h1 tabindex="-1">Mr<br>White</h1>${bust('w')}<button class="link" data-a="rules">How to play</button></header>
+<div class="panel"><section><div class="top"><h3>Players</h3><span>${n} of 20</span></div>
+<form id="add"><input id="who" maxlength="80" placeholder="Add a name" aria-label="Add a name" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="ink" ${n >= 20 ? 'disabled' : ''}>Add</button></form>
+<ul class="names">${S.names.map((x, i) => `<li><button data-a="drop" data-v="${i}" aria-label="Remove ${esc(x)}">${esc(x)}<span>×</span></button></li>`).join('')}</ul></section>
+<section><div class="top"><h3>Roles</h3>${S.auto ? '' : '<button class="link" data-a="auto">Use suggested</button>'}</div>
+<div class="step"><span>Civilians</span><div><b style="margin-right:52px">${Math.max(0, n - S.u - S.w)}</b></div></div>${step('u', 'Undercovers')}${step('w', 'Mr Whites')}</section>
+<section><div class="top"><h3>Word packs</h3><span>${words} pairs</span></div><div class="packs">${Object.keys(PACKS).map(p => `<button data-a="pack" data-v="${p}" aria-pressed="${S.packs.includes(p)}">${p}</button>`).join('')}</div>
+<details ${S.custom ? 'open' : ''}><summary>Add your own pairs</summary><textarea id="own" rows="4" placeholder="Sunrise, Sunset" aria-label="Your own pairs, one per line, separated by a comma">${esc(S.custom)}</textarea><p class="note">One pair per line, split by a comma.</p></details></section>
+${b ? `<section><div class="top"><h3>Scores</h3><button class="link" data-a="reset">Reset</button></div>${b}</section>` : ''}
+<div class="go"><button class="ink wide" data-a="deal" ${n < 3 || !words ? 'disabled' : ''}>${n < 3 ? `Add ${3 - n} more to play` : words ? 'Deal the cards' : 'Choose a word pack'}</button></div></div></div>`;
+},
+pick() {
+  const g = S.g, p = g.players[g.turn];
+  if (shown) return `<div class="stage">${secret(p)}<div class="push"><button class="wht wide" data-a="hide">${g.turn < g.players.length - 1 ? 'Hide it and pass on' : 'Hide it and start'}</button></div></div>`;
+  if (p.r) return `<div class="stage"><h2 tabindex="-1">${esc(p.name)}, you have a card</h2><p>Make sure nobody else is looking.</p><div class="push"><button class="wht wide" data-a="show">Show my card</button></div></div>`;
+  return `<div class="stage"><div><h2 tabindex="-1">${esc(p.name)}, pick a card</h2><p class="note">Take the phone and keep the screen to yourself.</p></div>
+<div class="cards">${g.cards.map((c, i) => `<button class="card" data-a="take" data-v="${i}" ${c.by !== null ? 'disabled aria-label="Taken"' : `aria-label="Card ${i + 1}"`}>${c.by === null ? back : ''}</button>`).join('')}</div><div class="push"><button class="link" data-a="quit">End game</button></div></div>`;
+},
+play() {
+  const g = S.g, sp = speakers(), left = r => alive().filter(i => g.players[i].r === r).length, u = left('u'), w = left('w');
+  const out = g.players.filter(p => p.out).sort((a, b) => a.out - b.out);
+  return `<div class="stage"><div><h2 tabindex="-1">${esc(g.players[sp[0]].name)} starts</h2><p class="note">Go down the list. Each describe your word in one word or short phrase, talk it over, then all point at once and vote someone out.</p></div>
+<p><b>Round ${g.round}.</b> Still hiding: ${[u && `${u} undercover${u > 1 ? 's' : ''}`, w && `${w} Mr White${w > 1 ? 's' : ''}`].filter(Boolean).join(' and ')}.</p>
+<ul class="list">${sp.map(i => `<li><span class="n">${esc(g.players[i].name)}</span><button class="link" data-a="peek" data-v="${i}" aria-label="${esc(g.players[i].name)} forgot their word">Forgot?</button><button class="wht" data-a="vote" data-v="${i}" aria-label="Vote out ${esc(g.players[i].name)}">Vote out</button></li>`).join('')}${out.map(p => `<li class="out"><span class="n">${esc(p.name)}</span><span>${SHORT[p.r]}</span></li>`).join('')}</ul>
+<div class="push"><button class="link" data-a="rules">How to play</button><button class="link" data-a="quit">End game</button></div></div>`;
+},
+peek() { const p = S.g.players[S.g.open]; return `<div class="stage">${shown ? secret(p) : `<h2 tabindex="-1">Pass to ${esc(p.name)}</h2><p>Only ${esc(p.name)} should see the next screen.</p>`}<div class="push"><button class="wht wide" data-a="${shown ? 'back' : 'show'}">${shown ? 'Hide it' : 'Show my card'}</button>${shown ? '' : '<button class="link" data-a="back">Back</button>'}</div></div>`; },
+out() {
+  const p = S.g.players[S.g.last];
+  return `<div class="stage mid"><div class="fig" style="margin-top:auto">${bust(p.r).replace('<svg', '<svg style="height:100%"')}</div><h2 tabindex="-1">${esc(p.name)} was ${ROLE[p.r]}</h2>
+${p.r === 'w' ? `<p>One last chance. ${esc(p.name)}, guess the civilians’ word and you win.</p><form id="guess"><input id="gw" maxlength="60" placeholder="The word is" aria-label="Your guess" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="ink">Guess</button></form><div class="push"></div>`
+  : '<div class="push"><button class="wht wide" data-a="next">Continue</button></div>'}</div>`;
+},
+wrong() {
+  const g = S.g;
+  return `<div class="stage mid"><h2 tabindex="-1" style="margin-top:auto">“${esc(g.guess)}” is wrong</h2><p>If it means the same thing, or it was only a typo, the group can let it count.</p><div class="push"><button class="wht wide" data-a="next">Continue</button><button class="line wide" data-a="allow">Let it count</button></div></div>`;
+},
+end() {
+  const g = S.g, lead = g.win === 'w' ? 'w' : g.win === 'c' ? 'c' : g.players.some(p => p.r === 'u') ? 'u' : 'w';
+  const t = g.win === 'c' ? 'The civilians win' : g.win === 'w' ? `${esc(g.players[g.last].name)} guessed it. Mr White wins` : S.w + S.u && g.players.filter(p => p.r !== 'c').length > 1 ? 'The infiltrators win' : lead === 'w' ? 'Mr White wins' : 'The undercover wins';
+  const rows = [...g.players].sort((a, b) => S.scores[b.name] - S.scores[a.name]);
+  return `<div class="stage"><div class="fig" style="height:min(28vh,240px)">${bust(lead).replace('<svg', '<svg style="height:100%"')}</div><h2 class="mid" tabindex="-1">${t}</h2>
+<div class="words"><div>Civilians<b>${esc(g.pair[0])}</b></div><div>${g.players.some(p => p.r === 'u') ? 'Undercovers' : 'Not in play'}<b>${esc(g.pair[1])}</b></div></div>
+<ul class="list">${rows.map(p => `<li><span class="n">${esc(p.name)}</span><span>${SHORT[p.r]}</span><b style="min-width:76px;text-align:right">${S.scores[p.name]}${p.got ? ` (+${p.got})` : ''}</b></li>`).join('')}</ul>
+<div class="push"><button class="wht wide" data-a="deal">Play again</button><button class="line wide" data-a="home">Change players or words</button></div></div>`;
+}};
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+function draw(keep) {
+  const y = keep && $('.panel') ? [scrollY, $('.panel').scrollTop] : [0, 0];
+  app.innerHTML = VIEW[S.screen](); save(); scrollTo(0, y[0]);
+  if ($('.panel')) $('.panel').scrollTop = y[1];
+  if (!keep) $('h1,h2')?.focus({preventScroll:true});
+}
+function ask(title, text, yes, act) {
+  dlg.innerHTML = `<h2>${title}</h2><p>${text}</p><div class="push"><button class="ink wide" id="yes">${yes}</button><button class="line wide" data-a="close">Cancel</button></div>`;
+  dlg.showModal(); $('#yes').onclick = () => { dlg.close(); act(); draw(); };
+}
+const RULES = `<h2>How to play</h2>
+<p>Everyone sits in a circle with one phone. Civilians all share the same secret word. Undercovers get a slightly different one, and nobody tells them so. Mr White gets no word at all.</p>
+<h3>Pick a card</h3><p>Pass the phone round. Each player picks a card, reads their word in secret, hides it and passes on.</p>
+<h3>Describe</h3><p>In turn, describe your word with one word or a short phrase. Tell the truth, never say the word itself, and don’t repeat someone else’s clue. Mr White improvises and never goes first.</p>
+<h3>Discuss and vote</h3><p>Work out who shares your word. On a count of three, everyone points at a suspect. Most votes is out and their role is revealed. If it ties, the tied players each give one more clue and you vote again.</p>
+<h3>Mr White’s last chance</h3><p>If Mr White is voted out, they get one guess at the civilians’ word. Get it right and they win on the spot.</p>
+<h3>Winning</h3><p>Civilians win once every undercover and Mr White is out. The infiltrators win if only one civilian is left.</p>
+<h3>Points</h3><p>Civilians 2 each, Mr White 6, undercovers 10. You still score with your team if you were voted out.</p>
+<div class="push"><button class="ink wide" data-a="close">Got it</button></div>`;
+
+const ACT = {
+  drop: v => { S.names.splice(v, 1); balance(); return 1; },
+  auto: () => { S.auto = true; balance(); return 1; },
+  inc: v => { S.auto = false; S[v]++; if (S.u + S.w > maxBad(S.names.length)) S[v === 'u' ? 'w' : 'u']--; return 1; },
+  dec: v => { S.auto = false; S[v]--; return 1; },
+  pack: v => { S.packs = S.packs.includes(v) ? S.packs.filter(p => p !== v) : [...S.packs, v]; return 1; },
+  reset: () => { ask('Reset scores?', 'Everyone goes back to zero.', 'Reset', () => { S.scores = {}; }); return 2; },
+  rules: () => { dlg.innerHTML = RULES; dlg.showModal(); dlg.scrollTop = 0; return 2; },
+  close: () => { dlg.close(); return 2; },
+  quit: () => { ask('End this game?', 'Nobody scores and the cards are thrown away.', 'End game', () => { S.g = null; S.screen = 'home'; }); return 2; },
+  home: () => { S.g = null; S.screen = 'home'; }, deal,
+  take: v => { const g = S.g, c = g.cards[v]; if (c.by !== null || g.players[g.turn].r) return 2; c.by = g.turn; g.players[g.turn].r = c.r; shown = true; },
+  show: () => { shown = true; },
+  hide: () => { const g = S.g; shown = false; if (++g.turn < g.players.length) return; g.order = S.names.map(n => g.players.findIndex(p => p.name === n)); const k = rnd(g.order.length); g.order = [...g.order.slice(k), ...g.order.slice(0, k)]; S.screen = 'play'; },
+  peek: v => { S.g.open = +v; S.screen = 'peek'; }, back: () => { shown = false; S.screen = 'play'; },
+  vote: v => { const p = S.g.players[v]; ask(`Vote out ${esc(p.name)}?`, 'Their role will be revealed to everyone.', 'Vote out', () => { p.out = S.g.round; S.g.last = +v; S.screen = 'out'; }); return 2; },
+  next: verdict, allow: () => finish('w')
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const r = ACT[b.dataset.a](b.dataset.v); if (r === 2) return;
+  const sel = `[data-a="${b.dataset.a}"][data-v="${b.dataset.v}"]`; draw(r === 1); if (r === 1) $(sel)?.focus({preventScroll:true});
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'add') {
+    $('#who').value.split(',').map(x => x.trim().slice(0, 20)).filter(Boolean).forEach(x => { if (S.names.length < 20 && !S.names.some(n => n.toLowerCase() === x.toLowerCase())) S.names.push(x); });
+    balance(); draw(true); $('#who').focus();
+  } else {
+    const t = $('#gw').value.trim(); if (!t) return; S.g.guess = t;
+    norm(t) && norm(t) === norm(S.g.pair[0]) ? finish('w') : S.screen = 'wrong'; draw();
+  }
+});
+document.addEventListener('input', e => { if (e.target.id === 'own') { S.custom = e.target.value; save(); } });
+document.addEventListener('change', e => { if (e.target.id === 'own') setTimeout(() => S.screen === 'home' && draw(true), 150); });
+
+const hot = window.claude?.hot;
+function start(d) {
+  let old = d?.S; try { old = old || JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (old && VIEW[old.screen] && Array.isArray(old.names)) S = {...S, ...old};
+  draw(true); hot?.snapshot?.(() => ({S}));
+}
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
